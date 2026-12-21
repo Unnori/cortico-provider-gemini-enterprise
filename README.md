@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="170" alt="Gemini Enterprise Agent Platform" />
+  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="170" alt="GCP 云桥" />
 </p>
 
-<h1 align="center">Gemini Enterprise Agent Platform · cortico-provider-gemini-enterprise</h1>
+<h1 align="center">GCP 云桥</h1>
 
 <p align="center">
-  用自己的 Google Cloud 项目在 Cortico 或 Coopanion 中调用 Gemini，发送多模态附件、查看用量和估算费用。
+  从你的 Google Cloud 项目，接通 Gemini。
 </p>
 
 <p align="center">
@@ -39,13 +39,13 @@
 
 <!-- UNNORI-GALLERY:START -->
 <p align="center">
-  <img src="https://img.sqnori.com/readme/screenshots/gemini-enterprise/01-cover.webp" width="840" alt="Gemini Enterprise Agent Platform 宣传首图" />
+  <img src="https://img.sqnori.com/readme/screenshots/gemini-enterprise/01-cover.webp" width="840" alt="GCP 云桥 宣传首图" />
 </p>
 <!-- UNNORI-GALLERY:END -->
 
 ## ✨ 核心能力
 
-这是独立开发的 Provider。用 Google 账号登录后，选好项目、区域和模型，就可以让 Coo 使用 Gemini。可用型号取决于项目权限和区域，费用由 Google 计入所选项目。
+GCP 云桥是为 Cortico 和 Coopanion 独立开发的模型供应商扩展。用 Google 账号登录后，选好项目、区域和模型，就可以让 Coo 使用 Gemini。可用型号取决于项目权限和区域，费用由 Google 计入所选项目。
 
 | 能力模块 | 支持详情 | 状态 |
 | :--- | :--- | :---: |
@@ -55,7 +55,7 @@
 | **原生多模态与推理** | 图片、音频、视频、PDF/纯文本与部分型号的 Office 文档；按模型提供 `MINIMAL` 至 `XHIGH` | ✅ |
 | **费用估算与账单** | 按需刷新 Model Garden 公开单价，按区域和档位估算费用，查看计费状态并打开官方报表 | ✅ |
 
-- **登录时认准应用名**：Google 授权页显示 [Cortico Cloud Bridge](https://cortico-cloud.sqnori.com/)。使用内置客户端无需填写 API Key。授权码和令牌续期请求经过开发者的中转服务，对话与附件由本机直发 Google。也可导入自己的桌面 OAuth 客户端。
+- **登录时认准应用名**：在宿主里选 **GCP 云桥**，到了 Google 授权页会看到 [Cortico Cloud Bridge](https://cortico-cloud.sqnori.com/)。使用内置客户端无需填写 API Key。授权码和令牌续期请求经过开发者的中转服务，对话与附件由本机直发 Google。也可导入自己的桌面 OAuth 客户端。
 - **聊天遇到 429**：默认使用 `global` Standard PayGo。开启备用模型后，主模型首次受限只短暂等待并重试一次。
 - **宿主 WebUI**：「Google 账号、项目与区域」「模型与生成」「模型能力与计价」「用量监控、余额与赠金」跟随宿主主题。
 
@@ -74,7 +74,7 @@
    cortico-provider-gemini-enterprise
    ```
    > 镜像尚未同步时，可从 [GitHub Releases](https://github.com/Unnori/cortico-provider-gemini-enterprise/releases) 下载 `.tgz`，解压后选择含 `package.json` 的 `package` 目录进行本地安装。
-3. 安装后重启宿主，在 **模型供应商 → 新建** 中选择 **Gemini Enterprise Agent Platform**。
+3. 安装后重启宿主，在 **模型供应商 → 新建** 中选择 **GCP 云桥**（英文界面显示 **Gemini Enterprise Agent Platform**）。
 4. 按界面卡片顺序完成配置（无需先保存连接即可登录）：
    - **第 1 步 · 登录 Google**：点击 **「登录 Google」** 在本机系统浏览器完成授权（浏览器须与宿主运行在同一台电脑上；如未自动弹窗可点击「打开 Google 授权」或「重新打开授权页」）。
    - **第 2 步 · 选择或新建项目与区域**：点击 **「读取项目」** 选择活跃项目（首次使用 Google Cloud 请先通过面板链接同意条款），或在面板内新建项目；区域默认推荐 `global`（无需手填）。

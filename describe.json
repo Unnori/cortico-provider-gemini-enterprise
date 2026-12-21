@@ -13,8 +13,8 @@
       "audio",
       "video"
     ],
-    "title": "Gemini Enterprise Agent Platform",
-    "description": "Google 账号登录、项目开通、预设区域选择与可选 429 自动换区，支持原生 Gemini 图片、音频、视频、文档输入。",
+    "title": "GCP 云桥",
+    "description": "从你的 Google Cloud 项目，接通 Gemini。支持多模态附件、429 备用模型、用量监控和费用估算。",
     "reasoningTiers": [
       {
         "id": "default",

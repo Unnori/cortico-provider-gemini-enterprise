@@ -107,10 +107,10 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         throw new Error('Unknown Gemini Enterprise panel');
       }
       const raw = args[0] as Record<string, unknown> | undefined;
-      if (!raw || typeof raw.name !== 'string') throw new Error('请选择 Gemini Enterprise 连接。');
+      if (!raw || typeof raw.name !== 'string') throw new Error('请选择「GCP 云桥」连接。');
       const name = raw.name;
       let entry = host.entries().find(item => item.name === name)?.entry;
-      if (!entry) throw new Error('Gemini Enterprise 端点不存在。');
+      if (!entry) throw new Error('找不到这条「GCP 云桥」连接。');
       const string = (key: string, max = 4096): string => {
         if (typeof raw[key] !== 'string' || (raw[key] as string).length > max) throw new Error(`Invalid ${key}`);
         return raw[key] as string;

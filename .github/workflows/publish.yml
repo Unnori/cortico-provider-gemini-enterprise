@@ -75,4 +75,4 @@ jobs:
           node scripts/release.mjs confirm
           node scripts/release.mjs notes "$RUNNER_TEMP/release-notes.md"
           gh release create "$GITHUB_REF_NAME" npm-package/*.tgz --verify-tag \
-            --title "Gemini Enterprise $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
+            --title "GCP 云桥 $GITHUB_REF_NAME · Gemini Enterprise Agent Platform" --notes-file "$RUNNER_TEMP/release-notes.md"

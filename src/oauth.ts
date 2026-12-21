@@ -278,7 +278,7 @@ export class GoogleAuth {
     if (!this.store.current()) throw new GoogleAuthorizationError('连接已删除或更改，请重新打开。');
     if (this.revoking) throw new GoogleAuthorizationError('正在撤销授权。');
     if (this.refreshing) return this.refreshing;
-    if (!this.tokens?.refreshToken || !this.client) throw new Error('请先在 Gemini Enterprise 面板登录 Google。');
+    if (!this.tokens?.refreshToken || !this.client) throw new Error('请先在「GCP 云桥」面板登录 Google。');
     if (!force && this.tokens.expiresAtMs > Date.now() + 60_000) return this.tokens.accessToken;
     const epoch = this.epoch;
     const old = this.tokens;

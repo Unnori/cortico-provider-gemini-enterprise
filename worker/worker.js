@@ -867,7 +867,8 @@ function homeHtml(verificationToken) {
           <h1><span class="gradient-title">${APP_NAME}</span></h1>
           <p class="hero-lead">
             This independent extension connects <strong>Cortico or Coopanion</strong> to Gemini through your own Google Cloud project.
-            It appears as <strong>Gemini Enterprise Agent Platform</strong> in settings and <strong>${APP_NAME}</strong> when you sign in with Google.
+            In settings, look for <strong>Gemini Enterprise Agent Platform</strong> in English or <strong lang="zh-CN">GCP 云桥</strong> in Chinese.
+            Google shows <strong>${APP_NAME}</strong> when you sign in.
             Google bills model requests to your project.
           </p>
           <p class="hero-lead">

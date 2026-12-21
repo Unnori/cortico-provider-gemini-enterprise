@@ -1,6 +1,6 @@
 {
-  "provider.title": "Gemini Enterprise Agent Platform",
-  "provider.description": "Google 账号登录、项目开通、预设区域选择与可选 429 自动换区，支持原生 Gemini 图片、音频、视频、文档输入。",
+  "provider.title": "GCP 云桥",
+  "provider.description": "从你的 Google Cloud 项目，接通 Gemini。支持多模态附件、429 备用模型、用量监控和费用估算。",
   "tier.default.label": "上游默认",
   "tier.minimal.label": "极低 · MINIMAL",
   "tier.low.label": "低 · LOW",
@@ -34,7 +34,7 @@
   "panel.pricing.title": "成本与计价",
   "panel.customPricing.title": "自定义报价",
   "panel.balance.title": "用量监控、余额与赠金",
-  "ui.createConnectionFirst": "请先新建一个 Gemini Enterprise 连接。",
+  "ui.createConnectionFirst": "请先新建一条「GCP 云桥」连接。",
   "ui.auth.title": "Google 账号授权",
   "ui.auth.desc": "邮箱用于标识账号。Cloud 权限用于按你的操作创建项目、关联计费、启用 API、调用模型和查询用量。默认由 Cortico Cloud Bridge 中转授权码和刷新令牌；对话和附件直发 Google。凭据加密保存，无法安全保存时仅在内存中使用。",
   "ui.auth.encrypted": "本机凭据已加密。",
