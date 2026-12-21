@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Match the release packer
+        run: npm install --global npm@12.2.3 --ignore-scripts
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & Test & Build
+        run: pnpm run verify
+
+      - name: Pack and verify archive contents
+        shell: bash
+        run: |
+          git diff --exit-code --stat -- package.json dist
+          mkdir -p "$RUNNER_TEMP/npm-package"
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/npm-package" > "$RUNNER_TEMP/pack.json"
+          archives=("$RUNNER_TEMP/npm-package"/*.tgz)
+          if [[ ${#archives[@]} -ne 1 || ! -f "${archives[0]}" ]]; then
+            echo 'Expected exactly one packed npm archive' >&2
+            exit 1
+          fi
+          node scripts/check-release-package.mjs "${archives[0]}"
+          node scripts/release.mjs notes "$RUNNER_TEMP/release-notes.md"
+          node --test scripts/release.test.mjs
+          sha512sum "${archives[0]}"
+
+      - name: Upload verified archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/*.tgz
+          if-no-files-found: error
+          overwrite: true

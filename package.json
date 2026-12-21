@@ -1,0 +1,88 @@
+{
+  "name": "cortico-provider-gemini-enterprise",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Google Cloud Gemini Enterprise Agent Platform 原生 Gemini Provider，支持桌面 OAuth、项目开通、预设区域选择、可选 429 自动换区故障转移和按模型声明传入多模态附件。",
+  "license": "MIT",
+  "author": "云纪 & 云洄",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Unnori/cortico-provider-gemini-enterprise.git"
+  },
+  "homepage": "https://cortico-cloud.sqnori.com/",
+  "bugs": {
+    "url": "https://github.com/Unnori/cortico-provider-gemini-enterprise/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "cortico-provider",
+    "cortico",
+    "gemini-enterprise",
+    "agent-platform",
+    "google-cloud",
+    "gemini"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.28.8",
+  "main": "./src/index.ts",
+  "cortico": {
+    "kind": "provider",
+    "api": 6,
+    "displayName": "Gemini Enterprise Agent Platform",
+    "icon": "assets/icon.png",
+    "locales": {
+      "zh": {
+        "displayName": "Gemini Enterprise Agent Platform",
+        "description": "Google Cloud Gemini Enterprise Agent Platform 原生 Gemini Provider：支持 Google 账号桌面 OAuth 登录、项目创建与开通、预设区域选择与可选 429 自动换区重试，以及原生多模态附件输入。"
+      },
+      "en": {
+        "displayName": "Gemini Enterprise Agent Platform",
+        "description": "Native Gemini provider for Google Cloud Gemini Enterprise Agent Platform with desktop OAuth, project setup, preset region selector, optional HTTP 429 cross-region failover, and native multimodal inputs."
+      }
+    },
+    "tags": [
+      "experimental"
+    ],
+    "describe": "describe.json",
+    "webUiClient": "dist/webui-0740ae940e69.js",
+    "webUiStyle": "dist/webui-be3497946f08.css"
+  },
+  "files": [
+    "assets/icon.png",
+    "dist/webui-0740ae940e69.js",
+    "dist/webui-be3497946f08.css",
+    "assets/icons/phosphor",
+    "src",
+    "describe.json",
+    "README.md",
+    "README_en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "ASSETS_LICENSE.md",
+    "THIRD-PARTY-NOTICES.md",
+    "resources"
+  ],
+  "scripts": {
+    "build:webui": "node scripts/build-webui.mjs",
+    "build": "pnpm run build:webui",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "typecheck:web": "tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "verify": "pnpm run build:webui && pnpm run typecheck && pnpm test",
+    "prepack": "node scripts/build-webui.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "cortico": "^0.2.14",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "2.1.3"
+  }
+}

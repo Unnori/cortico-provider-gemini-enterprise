@@ -1,0 +1,930 @@
+/*
+ * Gemini Enterprise Agent Platform · 宿主优先轻融合样式
+ *
+ * 1. 100% 追随 Cortico / Coopanion 宿主主题变量（--sheet / --sheet-2 / --sheet-3 /
+ *    --ink / --ink-soft / --ink-dim / --line / --line-2 / --line-strong /
+ *    --accent / --accent-2 / --on-accent / --ok / --warn / --danger），
+ *    零硬编码色板覆盖，自动兼容全部内置及自定义亮暗主题。
+ * 2. 透明混色统一采用 color-mix(in oklab, ...)，避免 in oklch 灰阶偏色；
+ *    纯 CSS 相对色彩 / contrast-color() 零 JS 自适应宿主 --accent 文字对比度。
+ * 3. 所有选择器以 .un-geap-* 严格隔离，支持 @container、无障碍焦点环与按需动效。
+ */
+
+.un-geap-root {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+  --un-geap-on-accent: var(--on-accent, #111820);
+
+  /* 基于宿主语义变量的柔和表面与边框推导 */
+  --un-geap-accent-bg: color-mix(in oklab, var(--accent) 12%, var(--sheet));
+  --un-geap-accent-bd: color-mix(in oklab, var(--accent) 34%, var(--line));
+  --un-geap-accent-fg: color-mix(in oklab, var(--accent) 78%, var(--ink));
+
+  --un-geap-ok-bg: color-mix(in oklab, var(--ok) 12%, var(--sheet));
+  --un-geap-ok-bd: color-mix(in oklab, var(--ok) 34%, var(--line));
+  --un-geap-ok-fg: color-mix(in oklab, var(--ok) 80%, var(--ink));
+
+  --un-geap-warn-bg: color-mix(in oklab, var(--warn) 14%, var(--sheet));
+  --un-geap-warn-bd: color-mix(in oklab, var(--warn) 38%, var(--line));
+  --un-geap-warn-fg: color-mix(in oklab, var(--warn) 82%, var(--ink));
+
+  --un-geap-danger-bg: color-mix(in oklab, var(--danger) 12%, var(--sheet));
+  --un-geap-danger-bd: color-mix(in oklab, var(--danger) 38%, var(--line));
+  --un-geap-danger-fg: color-mix(in oklab, var(--danger) 82%, var(--ink));
+}
+
+/* 纯 CSS 自适应宿主 --accent 亮度（零 JS MutationObserver，兼容多套官方主题） */
+@supports (color: color(from red xyz x y z)) and (opacity: sign(1)) {
+  .un-geap-root {
+    --un-geap-on-accent: color(
+      from var(--accent, #00a870) xyz
+      calc(max(0, sign(0.17913 - y)) * 0.9505)
+      max(0, sign(0.17913 - y))
+      calc(max(0, sign(0.17913 - y)) * 1.089)
+    );
+  }
+}
+
+@supports (color: contrast-color(red)) {
+  .un-geap-root {
+    --un-geap-on-accent: contrast-color(var(--accent, #00a870));
+  }
+}
+
+.un-geap-root .rowbar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.un-geap-root a:focus-visible,
+.un-geap-root summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 等宽数字：金额、耗时、日期与计数 */
+.un-geap-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 本地矢量 SVG 图标光学居中与防挤压 */
+.un-geap-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.15em;
+  vertical-align: calc(0.5cap - 0.5em - 0.02em);
+  pointer-events: none;
+}
+
+/* 宿主壳融合卡片 & 票据卡（单层壳体，内部靠细虚线分隔防盒中盒） */
+.un-geap-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sheet-2);
+}
+
+.un-geap-card.is-ticket {
+  background: var(--sheet);
+}
+
+.un-geap-card.is-ready {
+  border-color: var(--un-geap-ok-bd);
+}
+
+.un-geap-card.is-pending {
+  border-color: var(--un-geap-warn-bd);
+}
+
+.un-geap-divider {
+  border: 0;
+  border-top: 1px dashed var(--line-2);
+  margin: 2px 0;
+}
+
+/* 描述分层：标题与灰色说明行严格分离 */
+.un-geap-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.un-geap-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.un-geap-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.un-geap-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* 步骤序号：追随宿主主强调色 */
+.un-geap-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--un-geap-accent-fg);
+  background: var(--un-geap-accent-bg);
+  border: 1px solid var(--un-geap-accent-bd);
+  flex: none;
+}
+
+.un-geap-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* 宿主语义胶囊（accent / ok / warn / danger / plain） */
+.un-geap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-box: trim-both cap alphabetic;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+}
+
+.un-geap-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--ink-dim);
+}
+
+.un-geap-pill.no-dot::before {
+  display: none;
+}
+
+.un-geap-pill[data-tone="accent"] {
+  border-color: var(--un-geap-accent-bd);
+  background: var(--un-geap-accent-bg);
+  color: var(--un-geap-accent-fg);
+}
+.un-geap-pill[data-tone="accent"]::before { background: var(--accent); }
+
+.un-geap-pill[data-tone="ok"] {
+  border-color: var(--un-geap-ok-bd);
+  background: var(--un-geap-ok-bg);
+  color: var(--un-geap-ok-fg);
+}
+.un-geap-pill[data-tone="ok"]::before { background: var(--ok); }
+
+.un-geap-pill[data-tone="warn"] {
+  border-color: var(--un-geap-warn-bd);
+  background: var(--un-geap-warn-bg);
+  color: var(--un-geap-warn-fg);
+}
+.un-geap-pill[data-tone="warn"]::before { background: var(--warn); }
+
+.un-geap-pill[data-tone="danger"] {
+  border-color: var(--un-geap-danger-bd);
+  background: var(--un-geap-danger-bg);
+  color: var(--un-geap-danger-fg);
+}
+.un-geap-pill[data-tone="danger"]::before { background: var(--danger); }
+
+.un-geap-pill.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.un-geap-email {
+  font: 600 12px/1.35 var(--mono);
+  color: var(--ink);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sheet);
+  border: 1px solid var(--line-2);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.un-geap-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.un-geap-two-col > * {
+  min-width: 0;
+}
+
+.un-geap-root .field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.un-geap-root .field > label {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.un-geap-root select,
+.un-geap-root input[type="text"],
+.un-geap-root input:not([type]) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.un-geap-root textarea.mono {
+  width: 100%;
+  min-height: 76px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  resize: vertical;
+}
+
+/* Google's approved light button palette is independent of the host accent. */
+.un-geap-root button.un-geap-google {
+  --google-fill: #fff;
+  --google-ink: #1f1f1f;
+  --google-stroke: #747775;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--google-stroke);
+  border-radius: 20px;
+  background: var(--google-fill);
+  color: var(--google-ink);
+  font: 500 14px/20px "Google Sans", Roboto, Arial, sans-serif;
+  letter-spacing: .1px;
+}
+
+.un-geap-root button.un-geap-google::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/png;base64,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") center / contain no-repeat;
+}
+
+.un-geap-root button.un-geap-google:enabled:hover { box-shadow: 0 1px 3px #0003; }
+.un-geap-root button.un-geap-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.un-geap-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  background: var(--sheet);
+  border: 1px solid var(--line-2);
+}
+
+.un-geap-link:hover {
+  color: var(--un-geap-accent-fg);
+  border-color: var(--un-geap-accent-bd);
+  background: var(--un-geap-accent-bg);
+  text-decoration: none;
+}
+
+/* 渐进披露折叠抽屉（禁用原生外置三角，改用内嵌光学 SVG 旋转箭头） */
+.un-geap-fold {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  padding: 8px 11px;
+}
+
+.un-geap-fold > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+.un-geap-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.un-geap-fold > summary::marker {
+  content: "";
+}
+
+.un-geap-fold > summary:hover {
+  color: var(--ink);
+}
+
+.un-geap-fold-caret {
+  color: var(--ink-dim);
+  transform-origin: center;
+}
+
+.un-geap-fold[open] > summary {
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.un-geap-fold[open] > summary .un-geap-fold-caret {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+
+.un-geap-fold-label {
+  min-width: 0;
+}
+
+.un-geap-fold-tail {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.un-geap-fold-tail:empty {
+  display: none;
+}
+
+.un-geap-fold[open] {
+  display: grid;
+  gap: 9px;
+}
+
+.un-geap-host-advanced {
+  margin: 8px 0;
+}
+
+/* 模型选择栏：先拉取再选择，控件同排对齐 */
+.un-geap-model-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.un-geap-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.un-geap-three-col > * {
+  min-width: 0;
+}
+
+.un-geap-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.un-geap-subhead-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* 策略乘算参考行 */
+.un-geap-strategy-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px dashed var(--line-2);
+}
+
+.un-geap-strategy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line-2);
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.un-geap-strategy-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.un-geap-strategy-rates {
+  font: 500 11.5px/1.4 var(--mono);
+  color: var(--ink);
+}
+
+/* 卡片内扁平选项组（无套娃边框，靠细虚线分层） */
+.un-geap-option-group {
+  display: grid;
+  gap: 0;
+  border-top: 1px dashed var(--line-2);
+}
+
+.un-geap-option-item {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line-2);
+}
+
+.un-geap-option-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.un-geap-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.un-geap-chain-label {
+  color: var(--ink-dim);
+  margin-right: 2px;
+}
+
+.un-geap-chain-node {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font: 600 11px/1.35 var(--mono);
+  text-box: trim-both cap alphabetic;
+  background: var(--sheet);
+  border: 1px solid var(--line-2);
+  color: var(--ink-soft);
+}
+
+.un-geap-chain-node.is-primary {
+  color: var(--un-geap-accent-fg);
+  background: var(--un-geap-accent-bg);
+  border-color: var(--un-geap-accent-bd);
+}
+
+.un-geap-chain-arrow {
+  color: var(--ink-dim);
+}
+
+.un-geap-failover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 6px 10px;
+  max-height: 210px;
+  overflow: auto;
+  padding: 4px 2px;
+}
+
+.un-geap-failover-grid .check {
+  font: 500 11.5px/1.35 var(--mono);
+}
+
+/* 进度与反馈区 */
+.un-geap-feedback {
+  display: grid;
+  gap: 4px;
+}
+
+.un-geap-progress {
+  font: 500 12px/1.45 var(--mono);
+  color: var(--un-geap-accent-fg);
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--un-geap-accent-bg);
+  border: 1px solid var(--un-geap-accent-bd);
+}
+
+.un-geap-progress:empty {
+  display: none;
+}
+
+.un-geap-root .msgline {
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--sheet-2);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.un-geap-root .msgline:empty {
+  display: none;
+}
+
+.un-geap-root .msgline.bad {
+  color: var(--un-geap-danger-fg);
+  border-color: var(--un-geap-danger-bd);
+  background: var(--un-geap-danger-bg);
+}
+
+/* Model studio: a shared paper surface, with the four channel colours limited to ink and switches. */
+.un-geap-card.un-geap-studio {
+  --studio-violet: #9275df;
+  --studio-mint: #2da58e;
+  --studio-rose: #d66b90;
+  --studio-apricot: #d28a3d;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 16px 14px;
+  gap: 12px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.un-geap-studio [hidden],
+.un-geap-studio .un-geap-desc:empty,
+.un-geap-studio .un-geap-price-grid:empty,
+.un-geap-studio .un-geap-tiers-row:empty { display: none; }
+.un-geap-studio .un-geap-studio-head {
+  align-items: center;
+  margin-inline: -16px;
+  padding: 14px 16px;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 80% 0%, color-mix(in oklab, var(--studio-rose) 11%, transparent), transparent 48%),
+    linear-gradient(110deg, color-mix(in oklab, var(--studio-violet) 14%, var(--sheet)), var(--sheet));
+}
+.un-geap-studio-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 650 15px/1.4 var(--mono, monospace);
+}
+.un-geap-studio-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: color-mix(in oklab, var(--channel, var(--studio-violet)) 72%, var(--ink));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.un-geap-studio-title .un-geap-studio-icon { width: 24px; height: 24px; }
+.un-geap-studio .un-geap-subhead-title { color: var(--ink); font-size: 14px; }
+.un-geap-studio .un-geap-desc.bad { color: color-mix(in oklab, var(--danger) 55%, var(--ink)); }
+.un-geap-switch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.un-geap-switch-tile[data-kind="image"] { --channel: var(--studio-violet); }
+.un-geap-switch-tile[data-kind="audio"] { --channel: var(--studio-mint); }
+.un-geap-switch-tile[data-kind="video"] { --channel: var(--studio-rose); }
+.un-geap-switch-tile[data-kind="file"] { --channel: var(--studio-apricot); }
+.un-geap-switch-tile label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.un-geap-switch-tile label:has(:disabled) { cursor: default; color: var(--ink-soft); }
+.un-geap-switch-tile label:has(:disabled) svg { stroke: var(--ink-soft); }
+.un-geap-switch-tile input[type="checkbox"] {
+  appearance: none;
+  position: static;
+  opacity: 1;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 19px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 20px;
+  margin: 0 0 0 auto;
+  cursor: inherit;
+  background: radial-gradient(circle at 8px center, var(--ink-soft) 5px, transparent 6px) var(--sheet);
+}
+.un-geap-switch-tile input[type="checkbox"]:checked {
+  --track: color-mix(in oklab, var(--channel) 68%, var(--ink));
+  border-color: var(--track);
+  background: radial-gradient(circle at calc(100% - 8px) center, var(--sheet) 5px, transparent 6px) var(--track);
+}
+.un-geap-switch-tile input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .un-geap-switch-tile input[type="checkbox"] { appearance: auto; }
+}
+
+.un-geap-tiers-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.un-geap-mime-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+.un-geap-format-row {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.un-geap-format-row span {
+  font: 400 11.5px/1.6 var(--mono, monospace);
+  color: var(--ink-soft);
+}
+
+/* Panel 3: 成本与计价票据卡 */
+.un-geap-price-model {
+  font: 600 14px/1.35 var(--mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.un-geap-price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 0;
+  border-block: 1px dashed var(--line-2);
+}
+.un-geap-quote {
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+  padding-inline: 12px;
+}
+.un-geap-quote + .un-geap-quote { border-inline-start: 1px solid var(--line); }
+.un-geap-quote strong {
+  font: 600 clamp(15px, 3.4cqi, 21px)/1.2 var(--mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.un-geap-no-price { padding-block: 6px; }
+.un-geap-studio .un-geap-strategy-list { border: 0; }
+.un-geap-studio .un-geap-fold { padding: 0; border: 0; background: none; }
+.un-geap-studio .un-geap-fold > summary { min-height: 26px; }
+
+.un-geap-banner {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  border: 1px solid var(--line-2);
+  background: var(--sheet-2);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.un-geap-banner:empty {
+  display: none;
+}
+
+.un-geap-banner.warn {
+  border-color: var(--un-geap-warn-bd);
+  background: var(--un-geap-warn-bg);
+  color: var(--un-geap-warn-fg);
+}
+
+.un-geap-banner.info {
+  border-color: var(--un-geap-accent-bd);
+  background: var(--un-geap-accent-bg);
+  color: var(--un-geap-accent-fg);
+}
+
+.un-geap-banner.ok {
+  border-color: var(--un-geap-ok-bd);
+  background: var(--un-geap-ok-bg);
+  color: var(--un-geap-ok-fg);
+}
+
+.un-geap-meta-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel 4: Cloud Monitoring & billing */
+.un-geap-root .un-geap-monitor-actions select {
+  width: auto;
+}
+
+.un-geap-monitor-result {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.un-geap-monitor-result:empty {
+  display: none;
+}
+
+.un-geap-monitor-result .un-geap-kv-item {
+  align-content: start;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0 2px;
+}
+
+.un-geap-monitor-result :is(.un-geap-kv-label, .un-geap-kv-sub) {
+  color: var(--ink-soft);
+}
+
+.un-geap-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.un-geap-kv-item {
+  display: grid;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--sheet-2);
+  min-width: 0;
+}
+
+.un-geap-kv-label {
+  font-size: 11px;
+  color: var(--ink-dim);
+  letter-spacing: .02em;
+}
+
+.un-geap-kv-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.un-geap-kv-value.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.un-geap-kv-value.muted {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.un-geap-kv-sub {
+  font: 11px/1.35 var(--mono);
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
+
+.un-geap-kv-sub:empty {
+  display: none;
+}
+
+/* 连接测试与 429 路由诊断 */
+.un-geap-test:not(:empty),
+.un-geap-diag:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.un-geap-test {
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.un-geap-test-fields {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.un-geap-test-fields dd {
+  margin: 0;
+  user-select: text;
+}
+
+.un-geap-diag-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.un-geap-diag-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.un-geap-diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 容器响应式断点（@container） */
+@container (max-width: 540px) {
+  .un-geap-two-col,
+  .un-geap-three-col,
+  .un-geap-kv-grid,
+  .un-geap-model-bar {
+    grid-template-columns: 1fr;
+  }
+  .un-geap-root .btn {
+    white-space: normal;
+  }
+}
+@container (max-width: 615px) {
+  .un-geap-switch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 390px) {
+  .un-geap-price-grid { grid-template-columns: 1fr; gap: 8px; }
+  .un-geap-quote { display: flex; justify-content: space-between; padding-inline: 0; }
+  .un-geap-quote + .un-geap-quote { border: 0; }
+}
+@container (max-width: 294px) {
+  .un-geap-switch-grid { grid-template-columns: 1fr; }
+}
+
+/* 按需启用微过渡，遵循 prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .un-geap-card,
+  .un-geap-link,
+  .un-geap-switch-tile {
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .un-geap-fold-caret {
+    transition: transform 140ms ease-out, color 140ms ease-out;
+  }
+}

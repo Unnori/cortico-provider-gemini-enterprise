@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/webui/client.ts",
+    "src/webui/model-studio-panel.ts",
+    "src/webui/cost-panels.ts",
+    "src/webui/monitoring-card.ts",
+    "src/webui/i18n.ts",
+    "src/webui/session-bus.ts",
+    "src/webui/ui-kit.ts",
+    "src/webui/icons.ts",
+    "src/webui/icons-data.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

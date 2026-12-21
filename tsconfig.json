@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/webui/client.ts",
+    "src/webui/model-studio-panel.ts",
+    "src/webui/cost-panels.ts",
+    "src/webui/monitoring-card.ts",
+    "src/webui/i18n.ts",
+    "src/webui/session-bus.ts",
+    "src/webui/ui-kit.ts",
+    "src/webui/icons.ts",
+    "src/webui/icons-data.ts"
+  ]
+}

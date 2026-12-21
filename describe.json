@@ -1,0 +1,68 @@
+{
+  "provider": {
+    "protocols": [
+      "gemini"
+    ],
+    "auth": [
+      "oauth"
+    ],
+    "local": false,
+    "input": [
+      "text",
+      "image",
+      "audio",
+      "video"
+    ],
+    "title": "Gemini Enterprise Agent Platform",
+    "description": "Google 账号登录、项目开通、预设区域选择与可选 429 自动换区，支持原生 Gemini 图片、音频、视频、文档输入。",
+    "reasoningTiers": [
+      {
+        "id": "default",
+        "label": "上游默认",
+        "thinking": true
+      },
+      {
+        "id": "minimal",
+        "label": "极低 · MINIMAL",
+        "thinking": true,
+        "effort": "minimal"
+      },
+      {
+        "id": "low",
+        "label": "低 · LOW",
+        "thinking": false
+      },
+      {
+        "id": "medium",
+        "label": "中 · MEDIUM",
+        "thinking": true,
+        "effort": "medium"
+      },
+      {
+        "id": "high",
+        "label": "高 · HIGH",
+        "thinking": true,
+        "effort": "high"
+      },
+      {
+        "id": "xhigh",
+        "label": "极高 · XHIGH",
+        "thinking": true,
+        "effort": "xhigh",
+        "note": "仅部分模型支持；可在「模型能力与计价」查看当前模型支持的档位。"
+      }
+    ],
+    "serviceTiers": [
+      {
+        "id": "standard",
+        "label": "标准按量 · Standard PayGo",
+        "note": "默认共享容量池；global 端点享有近 30 天消费分档（Usage Tiers）。"
+      },
+      {
+        "id": "priority",
+        "label": "优先按量 · Priority PayGo（1.8x）",
+        "note": "仅支持 global / us / eu；附带优先队列请求头（约 1.8 倍公开价），若被上游降级为 Standard 则按标准价估算。"
+      }
+    ]
+  }
+}
