@@ -78,7 +78,7 @@ You need a host that supports Provider API v6, a browser on the same computer an
 4. Walk through the four panels in order (you can sign in before saving the connection):
    - **Step 1 · Sign in with Google**: Click **Sign in with Google** to authorize in your local browser (the browser must run on the same computer as the host; use *Open Google authorization* or *Reopen authorization page* if needed).
    - **Step 2 · Pick or create a project &amp; region**: Click **Load projects** to choose an active project (first-time Cloud users should accept Google Cloud terms via the console link first), or create one inline. Leave the region on `global` unless you need residency pinning.
-   - **Step 3 · Check billing and API access**: Confirm that billing and the Agent Platform API are both enabled. If needed, select an open account and click **Link billing &amp; enable Agent Platform API**. The wizard preserves any active billing link.
+   - **Step 3 · Check billing and API access**: Check billing, Agent Platform and Cloud Monitoring separately. To configure model access, select an open account and click **Configure billing and enable Agent Platform API**. Select **Also enable the Cloud Monitoring API (optional)** if you want usage metrics. This box is unchecked by default. The wizard preserves any active billing link. If monitoring fails, completed billing and model setup stays in place.
    - **Step 4 · Select a model and save**: Click **Fetch model list**, then choose a model, reasoning depth and service tier. Optionally run **Test selected model**. Save the connection. Draft credentials expire after 30 minutes of inactivity or a restart.
      **Test selected model** sends one request and shows elapsed time, served tier, Google’s `modelVersion` and token usage, with answer and thinking tokens listed separately. A different version triggers a notice and may reflect alias resolution. A missing version is never filled in with the requested ID.
 
@@ -98,7 +98,9 @@ Each connection serializes requests per project and model. A 429 increases spaci
 
 ### Google Cloud usage monitoring
 
-Under *Usage monitoring, billing and credits*, choose the last 1, 12 or 24 hours and click **Read metrics**. This reuses the existing `cloud-platform` OAuth scope. Enable the Cloud Monitoring API on the selected project and grant `monitoring.timeSeries.list` (e.g. `roles/monitoring.viewer`) and service usage permission. The panel calls [Monitoring timeSeries.list](https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list) on demand without invoking a model.
+Under *Usage monitoring, billing and credits*, choose the last 1, 12 or 24 hours and click **Read metrics**. Consent lasts for the current login. The panel reuses `cloud-platform` and calls [Monitoring timeSeries.list](https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list) on demand without invoking a model. Reads require `monitoring.timeSeries.list` and `serviceusage.services.use`. Google may [charge for reads](https://cloud.google.com/products/observability/pricing#api-pricing) beyond the free allowance.
+
+If Google reports a disabled service, the panel checks the service, consumer and selected project's API status. When they match, click **Enable monitoring**, verify the project ID, then click **Read metrics** again once activation takes effect. This only enables `monitoring.googleapis.com` on that project. Billing, models and IAM grants stay unchanged. If the button is unavailable, check the account, consumer and service or contact your administrator. Checking status requires `serviceusage.services.get`; enabling the API requires `serviceusage.services.enable`. Check `serviceusage.operations.get` for operation tracking.
 
 - `paygo_limit`: latest Standard and Priority limits reported in the last 24 hours. Only the Standard `TIER_n_LIMIT` label determines Usage Tier. Only TPS is converted to TPM.
 - `consumed_token_throughput`: latest sampled minute, peak, and Standard peak relative to the latest Standard limit. Google already weights these tokens. Requests can still return 429 below the limit.
@@ -179,7 +181,9 @@ openid
 https://www.googleapis.com/auth/userinfo.email
 https://www.googleapis.com/auth/cloud-platform
 ```
-Enable Cloud Resource Manager API, Cloud Billing API, Service Usage API, and Gemini Enterprise Agent Platform API (`aiplatform.googleapis.com`) on the OAuth host project. Testing mode expires refresh tokens after 7 days; move to **In Production** under Google's small-scale personal exemption (up to 100 unique accounts lifetime unverified). Precedence: `CORTICO_GEMINI_ENTERPRISE_OAUTH_CLIENT_FILE` &gt; locally imported JSON &gt; bundled default.
+We recommend preparing Cloud Resource Manager API, Cloud Billing API, Service Usage API and Gemini Enterprise Agent Platform API (`aiplatform.googleapis.com`) on the OAuth host project. Users still enable model access and optional monitoring on their own projects. The [quota project](https://docs.cloud.google.com/docs/quotas/quota-project) for management requests depends on the method. Users need no IAM grants on the OAuth host project.
+
+Testing mode expires refresh tokens after 7 days; move to **In Production** under Google's small-scale personal exemption (up to 100 unique accounts lifetime unverified). Precedence: `CORTICO_GEMINI_ENTERPRISE_OAUTH_CLIENT_FILE` &gt; locally imported JSON &gt; bundled default.
 
 ### External Read-Only Multimodal Capability Query
 ```js

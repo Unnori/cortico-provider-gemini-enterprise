@@ -59,4 +59,31 @@ describe('Cloud Bridge Worker', () => {
     expect(res.headers.get('location')).toBeNull();
     expect(await res.text()).not.toContain('private');
   });
+
+  it('distinguishes upstream timeouts (504) and network failures (502 upstream_unavailable) from redirects', async () => {
+    const tokenBody = () => new URLSearchParams({ grant_type: 'refresh_token', refresh_token: 'private-token' });
+
+    const timeoutFetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect(init?.signal).toBeDefined();
+      const err = new Error('timed out');
+      err.name = 'TimeoutError';
+      throw err;
+    });
+    vi.stubGlobal('fetch', timeoutFetch);
+    const timeoutRes = await request(`https://${host}/oauth/token`, { method: 'POST', body: tokenBody() });
+    expect(timeoutRes.status).toBe(504);
+    expect(await timeoutRes.json()).toEqual({ error: 'upstream_timeout' });
+
+    const networkFetch = vi.fn(async () => { throw new TypeError('fetch failed'); });
+    vi.stubGlobal('fetch', networkFetch);
+    const netRes = await request(`https://${host}/oauth/token`, { method: 'POST', body: tokenBody() });
+    expect(netRes.status).toBe(502);
+    expect(await netRes.json()).toEqual({ error: 'upstream_unavailable' });
+
+    const redirectThrowFetch = vi.fn(async () => { throw new TypeError('unexpected redirect'); });
+    vi.stubGlobal('fetch', redirectThrowFetch);
+    const redirRes = await request(`https://${host}/oauth/token`, { method: 'POST', body: tokenBody() });
+    expect(redirRes.status).toBe(502);
+    expect(await redirRes.json()).toEqual({ error: 'unexpected_redirect' });
+  });
 });

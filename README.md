@@ -60,7 +60,7 @@ GCP 云桥是为 Cortico 和 Coopanion 独立开发的模型供应商扩展。�
 - **宿主 WebUI**：「Google 账号、项目与区域」「模型与生成」「模型能力与计价」「用量监控、余额与赠金」跟随宿主主题。
 
 > <img src="https://img.sqnori.com/stickers/Nori_idea.webp" width="58" align="left" alt="Nori 亮起小灯泡" />
-> <strong>聊天优先</strong>：在「区域路由与 429 故障转移」开启「429 时由备用模型快速接手」，默认备用模型为 `gemini-3.8-flash`。快速接手优先于自动升档。<br clear="left" />
+> <strong>聊天优先</strong>：在「区域路由与 429 限流策略」开启「429 时由备用模型快速接手」，默认备用模型为 `gemini-3.8-flash`。快速接手优先于自动升档。<br clear="left" />
 
 ---
 
@@ -78,7 +78,7 @@ GCP 云桥是为 Cortico 和 Coopanion 独立开发的模型供应商扩展。�
 4. 按界面卡片顺序完成配置（无需先保存连接即可登录）：
    - **第 1 步 · 登录 Google**：点击 **「登录 Google」** 在本机系统浏览器完成授权（浏览器须与宿主运行在同一台电脑上；如未自动弹窗可点击「打开 Google 授权」或「重新打开授权页」）。
    - **第 2 步 · 选择或新建项目与区域**：点击 **「读取项目」** 选择活跃项目（首次使用 Google Cloud 请先通过面板链接同意条款），或在面板内新建项目；区域默认推荐 `global`（无需手填）。
-   - **第 3 步 · 开通计费与 API**：确认项目已关联计费账户且 Agent Platform API 已启用。需要开通时，选好账户后点击 **「关联计费并启用 Agent Platform API」**。向导不会替换已启用的其他计费账户。
+   - **第 3 步 · 开通计费与 API**：点击 **「检查开通状态」** 分别查看计费、Agent Platform 和 Cloud Monitoring。要配置模型服务，选好账户后点击 **「关联计费并启用 Agent Platform API」**。需要统计用量时可勾选 **「同时启用 Cloud Monitoring API（可选）」**，默认关闭。向导保留现有有效计费关联。监控开通失败时，已完成的计费和模型服务配置仍然有效。
    - **第 4 步 · 选择模型并保存**：在「模型与生成」点击 **「获取模型列表」**，选择模型、推理强度和服务档位。需要验证时点击 **「测试所选模型」**。记得保存连接，草稿中的登录闲置 30 分钟或重启后就会失效。
      「测试所选模型」只发一次请求，显示耗时、实际通道、Google 返回的 `modelVersion` 和 token 用量。回答与推理分开统计。返回版本与请求 ID 不同会提醒，也可能是别名解析；缺失的版本不会用请求 ID 补填。
 
@@ -98,7 +98,9 @@ GCP 云桥是为 Cortico 和 Coopanion 独立开发的模型供应商扩展。�
 
 ### Google Cloud 用量监控
 
-在「用量监控、余额与赠金」选择近 1、12 或 24 小时，点击 **「读取监控」**。复用已有 OAuth 的 `cloud-platform` 范围。所选项目需启用 Cloud Monitoring API，账号需有 `monitoring.timeSeries.list`（如 `roles/monitoring.viewer`）及项目服务使用权限。只在点击时调用 [Monitoring timeSeries.list](https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list)，不发模型请求。
+在「用量监控、余额与赠金」选择近 1、12 或 24 小时，点击 **「读取监控」**。首次读取需同意，授权仅在本次登录期间有效。云桥复用 `cloud-platform` 范围，直接查询所选项目的 [Monitoring timeSeries.list](https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list)，不发模型请求。读取需要 `monitoring.timeSeries.list` 和 `serviceusage.services.use`。[监控读取](https://cloud.google.com/products/observability/pricing#api-pricing)超出免费量后可能单独计费。
+
+已有连接遇到服务停用提示时，云桥会核对 Google 返回的服务、消费项目和所选项目的开通状态。核实后点击 **「一键启用监控」**，确认项目 ID，待启用生效后再次点击 **「读取监控」**。补开仅针对该项目的 `monitoring.googleapis.com`，不调整计费、模型或权限。没有按钮时，请按提示检查账号、消费项目和服务状态。可请管理员在 Google Cloud 开通；查询状态需要 `serviceusage.services.get`，启用还需 `serviceusage.services.enable`，跟踪操作请核对 `serviceusage.operations.get`。
 
 - `paygo_limit`：展示最近 24 小时最新的 Standard / Priority 限额。Usage Tier 仅取 Standard 的 `TIER_n_LIMIT`；仅 TPS 换算为 TPM。
 - `consumed_token_throughput`：按分钟汇总 Google 已折算的吞吐，显示最近样本、峰值以及 Standard 峰值与最新限额的比值。低于限额仍可能遇到 429。
@@ -179,7 +181,9 @@ openid
 https://www.googleapis.com/auth/userinfo.email
 https://www.googleapis.com/auth/cloud-platform
 ```
-在承载 OAuth 应用的项目中启用 Cloud Resource Manager API、Cloud Billing API、Service Usage API 与 Gemini Enterprise Agent Platform API（`aiplatform.googleapis.com`）。Testing 状态刷新令牌 7 天过期，长期小范围使用请依据 Google 小范围豁免切至 **In Production**（未验证应用终身最多支持 100 个不同账号）。配置优先级：`CORTICO_GEMINI_ENTERPRISE_OAUTH_CLIENT_FILE` 环境变量 > 本机导入配置 > 包内默认配置。
+建议在 OAuth 项目预备 Cloud Resource Manager API、Cloud Billing API、Service Usage API 与 Gemini Enterprise Agent Platform API（`aiplatform.googleapis.com`）。用户仍需在自己选择的项目启用模型服务和可选监控。管理接口的[配额项目](https://docs.cloud.google.com/docs/quotas/quota-project)取决于具体方法；无需向用户开放 OAuth 项目的 IAM 权限。
+
+Testing 状态刷新令牌 7 天过期，长期小范围使用请依据 Google 小范围豁免切至 **In Production**（未验证应用终身最多支持 100 个不同账号）。配置优先级：`CORTICO_GEMINI_ENTERPRISE_OAUTH_CLIENT_FILE` 环境变量 > 本机导入配置 > 包内默认配置。
 
 ### 外部应用只读查询当前端点多模态能力
 ```js

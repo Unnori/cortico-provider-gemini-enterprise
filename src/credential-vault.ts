@@ -151,4 +151,37 @@ export class CredentialVault {
     try { entry?.deletePassword(); }
     catch { /* The OS may retain an orphaned random key. */ }
   }
+
+  /** Removes local credential files and releases any associated OS keyring entry on endpoint deletion. */
+  purge(): void {
+    const keyIds = new Set<string>();
+    for (const file of files) {
+      try {
+        const raw = this.store.read<unknown>(file);
+        if (raw !== undefined) {
+          const item = envelope(raw);
+          if (item.backend === 'system') keyIds.add(item.id);
+        }
+      } catch { /* Ignore unreadable or legacy files when inspecting key ids. */ }
+      try { this.store.remove(file); }
+      catch { /* Endpoint directory is about to be removed by the host. */ }
+    }
+    this.present.clear();
+    if (this.key) {
+      this.key.fill(0);
+      this.key = undefined;
+    }
+    this.mode = 'uninitialized';
+    const loadedEntry = this.entry;
+    this.entry = undefined;
+    if (loadedEntry) {
+      keyIds.delete(this.id);
+      try { loadedEntry.deletePassword(); }
+      catch { /* Ignore keyring errors during cleanup. */ }
+    }
+    for (const id of keyIds) {
+      try { this.source.entry(id).deletePassword(); }
+      catch { /* Ignore keyring errors during cleanup. */ }
+    }
+  }
 }

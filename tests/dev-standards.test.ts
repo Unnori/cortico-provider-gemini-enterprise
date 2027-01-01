@@ -174,7 +174,8 @@ describe('content-hashed WebUI bundle integrity', () => {
     expect(css).toContain('var(--ok)');
     expect(css).toContain('var(--warn)');
     expect(css).toContain('var(--danger)');
-    expect(css).not.toMatch(/#(?:e6e0ff|fce1ee|d8f5e5|d8f1fa|fcecc8)/i);
+    expect(css).not.toMatch(/#(?:e6e0ff|fce1ee|d8f5e5|d8f1fa|fcecc8|9275df|2da58e|d66b90|d28a3d)/i);
+    expect(css).not.toContain('--studio-violet');
     expect(readFileSync(new URL('assets/icons/phosphor/LICENSE.txt', root), 'utf8')).toContain('MIT License');
   });
 });

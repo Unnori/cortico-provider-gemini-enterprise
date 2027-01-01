@@ -216,4 +216,30 @@ describe('desktop OAuth', () => {
     store.write('explicit-client.json', override);
     expect(new GoogleAuth(store, join(dir, 'explicit-client.json')).status().clientId).toBe(override.installed.client_id);
   });
+
+  it('rejects duplicate state/code callback parameters and oversized authorization codes', async () => {
+    let tokenRequests = 0;
+    const { auth } = fixture(async () => {
+      tokenRequests++;
+      return json({ access_token: 'a', refresh_token: 'r', expires_in: 3600, scope: OAUTH_SCOPES.join(' ') });
+    });
+    const grant = new URL((await auth.login()).url);
+    const state = grant.searchParams.get('state')!;
+    const base = grant.searchParams.get('redirect_uri')!;
+
+    // Duplicate state parameters -> 400 without consuming login
+    expect((await fetch(`${base}?state=${encodeURIComponent(state)}&state=extra&code=ok`)).status).toBe(400);
+    // Duplicate code parameters -> 400 without consuming login
+    expect((await fetch(`${base}?state=${encodeURIComponent(state)}&code=one&code=two`)).status).toBe(400);
+    expect(tokenRequests).toBe(0);
+    expect(auth.status().pending).toBe(true);
+
+    // Oversized authorization code (> 2048 chars) fails exchange without contacting token endpoint
+    const hugeCode = 'x'.repeat(2049);
+    expect((await fetch(`${base}?state=${encodeURIComponent(state)}&code=${hugeCode}`)).status).toBe(200);
+    await until(() => !auth.status().pending);
+    expect(tokenRequests).toBe(0);
+    expect(auth.status().signedIn).toBe(false);
+    expect(auth.status().error).toBeTruthy();
+  });
 });

@@ -1,6 +1,6 @@
 {
   "name": "cortico-provider-gemini-enterprise",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "GCP 云桥 · 用自己的 Google Cloud 项目在 Cortico 或 Coopanion 中调用 Gemini，支持多模态附件、429 备用模型、用量监控和费用估算。",
   "license": "MIT",
@@ -50,13 +50,13 @@
       "experimental"
     ],
     "describe": "describe.json",
-    "webUiClient": "dist/webui-3dfcbaa991b2.js",
-    "webUiStyle": "dist/webui-be3497946f08.css"
+    "webUiClient": "dist/webui-2018cff86a80.js",
+    "webUiStyle": "dist/webui-ab28cd355c21.css"
   },
   "files": [
     "assets/icon.png",
-    "dist/webui-3dfcbaa991b2.js",
-    "dist/webui-be3497946f08.css",
+    "dist/webui-2018cff86a80.js",
+    "dist/webui-ab28cd355c21.css",
     "assets/icons/phosphor",
     "src",
     "describe.json",

@@ -1324,6 +1324,9 @@ async function fetchTokenWithoutRedirects(body) {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
+    ...(typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? { signal: AbortSignal.timeout(15_000) }
+      : {}),
   };
   // Prefer standard `redirect: 'error'` (enabled by default on Workers compatibility_date >= 2026-12-22
   // or with `fetch_redirect_error`). On older Workers compatibility dates, `new Request(..., { redirect: 'error' })`
@@ -1340,7 +1343,9 @@ async function fetchTokenWithoutRedirects(body) {
   }
   const response = await fetch(GOOGLE_TOKEN_URL, { ...init, redirect: 'manual' });
   if (response.status >= 300 && response.status < 400) {
-    throw new Error('unexpected_redirect');
+    const err = new Error('unexpected_redirect');
+    err.code = 'UNEXPECTED_REDIRECT';
+    throw err;
   }
   return response;
 }
@@ -1422,8 +1427,15 @@ async function handleTokenProxy(request, env) {
   let upstream;
   try {
     upstream = await fetchTokenWithoutRedirects(forward.toString());
-  } catch {
-    return jsonResponse({ error: 'unexpected_redirect' }, 502);
+  } catch (error) {
+    if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+      return jsonResponse({ error: 'upstream_timeout' }, 504);
+    }
+    const text = `${error && error.message ? error.message : ''} ${error && error.cause && error.cause.message ? error.cause.message : ''}`;
+    if ((error && error.code === 'UNEXPECTED_REDIRECT') || /redirect/i.test(text)) {
+      return jsonResponse({ error: 'unexpected_redirect' }, 502);
+    }
+    return jsonResponse({ error: 'upstream_unavailable' }, 502);
   }
 
   if (upstream.status >= 300 && upstream.status < 400) {

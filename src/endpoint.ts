@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import type { LLMProviderEntry } from 'cortico/core/types.ts';
 import { providersRoot } from 'cortico/paths.ts';
 import { PlatformControl } from './control.ts';
+import { CredentialVault } from './credential-vault.ts';
 import { DraftStore, StateStore } from './state.ts';
 
 const folder = '.gemini-enterprise-oauth';
@@ -28,8 +29,12 @@ function directoryId(path: string): string | undefined {
 function savedProfile(dir: string): string | undefined {
   const file = join(dir, 'config.json');
   if (!existsSync(file)) return;
-  const entry = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as LLMProviderEntry;
-  return entry.kind === 'gemini-enterprise' ? profileOf(entry) : undefined;
+  try {
+    const entry = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as LLMProviderEntry;
+    return entry?.kind === 'gemini-enterprise' ? profileOf(entry) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Preserve the UUID basename authenticated by the vault. A shared pre-upgrade profile has no proven owner. */
@@ -116,4 +121,50 @@ export function localStatus(name: string, entry: LLMProviderEntry) {
   const dir = resolve(root, name);
   if (dirname(dir) !== root || !directoryId(dir) || savedProfile(dir) !== profile) return;
   return endpointControl(dir, entry).status();
+}
+
+/**
+ * Releases resources outside `stateDir` (OS keyring password, loopback callback server, in-memory caches)
+ * before the host removes the endpoint directory. Never modifies `config.json` or `.env`.
+ */
+export async function cleanupEndpoint(name: string, entry: LLMProviderEntry, stateDir: string): Promise<void> {
+  const endpoint = resolve(stateDir);
+  const root = dirname(endpoint);
+  let profile = '';
+  try { profile = profileOf(entry); } catch { /* Invalid profile string; still clean cached controls. */ }
+  let identity: string | undefined;
+  try { identity = directoryId(endpoint); } catch { /* Directory already gone or invalid. */ }
+
+  let purgedInMemory = false;
+  if (identity) {
+    const key = `${root}:${identity}:${profile}`;
+    const existing = saved.get(key);
+    if (existing) {
+      saved.delete(key);
+      existing.control.monitoring.clear();
+      existing.control.catalog.clear();
+      existing.control.auth.purge();
+      purgedInMemory = true;
+    }
+  }
+  // Evict any cached control whose store lives inside this endpoint directory.
+  for (const [key, item] of [...saved.entries()]) {
+    if (item.store.dir === endpoint || item.store.dir.startsWith(`${endpoint}\\`) || item.store.dir.startsWith(`${endpoint}/`)) {
+      saved.delete(key);
+      item.control.monitoring.clear();
+      item.control.catalog.clear();
+      item.control.auth.purge();
+      purgedInMemory = true;
+    }
+  }
+  // Cold deletion (before endpointControl loaded): still purge keyring entry from this endpoint's own vault dir.
+  if (!purgedInMemory && identity) {
+    const direct = !profile && ['oauth-client.json', 'oauth-tokens.json'].some(file => existsSync(join(endpoint, file)));
+    const vaultDir = direct ? endpoint : join(endpoint, folder, profile || 'default');
+    if (existsSync(vaultDir)) {
+      new CredentialVault(new StateStore(vaultDir)).purge();
+    }
+  }
+  const rootKey = profile || `endpoint:${name}`;
+  if (roots.get(rootKey) === root) roots.delete(rootKey);
 }

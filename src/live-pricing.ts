@@ -112,10 +112,16 @@ interface PartialRates {
 
 interface WorkingModel {
   multimodalInput?: boolean;
+  hasImageVideoInput?: boolean;
+  hasAudioInput?: boolean;
   global: PartialRates;
   regional: PartialRates;
   priorityGlobal: PartialRates;
   priorityRegional: PartialRates;
+  overGlobal: PartialRates;
+  overRegional: PartialRates;
+  overPriorityGlobal: PartialRates;
+  overPriorityRegional: PartialRates;
   promoEndsAt?: string;
   promoGlobal: PartialRates;
   promoRegional: PartialRates;
@@ -129,6 +135,10 @@ function emptyWorking(): WorkingModel {
     regional: {},
     priorityGlobal: {},
     priorityRegional: {},
+    overGlobal: {},
+    overRegional: {},
+    overPriorityGlobal: {},
+    overPriorityRegional: {},
     promoGlobal: {},
     promoRegional: {},
     promoPriorityGlobal: {},
@@ -143,6 +153,13 @@ function finalizeRates(partial: PartialRates): TokenRates | undefined {
     output: partial.output,
     cachedInput: partial.cachedInput,
   };
+}
+
+function distinctOver200k(base: TokenRates | undefined, over: TokenRates | undefined): TokenRates | undefined {
+  if (!base || !over) return undefined;
+  return base.input !== over.input || base.output !== over.output || base.cachedInput !== over.cachedInput
+    ? over
+    : undefined;
 }
 
 function expandTableBodyRows(tbodyHtml: string): string[][] {
@@ -231,7 +248,17 @@ export function parseOfficialPricingHtml(html: string, checkedAt: string): Recor
 
     const regionColIdx = hasRegionCol ? headers.findIndex(h => /^Region$/i.test(h)) : -1;
     const priceColIdx = regionColIdx >= 0 ? regionColIdx + 1 : 2;
+    const over200kPriceColIdx = priceColIdx + 1 < headers.length
+      && />\s*200K\b/i.test(headers[priceColIdx + 1])
+      && !/cached?/i.test(headers[priceColIdx + 1])
+      ? priceColIdx + 1
+      : -1;
     const cacheColIdx = headers.findIndex(h => /cached? (?:input|read)/i.test(h));
+    const over200kCacheColIdx = cacheColIdx >= 0
+      && cacheColIdx + 1 < headers.length
+      && />\s*200K\b/i.test(headers[cacheColIdx + 1])
+      ? cacheColIdx + 1
+      : -1;
 
     let currentLabel: ParsedModelLabel = { ids: [] };
     let currentModelText = '';
@@ -248,13 +275,22 @@ export function parseOfficialPricingHtml(html: string, checkedAt: string): Recor
       if (cells[1]) currentType = cells[1];
       if (!currentLabel.ids.length || !currentType) continue;
 
+      const isAudioInputRow = /^Audio\s+Input\b/i.test(currentType);
       const isInputRow = /^Input\s*\(text/i.test(currentType);
       const isOutputRow = /^Text output/i.test(currentType);
+      if (isAudioInputRow) {
+        if (!isPriority && !currentLabel.promoEndsAt) {
+          for (const id of currentLabel.ids) ensure(id).hasAudioInput = true;
+        }
+        continue;
+      }
       if (!isInputRow && !isOutputRow) continue;
 
       const price = parseUsd(cells[priceColIdx]);
       if (price === null) continue;
       const cachePrice = isInputRow && cacheColIdx >= 0 ? parseUsd(cells[cacheColIdx]) : null;
+      const overPrice = over200kPriceColIdx >= 0 ? parseUsd(cells[over200kPriceColIdx]) : null;
+      const overCachePrice = isInputRow && over200kCacheColIdx >= 0 ? parseUsd(cells[over200kCacheColIdx]) : null;
 
       const regionCell = regionColIdx >= 0 ? (cells[regionColIdx] ?? '') : '';
       const targetRegions: Array<'global' | 'regional'> = !hasRegionCol
@@ -268,9 +304,11 @@ export function parseOfficialPricingHtml(html: string, checkedAt: string): Recor
 
       for (const id of currentLabel.ids) {
         const entry = ensure(id);
-        if (isInputRow && !isPriority && !currentLabel.promoEndsAt
-          && /\bimage\b/i.test(currentType) && /\baudio\b/i.test(currentType) && /\bvideo\b/i.test(currentType)) {
-          entry.multimodalInput = true;
+        if (isInputRow && !isPriority && !currentLabel.promoEndsAt) {
+          if (/\bimage\b/i.test(currentType) && /\bvideo\b/i.test(currentType)) {
+            entry.hasImageVideoInput = true;
+            if (/\baudio\b/i.test(currentType)) entry.hasAudioInput = true;
+          }
         }
         if (currentLabel.promoEndsAt) {
           if (!entry.promoEndsAt || currentLabel.promoEndsAt > entry.promoEndsAt) {
@@ -292,6 +330,18 @@ export function parseOfficialPricingHtml(html: string, checkedAt: string): Recor
           } else {
             bucket.output = price;
           }
+
+          if (!currentLabel.promoEndsAt && overPrice !== null) {
+            const overBucket = isPriority
+              ? (region === 'global' ? entry.overPriorityGlobal : entry.overPriorityRegional)
+              : (region === 'global' ? entry.overGlobal : entry.overRegional);
+            if (isInputRow) {
+              overBucket.input = overPrice;
+              if (overCachePrice !== null) overBucket.cachedInput = overCachePrice;
+            } else {
+              overBucket.output = overPrice;
+            }
+          }
         }
       }
     }
@@ -304,17 +354,33 @@ export function parseOfficialPricingHtml(html: string, checkedAt: string): Recor
     const stdRegional = finalizeRates(item.regional);
     const prioGlobal = finalizeRates(item.priorityGlobal);
     const prioRegional = finalizeRates(item.priorityRegional);
+    const overGlobal = distinctOver200k(stdGlobal, finalizeRates(item.overGlobal));
+    const overRegional = distinctOver200k(stdRegional, finalizeRates(item.overRegional));
+    const overPriorityGlobal = distinctOver200k(prioGlobal, finalizeRates(item.overPriorityGlobal));
+    const overPriorityRegional = distinctOver200k(prioRegional, finalizeRates(item.overPriorityRegional));
+    const hasOver200k = Boolean(overGlobal || overRegional || overPriorityGlobal || overPriorityRegional);
     const promoGlobal = finalizeRates(item.promoGlobal);
     const promoRegional = finalizeRates(item.promoRegional);
     const promoPriorityGlobal = finalizeRates(item.promoPriorityGlobal);
     const promoPriorityRegional = finalizeRates(item.promoPriorityRegional);
+    const multimodalInput = item.multimodalInput || (item.hasImageVideoInput && item.hasAudioInput);
 
     result[id] = {
-      ...(item.multimodalInput ? { multimodalInput: true } : {}),
+      ...(multimodalInput ? { multimodalInput: true } : {}),
       global: stdGlobal,
       regional: stdRegional,
       priorityGlobal: prioGlobal,
       priorityRegional: prioRegional,
+      ...(hasOver200k
+        ? {
+            over200k: {
+              ...(overGlobal ? { global: overGlobal } : {}),
+              ...(overRegional ? { regional: overRegional } : {}),
+              ...(overPriorityGlobal ? { priorityGlobal: overPriorityGlobal } : {}),
+              ...(overPriorityRegional ? { priorityRegional: overPriorityRegional } : {}),
+            },
+          }
+        : {}),
       checkedAt,
       ...(item.promoEndsAt && promoGlobal
         ? {
@@ -386,13 +452,23 @@ export class LivePricingCatalog {
       };
     }
     if (this.inFlight) {
-      const done = await this.inFlight;
-      return {
-        live: true,
-        fetchedAt: done.fetchedAt,
-        checkedAt: done.checkedAt,
-        modelCount: Object.keys(done.models).length,
-      };
+      try {
+        const done = await this.inFlight;
+        return {
+          live: true,
+          fetchedAt: done.fetchedAt,
+          checkedAt: done.checkedAt,
+          modelCount: Object.keys(done.models).length,
+        };
+      } catch (error) {
+        return {
+          live: Boolean(this.cached),
+          fetchedAt: this.cached?.fetchedAt ?? null,
+          checkedAt: this.cached?.checkedAt ?? null,
+          modelCount: this.cached ? Object.keys(this.cached.models).length : 0,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
     }
 
     const task = (async (): Promise<StoredLivePricing> => {
@@ -447,7 +523,7 @@ export class LivePricingCatalog {
         error: error instanceof Error ? error.message : String(error),
       };
     } finally {
-      this.inFlight = null;
+      if (this.inFlight === task) this.inFlight = null;
     }
   }
 }

@@ -49,7 +49,7 @@
         "label": "极高 · XHIGH",
         "thinking": true,
         "effort": "xhigh",
-        "note": "仅部分模型支持；可在「模型能力与计价」查看当前模型支持的档位。"
+        "note": "仅部分模型支持；切换模型后下拉框会自动标注并隐藏不支持的档位。"
       }
     ],
     "serviceTiers": [

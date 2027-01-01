@@ -14,6 +14,7 @@ import { StateStore } from '../src/state.ts';
 import provider from '../src/index.ts';
 import { GoogleAuth } from '../src/oauth.ts';
 import type { PlatformControl } from '../src/control.ts';
+import { endpointControl } from '../src/endpoint.ts';
 import { LivePricingCatalog } from '../src/live-pricing.ts';
 import { clearLivePricingCatalog, modelPricing } from '../src/pricing.ts';
 const dirs: string[] = [];
@@ -188,4 +189,44 @@ it('restores a migrated login on a cold availability check and refuses a saved d
     const restarted = (await import('../src/index.ts')).default;
     expect(restarted.availability(original.name, original.entry, 'zh').ready).toBe(false);
   } finally { vi.doUnmock('cortico/paths.ts'); }
+});
+
+it('releases OAuth server and vault files in onDelete without modifying config.json or .env, and survives corrupt sibling configs during migration', async () => {
+  const { original, hub, registry, root, call } = setup();
+  expect((await call(original)).signedIn).toBe(true);
+  const stateDir = join(root, original.name);
+  const configBefore = readFileSync(join(stateDir, 'config.json'), 'utf8');
+  writeFileSync(join(stateDir, '.env'), 'FIXTURE_KEY=1\n');
+  const beforeDelete = hub.detail(original.name, 'zh');
+  const control = registry.resolve(original.name).control as PlatformControl;
+  await control.auth.login();
+  expect(control.auth.status().pending).toBe(true);
+
+  await provider.onDelete(original.name, original.entry, stateDir);
+  expect(control.auth.status().pending).toBe(false);
+  expect(control.auth.status().signedIn).toBe(false);
+  // Host revision contract: config.json and .env must stay untouched by onDelete.
+  expect(readFileSync(join(stateDir, 'config.json'), 'utf8')).toBe(configBefore);
+  expect(readFileSync(join(stateDir, '.env'), 'utf8')).toBe('FIXTURE_KEY=1\n');
+  const tokenFile = join(stateDir, '.gemini-enterprise-oauth', String(original.entry.options?.oauthProfile), 'oauth-tokens.json');
+  expect(existsSync(tokenFile)).toBe(false);
+  // Deleting through ProviderHub still succeeds cleanly because revision stayed intact.
+  hub.delete(original.name, beforeDelete.revision);
+  expect(existsSync(stateDir)).toBe(false);
+
+  // Migration scan (savedProfile across sibling directories) must survive a corrupt sibling config.json.
+  const isolatedRoot = mkdtempSync(join(tmpdir(), 'geap-corrupt-sibling-'));
+  dirs.push(isolatedRoot);
+  const profile = randomUUID();
+  const entry = { ...original.entry, options: { ...original.entry.options, oauthProfile: profile } };
+  new StateStore(join(isolatedRoot, '.gemini-enterprise-oauth', profile)).write('oauth-tokens.json', {
+    accessToken: 'fixture', refreshToken: 'fixture', expiresAtMs: Date.now() + 3600_000,
+  });
+  mkdirSync(join(isolatedRoot, 'GoodEndpoint'), { recursive: true });
+  writeFileSync(join(isolatedRoot, 'GoodEndpoint', 'config.json'), JSON.stringify(entry));
+  mkdirSync(join(isolatedRoot, 'CorruptSibling'), { recursive: true });
+  writeFileSync(join(isolatedRoot, 'CorruptSibling', 'config.json'), '{not valid json');
+  const migrated = endpointControl(join(isolatedRoot, 'GoodEndpoint'), entry);
+  expect(migrated.status().signedIn).toBe(true);
+  await provider.onDelete('GoodEndpoint', entry, join(isolatedRoot, 'GoodEndpoint'));
 });

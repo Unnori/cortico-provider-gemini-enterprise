@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { GoogleAuth } from '../src/oauth.ts';
 import { StateStore } from '../src/state.ts';
-import { CLIENT_FILE, TOKENS_FILE, type KeySource } from '../src/credential-vault.ts';
+import { CLIENT_FILE, TOKENS_FILE, CredentialVault, type KeySource } from '../src/credential-vault.ts';
 
 const dirs: string[] = [];
 const tokens = { accessToken: 'old-access', refreshToken: 'old-refresh', email: 'user@fixture.test', expiresAtMs: 0 };
@@ -115,5 +115,26 @@ describe('OAuth credential storage', () => {
       expect(readdirSync(store.dir)).toEqual([]);
       expect(restore(store, unavailable).status()).toMatchObject({ signedIn: false, customClient: false });
     } finally { auth.stop(); }
+  });
+
+  it('purges local files and OS keyring entries even from a cold, unrestored CredentialVault instance', () => {
+    const store = fixture();
+    const entries = new Map<string, string>();
+    const system: KeySource = { entry: id => ({
+      getPassword: () => entries.get(id) ?? null,
+      setPassword: value => { entries.set(id, value); },
+      deletePassword: () => entries.delete(id),
+    }) };
+    const seeded = new CredentialVault(store, system);
+    seeded.save(CLIENT_FILE, client);
+    seeded.save(TOKENS_FILE, tokens);
+    expect(entries.size).toBe(1);
+    expect(readdirSync(store.dir).sort()).toEqual([CLIENT_FILE, TOKENS_FILE]);
+
+    // Cold vault (never called restore()) still reads envelope key IDs and cleans keyring + files.
+    const cold = new CredentialVault(store, system);
+    cold.purge();
+    expect(entries.size).toBe(0);
+    expect(readdirSync(store.dir)).toEqual([]);
   });
 });

@@ -1,16 +1,22 @@
 import type { ProviderModule, ProviderHost } from 'cortico/providers/base.ts';
 import type { LLMProviderEntry } from 'cortico/core/types.ts';
+import type { Language } from 'cortico/core/language.ts';
 import { DEFAULT_BASE_URL, MODEL_ID_PATTERN, normalizeEntry } from './options.ts';
 import { projectId } from './cloud.ts';
 import { locationId, PRESET_LOCATION_IDS, parseFailoverLocations } from './locations.ts';
 import { mediaPolicy, bindCatalog } from './control.ts';
-import { endpointControl, localStatus } from './endpoint.ts';
+import { cleanupEndpoint, endpointControl, localStatus } from './endpoint.ts';
 import { GeminiEnterpriseProvider } from './native.ts';
 import { DECLARATIONS } from './catalog.ts';
 import { accepts } from './attachments.ts';
 import { platformWebUi } from './panels.ts';
 import { providerPrices } from './pricing.ts';
 import { msg, registerLocaleStateRoot, ZH_LOCALE } from './locales/index.ts';
+
+/** Forward-compatible ProviderModule hooks added in Cortico 0.2.22+. */
+type CompatibleProviderModule = ProviderModule & {
+  onDelete?(name: string, entry: LLMProviderEntry, stateDir: string): Promise<void>;
+};
 
 export const GEMINI_ENTERPRISE = {
   id: 'gemini-enterprise',
@@ -55,12 +61,12 @@ export const GEMINI_ENTERPRISE = {
   ),
   describe: { protocols: ['gemini'], auth: ['oauth'], local: false, input: ['text', 'image', 'audio', 'video'] },
   normalize: normalizeEntry,
-  validateEntry(entry) {
+  validateEntry(entry, language: Language = 'zh') {
     locationId(entry.options?.location ?? 'global');
     if (entry.options?.project) projectId(entry.options.project);
     for (const key of ['inputAudio', 'inputVideo', 'inputFiles', 'failoverOn429', 'escalatePriorityOn429', 'fallbackModelOn429']) {
       if (entry.options?.[key] !== undefined && typeof entry.options[key] !== 'boolean') {
-        throw new Error(`${key} must be a boolean`);
+        throw new Error(msg(language, 'validation.booleanOption', { key }));
       }
     }
     if (entry.options?.failoverLocations !== undefined) {
@@ -68,18 +74,18 @@ export const GEMINI_ENTERPRISE = {
     }
     if (entry.options?.fallbackModel !== undefined && entry.options.fallbackModel !== '') {
       if (typeof entry.options.fallbackModel !== 'string' || !MODEL_ID_PATTERN.test(entry.options.fallbackModel)) {
-        throw new Error('备用模型 ID 应为 gemini-…，不含路径。');
+        throw new Error(msg(language, 'validation.fallbackModelId'));
       }
     }
     if (entry.options?.oauthProfile !== undefined && (typeof entry.options.oauthProfile !== 'string' || !/^[a-f0-9-]{36}$/.test(entry.options.oauthProfile))) {
-      throw new Error('Invalid OAuth profile');
+      throw new Error(msg(language, 'validation.oauthProfile'));
     }
   },
   validateModel(_entry, spec) {
-    if (!MODEL_ID_PATTERN.test(spec.model)) throw new Error('模型 ID 应为 gemini-…，不含路径。');
+    if (!MODEL_ID_PATTERN.test(spec.model)) throw new Error(msg('zh', 'validation.modelId'));
     const declaration = DECLARATIONS.find(row => row.id === spec.model);
-    if (!declaration && (!spec.thinking || spec.reasoningEffort !== undefined)) throw new Error('当前模型没有已核实的推理档位，请选择「上游默认」。');
-    if (declaration && spec.thinking && spec.reasoningEffort && !declaration.levels.includes(spec.reasoningEffort)) throw new Error('该模型未声明此思考档位。');
+    if (!declaration && (!spec.thinking || spec.reasoningEffort !== undefined)) throw new Error(msg('zh', 'validation.reasoningUnverified'));
+    if (declaration && spec.thinking && spec.reasoningEffort && !declaration.levels.includes(spec.reasoningEffort)) throw new Error(msg('zh', 'validation.reasoningUnsupported'));
   },
   contextOverflow(error) {
     if (error.status === 413) return true;
@@ -149,6 +155,7 @@ export const GEMINI_ENTERPRISE = {
     }];
   },
   webUi: platformWebUi,
+  onDelete: cleanupEndpoint,
   create(_name: string, entry: LLMProviderEntry, host: ProviderHost) {
     registerLocaleStateRoot(host.stateDir);
     const control = endpointControl(host.stateDir, entry);
@@ -164,6 +171,6 @@ export const GEMINI_ENTERPRISE = {
       stop: async () => { control.monitoring.clear(); control.auth.stop(); },
     };
   },
-} satisfies ProviderModule;
+} satisfies CompatibleProviderModule;
 
 export default GEMINI_ENTERPRISE;

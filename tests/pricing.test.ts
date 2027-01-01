@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PRICING_SOURCE, clearLivePricingCatalog, livePricingStatus, modelPricing, providerPrices, setLivePricingCatalog, type DeclaredPrice } from '../src/pricing.ts';
+import { PRICING_SOURCE, clearLivePricingCatalog, listsMultimodalInput, livePricingStatus, modelPricing, providerPrices, setLivePricingCatalog, type DeclaredPrice } from '../src/pricing.ts';
 import { inputProfile } from '../src/catalog.ts';
 import { LivePricingCatalog, parseOfficialPricingHtml } from '../src/live-pricing.ts';
 import { StateStore } from '../src/state.ts';
@@ -392,5 +392,69 @@ describe('live pricing freshness across cached profiles', () => {
     finish(new Response(pricingHtml(2)));
     expect((await first).live).toBe(true);
     expect(modelPricing('gemini-helium', 'global', clock).rates?.input).toBe(3);
+  });
+
+  it('parses > 200K bands, detects split Audio Input multimodal models, marks static Helium multimodal, and degrades concurrent refresh errors gracefully', async () => {
+    expect(listsMultimodalInput('gemini-helium')).toBe(true);
+    const html = `
+      <table>
+        <thead><tr>
+          <th>Model</th><th>Type</th><th>Region</th>
+          <th>Price (/1M tokens) &lt;= 200K input tokens</th>
+          <th>Price (/1M tokens) &gt; 200K input tokens</th>
+          <th>Price (/1M tokens) &lt;= 200K cached input tokens</th>
+          <th>Price (/1M tokens) &gt; 200K cached input tokens</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Gemini 3.1 Pro Preview</td><td>Input (text, image, video, audio)</td><td>Global</td><td>$2.00</td><td>$4.00</td><td>$0.20</td><td>$0.40</td></tr>
+          <tr><td></td><td>Text output (response and reasoning)</td><td>Global</td><td>$12.00</td><td>$18.00</td><td>N/A</td><td>N/A</td></tr>
+          <tr><td>Gemini 3.8 Flash</td><td>Input (text, image, video, audio)</td><td>Global</td><td>$1.50</td><td>$1.50</td><td>$0.15</td><td>$0.15</td></tr>
+          <tr><td></td><td>Text output (response and reasoning)</td><td>Global</td><td>$7.50</td><td>$7.50</td><td>N/A</td><td>N/A</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr>
+          <th>Model</th><th>Type</th>
+          <th>Token Price &lt;= 200K tokens</th><th>Price &gt; 200K tokens</th>
+          <th>Price &lt;= 200K cached input tokens</th><th>Price &gt; 200K cached input tokens</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Gemini 2.5 Flash</td><td>Input (text, image, video)</td><td>$0.30</td><td>$0.30</td><td>$0.03</td><td>$0.03</td></tr>
+          <tr><td></td><td>Audio Input</td><td>$1.00</td><td>$0.30</td><td>$0.10</td><td>$0.10</td></tr>
+          <tr><td></td><td>Text output (response and reasoning)</td><td>$2.50</td><td>$2.50</td><td>N/A</td><td>N/A</td></tr>
+        </tbody>
+      </table>
+    `;
+    const parsed = parseOfficialPricingHtml(html, '2026-12-25');
+    expect(parsed['gemini-3.1-pro-preview']?.over200k?.global).toEqual({ input: 4, output: 18, cachedInput: 0.4 });
+    // Flat <=200K / >200K rates omit redundant over200k band.
+    expect(parsed['gemini-3.8-flash']?.over200k).toBeUndefined();
+    // Separate Audio Input row still marks multimodalInput without overwriting text input rate.
+    expect(parsed['gemini-2.5-flash']?.multimodalInput).toBe(true);
+    expect(parsed['gemini-2.5-flash']?.global).toEqual({ input: 0.3, output: 2.5, cachedInput: 0.03 });
+
+    setLivePricingCatalog(parsed, '2026-12-25', NOW, NOW);
+    const defs = providerPrices('gemini-3.1-pro-preview', 'global', NOW);
+    expect(validatePrices(defs)).toHaveLength(1);
+    expect(defs[0].inputBands).toEqual([{
+      from: 200_001,
+      rules: [
+        { meter: 'uncachedInput', perMillion: 4 },
+        { meter: 'cachedInput', perMillion: 0.4 },
+        { meter: 'output', perMillion: 18 },
+      ],
+    }]);
+
+    // Concurrent refresh() callers joining inFlight must both degrade gracefully when fetch fails.
+    const dir = mkdtempSync(join(tmpdir(), 'geap-price-concurrent-')); dirs.push(dir);
+    let rejectFetch!: (err: Error) => void;
+    const failing = new Promise<Response>((_res, rej) => { rejectFetch = rej; });
+    const catalog = new LivePricingCatalog(new StateStore(dir), () => failing, () => NOW);
+    const p1 = catalog.refresh();
+    const p2 = catalog.refresh();
+    rejectFetch(new Error('network down'));
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toMatchObject({ live: false, error: 'network down' });
+    expect(r2).toMatchObject({ live: false, error: 'network down' });
   });
 });

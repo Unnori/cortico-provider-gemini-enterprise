@@ -23,11 +23,11 @@ const OFFICE = ['application/vnd.openxmlformats-officedocument.wordprocessingml.
 /** Exact model IDs only. The model pages declare MIME lists; discovery does not grant project access. */
 export const DECLARATIONS: readonly ModelDeclaration[] = [
   { id: 'gemini-3.8-flash', title: 'Gemini 3.8 Flash', input: MEDIA, contextWindow: 1048576, maxOutputTokens: 65536,
-    levels: ['low', 'medium', 'high'], source: `${ROOT}3-8-flash`, checkedAt: '2026-11-17',
-    supportedLocations: PAYGO_MULTI_REGIONS, supportsPriority: true },
+    levels: ['low', 'medium', 'high'], source: `${ROOT}3-8-flash`, checkedAt: '2026-12-25',
+    supportedLocations: ['global', 'us', 'eu', 'northamerica-northeast1', 'asia-northeast1'], supportsPriority: true },
   { id: 'gemini-4-argon', title: 'Gemini 4 Argon', input: MEDIA, contextWindow: 1048576, maxOutputTokens: 65536,
-    levels: ['low', 'medium', 'high'], source: `${ROOT}4-argon`, checkedAt: '2026-11-17', maxUnaryOutputTokens: 32768, ignoresSampling: true,
-    supportedLocations: PAYGO_MULTI_REGIONS, supportsPriority: true },
+    levels: ['low', 'medium', 'high'], source: `${ROOT}4-argon`, checkedAt: '2026-12-25', maxUnaryOutputTokens: 32768, ignoresSampling: true,
+    supportedLocations: ['global', 'us', 'eu', 'europe-west2', 'asia-southeast1'], supportsPriority: true },
   { id: 'gemini-4-carbon', title: 'Gemini 4 Carbon', input: [...MEDIA, ...OFFICE], contextWindow: 1048576, maxOutputTokens: 65536,
     levels: ['low', 'medium', 'high'], source: `${ROOT}4-carbon`, checkedAt: '2026-11-17', maxUnaryOutputTokens: 32768, ignoresSampling: true,
     supportedLocations: PAYGO_MULTI_REGIONS, supportsPriority: true },
@@ -43,6 +43,7 @@ export const DECLARATIONS: readonly ModelDeclaration[] = [
     supportedLocations: ['global', 'us'], supportsPriority: true },
 ];
 const ALIASES: Record<string, string> = { 'audio/mp3': 'audio/mpeg', 'audio/mpga': 'audio/mpeg', 'audio/m4a': 'audio/mp4',
+  'audio/x-m4a': 'audio/mp4', 'audio/x-flac': 'audio/flac',
   'audio/aac': 'audio/x-aac', 'audio/x-wav': 'audio/wav', 'audio/wave': 'audio/wav',
   'video/mov': 'video/quicktime', 'video/flv': 'video/x-flv', 'video/x-ms-wmv': 'video/wmv' };
 export function canonicalMime(value: string): string {

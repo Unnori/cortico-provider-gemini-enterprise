@@ -42,6 +42,118 @@ function fixture() {
 }
 
 describe('host connection previews', () => {
+  function signedIn(request: typeof fetch) {
+    vi.stubGlobal('fetch', request);
+    const preview = fixture();
+    const profile = crypto.randomUUID();
+    const name = 'Monitoring';
+    const store = new StateStore(join(preview.root, '.gemini-enterprise-oauth', profile));
+    store.write('oauth-tokens.json', { accessToken: 'sample', refreshToken: 'renew', expiresAtMs: Date.now() + 3600_000 });
+    const entry = preview.current();
+    preview.load(preview.hub.save(null, { name, entry: { ...entry, options: { ...entry.options, oauthProfile: profile } } }, 'zh').entry);
+    const call = async (panel: string, method: string, args: Record<string, unknown> = {}) => {
+      const response = await preview.hub.preview(name, preview.current(), panel, method, [{ name, ...args }], 'zh');
+      preview.load(response.entry);
+      return response.result as Record<string, unknown>;
+    };
+    const control = preview.registry.resolve(name).control as PlatformControl;
+    controls.add(control);
+    return { call, control, current: preview.current };
+  }
+
+  const project = 'fixture-project';
+  const service = 'monitoring.googleapis.com';
+  const statusUrl = `https://serviceusage.googleapis.com/v1/projects/${project}/services/${service}`;
+  const statusBody = (enabled: boolean) => Response.json({
+    parent: 'projects/123', name: `projects/123/services/${service}`, state: enabled ? 'ENABLED' : 'DISABLED',
+  });
+  const disabled = () => Response.json({ error: { details: [{
+    '@type': 'type.googleapis.com/google.rpc.ErrorInfo', domain: 'googleapis.com', reason: 'SERVICE_DISABLED',
+    metadata: { service, consumer: 'projects/123' },
+  }] } }, { status: 403 });
+
+  it('issues a single-use, project-bound confirmation and repairs monitoring without billing or inference', async () => {
+    const calls: string[] = [];
+    let enabled = false;
+    const { call, current, control } = signedIn(async (input, init) => {
+      const url = String(input);
+      calls.push(`${init?.method} ${url.split('?')[0]}`);
+      if (url.startsWith(`https://${service}/`)) return enabled ? Response.json({}) : disabled();
+      if (url === statusUrl) return statusBody(enabled);
+      if (url === `${statusUrl}:enable`) { enabled = true; return Response.json({ done: true }); }
+      throw Error('unexpected request');
+    });
+    const before = structuredClone(current());
+    const { session } = await call('google', 'status');
+    const read = () => call('balance', 'monitoring-status', { consent: session });
+    const { activation } = await read();
+    expect(activation).toEqual(expect.any(String));
+    const confirm = (args: Record<string, unknown> = {}) =>
+      call('balance', 'enable-monitoring', { project, activation, confirmed: true, ...args });
+    for (const bad of [{ confirmed: false }, { project: 'other-project' }, { activation: 'fake' }]) {
+      expect(await confirm(bad)).toEqual({ monitoring: 'stale' });
+    }
+    expect(calls).toHaveLength(4);
+    const clear = vi.spyOn(control.monitoring, 'clear');
+    const first = confirm();
+    expect(await confirm()).toEqual({ monitoring: 'stale' });
+    expect(await first).toEqual({ monitoring: 'enabled' });
+    expect(await confirm()).toEqual({ monitoring: 'stale' });
+    expect(calls.slice(4)).toEqual([`GET ${statusUrl}`, `POST ${statusUrl}:enable`, `GET ${statusUrl}`]);
+    expect(clear).toHaveBeenCalled();
+    expect(await read()).toMatchObject({ status: 'ready', snapshot: { issues: {} } });
+    expect(calls).toHaveLength(10);
+    expect(current()).toEqual(before);
+    expect(control.status().session).toBe(session);
+  });
+
+  it('invalidates an old offer after switching away and back or expiring the confirmation', async () => {
+    const writes: string[] = [];
+    const { call } = signedIn(async (input, init) => {
+      if (init?.method !== 'GET') writes.push(String(input));
+      return String(input) === statusUrl ? statusBody(false) : disabled();
+    });
+    const { session } = await call('google', 'status');
+    const { activation } = await call('balance', 'monitoring-status', { consent: session });
+    await call('google', 'select-project', { project: 'other-project' });
+    await call('google', 'select-project', { project });
+    const confirm = (token: unknown) => call('balance', 'enable-monitoring', { confirmed: true, project, activation: token });
+    expect(await confirm(activation)).toMatchObject({ monitoring: 'stale' });
+    const next = await call('balance', 'monitoring-status');
+    expect(next.activation).toEqual(expect.any(String));
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 301_000);
+    try { expect(await confirm(next.activation)).toMatchObject({ monitoring: 'stale' }); }
+    finally { clock.mockRestore(); }
+    expect(writes).toEqual([]);
+  });
+
+  it.each([false, true])('keeps setup independent of optional monitoring (requested: %s)', async enableMonitoring => {
+    const calls: string[] = [];
+    const billing = `https://cloudbilling.googleapis.com/v1/projects/${project}/billingInfo`;
+    const model = statusUrl.replace(service, 'aiplatform.googleapis.com') + ':enable';
+    const { call, current } = signedIn(async (input, init) => {
+      const url = String(input);
+      calls.push(`${init?.method} ${url}`);
+      if (url === billing) return Response.json({ billingEnabled: true });
+      if (url === model) return Response.json({ done: true });
+      if (url === statusUrl) return statusBody(false);
+      return Response.json({ error: { message: 'sensitive' } }, { status: 403 });
+    });
+    const before = structuredClone(current());
+    const { session } = await call('google', 'status');
+    const setup = (more: object) => call('google', 'setup', { project, session, confirmed: true, enableMonitoring, ...more });
+    await expect(setup({ session: 'expired' })).rejects.toThrow();
+    await expect(setup({ project: 'other-project' })).rejects.toThrow();
+    if (enableMonitoring) await expect(setup({ confirmed: false })).rejects.toThrow();
+    expect(calls).toHaveLength(0);
+    const result = await setup({});
+    expect(result.monitoring).toBe(enableMonitoring ? 'permission' : undefined);
+    expect(result.signedIn).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('sensitive');
+    expect(calls).toEqual([`GET ${billing}`, `POST ${model}`, ...(enableMonitoring ? [`GET ${statusUrl}`, `POST ${statusUrl}:enable`] : [])]);
+    expect(current()).toEqual(before);
+  });
+
   it('gates metrics per login and clears authorization and selections after a confirmed disconnect', async () => {
     const request = vi.fn(async (url: string | URL | Request) => {
       if (String(url) === 'https://oauth2.googleapis.com/revoke') return Response.json({});

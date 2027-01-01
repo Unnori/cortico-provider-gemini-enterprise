@@ -1,4 +1,4 @@
-import { GoogleCloudError, projectId, type GoogleCloud } from './cloud.ts';
+import { GoogleCloudError, MONITORING, projectId, type GoogleCloud, type ServiceProblem } from './cloud.ts';
 import { MODEL_ID_PATTERN } from './options.ts';
 import { auxiliarySignal } from './http.ts';
 import { GoogleAuthorizationError } from './oauth.ts';
@@ -11,7 +11,9 @@ const METRICS = {
   requests: 'model_invocation_count',
 } as const;
 type Metric = keyof typeof METRICS;
-export type MonitoringIssue = 'permission' | 'disabled' | 'auth' | 'partial' | 'throttled' | 'unavailable';
+export type MonitoringIssue = 'permission' | 'quota-project' | 'disabled' | 'auth' | 'partial' | 'throttled' | 'unavailable';
+export type MonitoringDiagnosis = { state: 'disabled'; parent: string }
+  | { state: 'other-service' | 'other-project' | 'unverified' | 'propagating' | ServiceProblem };
 export type MonitoringHours = 1 | 12 | 24;
 interface Limit {
   type: string;
@@ -42,11 +44,12 @@ export interface MonitoringSnapshot {
   throughput: Throughput | null;
   requests: Requests | null;
   issues: Partial<Record<Metric, MonitoringIssue>>;
+  diagnosis?: MonitoringDiagnosis;
 }
 export type MonitoringResult = { localeOverlay?: Record<string, string> } & (
   | { status: 'consent-required'; session: string }
   | { status: 'signed-out' | 'no-project' | 'no-model' }
-  | { status: 'ready'; snapshot: MonitoringSnapshot }
+  | { status: 'ready'; snapshot: MonitoringSnapshot; activation?: string }
 );
 
 interface Sample {
@@ -63,6 +66,8 @@ function issue(error: unknown): MonitoringIssue {
   if (error instanceof GoogleAuthorizationError) return 'auth';
   if (error instanceof GoogleCloudError) {
     if (error.reason === 'SERVICE_DISABLED') return 'disabled';
+    if (error.reason === 'USER_PROJECT_DENIED') return 'quota-project';
+    if (error.reason === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT') return 'auth';
     if (error.status === 403) return 'permission';
     if (error.status === 401) return 'auth';
     if (error.status === 429) return 'throttled';
@@ -120,7 +125,7 @@ function requests(rows: Sample[]): Requests | null {
 export class CloudMonitoring {
   private readonly cache = new Map<string, { expires: number; controller: AbortController; result: Promise<MonitoringSnapshot> }>();
 
-  constructor(private readonly cloud: Pick<GoogleCloud, 'json'>, private readonly now = Date.now) {}
+  constructor(private readonly cloud: Pick<GoogleCloud, 'json'> & Partial<Pick<GoogleCloud, 'inspectMonitoring'>>, private readonly now = Date.now) {}
 
   clear(): void {
     for (const item of this.cache.values()) item.controller.abort();
@@ -144,13 +149,31 @@ export class CloudMonitoring {
     }
     const controller = new AbortController();
     const end = Math.floor(now / MINUTE) * MINUTE;
-    const result = this.snapshot(project, model, end - hours * HOUR, end, controller.signal);
-    this.cache.set(key, { expires: now + MINUTE, controller, result });
+    const entry: { expires: number; controller: AbortController; result: Promise<MonitoringSnapshot> } = {
+      expires: now + MINUTE,
+      controller,
+      result: undefined as unknown as Promise<MonitoringSnapshot>,
+    };
+    const result = this.snapshot(project, model, end - hours * HOUR, end, controller.signal).then(
+      snapshot => {
+        if (Object.keys(snapshot.issues).length > 0 && this.cache.get(key) === entry) {
+          this.cache.delete(key);
+        }
+        return snapshot;
+      },
+      error => {
+        if (this.cache.get(key) === entry) this.cache.delete(key);
+        throw error;
+      },
+    );
+    entry.result = result;
+    this.cache.set(key, entry);
     return result;
   }
 
   private async snapshot(project: string, model: string, start: number, end: number, signal: AbortSignal): Promise<MonitoringSnapshot> {
     const issues: MonitoringSnapshot['issues'] = {};
+    const disabled: GoogleCloudError[] = [];
     const deadline = auxiliarySignal(signal);
     const load = async (metric: Metric): Promise<Sample[]> => {
       try {
@@ -159,12 +182,31 @@ export class CloudMonitoring {
       } catch (error) {
         signal.throwIfAborted();
         issues[metric] = issue(error);
+        if (error instanceof GoogleCloudError && error.reason === 'SERVICE_DISABLED') disabled.push(error);
         return [];
       }
     };
     const [gauge, tokens, calls] = await Promise.all([load('limits'), load('throughput'), load('requests')]);
     signal.throwIfAborted();
-    return { project, model, start, end, limits: limits(gauge), throughput: throughput(tokens), requests: requests(calls), issues };
+    const diagnosis = disabled.length ? await this.diagnose(project, disabled, deadline) : undefined;
+    signal.throwIfAborted();
+    return { project, model, start, end, limits: limits(gauge), throughput: throughput(tokens), requests: requests(calls), issues, diagnosis };
+  }
+
+  private async diagnose(project: string, errors: GoogleCloudError[], signal: AbortSignal): Promise<MonitoringDiagnosis> {
+    if (errors.some(e => e.disabled && e.disabled.service !== MONITORING)) return { state: 'other-service' };
+    // A partial success or contradictory errors aren't sufficient evidence for a write.
+    if (errors.length !== Object.keys(METRICS).length || errors.some(e => !e.disabled || e.status !== 403)
+      || !this.cloud.inspectMonitoring) return { state: 'unverified' };
+    const check = await this.cloud.inspectMonitoring(project, signal);
+    if (!('parent' in check)) return check;
+    if (check.parent === `projects/${project}` && errors.some(e => /^projects\/\d+$/.test(e.disabled!.consumer))) {
+      return { state: 'unverified' };
+    }
+    if (errors.some(e => e.disabled?.consumer !== check.parent && e.disabled?.consumer !== `projects/${project}`)) {
+      return { state: 'other-project' };
+    }
+    return check.state === 'enabled' ? { state: 'propagating' } : { state: 'disabled', parent: check.parent };
   }
 
   private async samples(project: string, model: string, metric: Metric, start: number, end: number, signal: AbortSignal): Promise<Sample[]> {
@@ -196,10 +238,14 @@ export class CloudMonitoring {
           || typeof labels.shared_request_type !== 'string') throw new IncompleteQuery();
         for (const point of series.points) {
           const at = Date.parse(point?.interval?.endTime);
-          const raw = point?.value?.int64Value ?? point?.value?.doubleValue;
+          const hasInt64 = point?.value?.int64Value !== undefined;
+          const hasDouble = !hasInt64 && point?.value?.doubleValue !== undefined;
+          const raw = hasInt64 ? point.value.int64Value : point?.value?.doubleValue;
           const value = Number(raw);
-          if (!Number.isFinite(at) || !Number.isSafeInteger(value) || value < 0 ||
-            !(typeof raw === 'number' || (typeof raw === 'string' && /^\d+$/.test(raw)))) throw new IncompleteQuery();
+          const validNumber = hasInt64
+            ? Number.isSafeInteger(value) && (typeof raw === 'number' || (typeof raw === 'string' && /^\d+$/.test(raw)))
+            : hasDouble && typeof raw === 'number' && Number.isFinite(value);
+          if (!Number.isFinite(at) || !validNumber || value < 0) throw new IncompleteQuery();
           if (at > start && at <= end) rows.push({ at, value, labels, traffic: labels.shared_request_type });
         }
       }

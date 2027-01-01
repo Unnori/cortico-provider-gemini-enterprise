@@ -132,6 +132,7 @@ export class GoogleAuth {
     this.epoch++;
     if (this.timer) clearTimeout(this.timer);
     this.server?.close();
+    this.server?.closeAllConnections?.();
     this.server = undefined; this.timer = undefined; this.authorizationUrl = undefined;
   }
   cancelLogin(): AuthStatus {
@@ -146,6 +147,16 @@ export class GoogleAuth {
     this.client = undefined;
     this.vault.remove(TOKENS_FILE);
     this.vault.remove(CLIENT_FILE);
+  }
+  purge(): void {
+    this.stop();
+    this.tokens = undefined;
+    this.client = undefined;
+    this.refreshing = undefined;
+    this.lastError = undefined;
+    this.session = randomUUID();
+    this.vault.purge();
+    this.onAccountChanged?.();
   }
   logout(): AuthStatus {
     if (this.revoking) throw new Error('正在撤销授权。');
@@ -189,19 +200,22 @@ export class GoogleAuth {
       res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
       const url = URL.parse(req.url ?? '/', 'http://127.0.0.1');
       if (!url) { res.writeHead(400); res.end('Invalid OAuth callback'); return; }
-      const received = url.searchParams.get('state') ?? '';
+      const states = url.searchParams.getAll('state');
+      const codes = url.searchParams.getAll('code');
+      const received = states.length === 1 ? states[0] : '';
       const receivedBytes = Buffer.from(received);
-      const matches = receivedBytes.length === Buffer.byteLength(state) && timingSafeEqual(receivedBytes, Buffer.from(state));
+      const matches = states.length === 1 && codes.length <= 1
+        && receivedBytes.length === Buffer.byteLength(state) && timingSafeEqual(receivedBytes, Buffer.from(state));
       if (req.method !== 'GET' || url.pathname !== '/oauth/callback' || !matches || consumed) {
         res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Invalid OAuth callback'); return;
       }
       consumed = true;
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Google 授权已返回。请关闭此页，在 Provider 面板查看登录结果。');
-      const code = url.searchParams.get('code');
+      const code = codes[0] ?? null;
       void (async () => {
         try {
-          if (!code || url.searchParams.has('error')) throw new Error('Google 授权未完成，请重新登录。');
+          if (!code || code.length > 2048 || url.searchParams.has('error')) throw new Error('Google 授权未完成，请重新登录。');
           const data = await this.exchange(client, {
             client_id: client.client_id,
             ...(client.client_secret ? { client_secret: client.client_secret } : {}),

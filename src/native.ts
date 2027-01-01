@@ -51,6 +51,22 @@ const TRANSIENT_RETRY_DELAYS_MS = [1000, 4000] as const;
 
 export type GeminiGeneration = Generation & { diagnostic?: TestMetadata };
 
+/** Forward-compatible GenerateOptions fields added in Cortico 0.2.22+. */
+export type RuntimeGenerateOptions = GenerateOptions & {
+  retryWaitSignal?: AbortSignal;
+  maxRetryAfterMs?: number;
+};
+
+function combinedWaitSignal(options: RuntimeGenerateOptions): AbortSignal | undefined {
+  const signals = [options.signal, options.retryWaitSignal].filter((signal): signal is AbortSignal => Boolean(signal));
+  return signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+}
+
+function normalizedMaxRetryAfterMs(options: RuntimeGenerateOptions): number | undefined {
+  const value = options.maxRetryAfterMs;
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
 interface RequestBudget {
   readonly generationId: string;
   readonly attempts: ProviderAttempt[];
@@ -63,7 +79,7 @@ interface RequestBudget {
 interface ModelRoute {
   entry: LLMProviderEntry;
   request: Request;
-  options: GenerateOptions;
+  options: RuntimeGenerateOptions;
   project: string;
   primaryLocation: string;
   model: string;
@@ -101,9 +117,9 @@ export interface RegionProbeResult {
   readonly error?: string;
 }
 
-function canRecover429(error: unknown, options: GenerateOptions): error is GenerationError {
+function canRecover429(error: unknown, options: RuntimeGenerateOptions): error is GenerationError {
   if (!(error instanceof GenerationError) || error.partial || options.diagnostic || options.signal?.aborted
-    || error.cause instanceof StreamErrorEvent) return false;
+    || options.retryWaitSignal?.aborted || error.cause instanceof StreamErrorEvent) return false;
   if (error.status === 429) return true;
   // A transient failure on the single retry after throttling can hand off before any output.
   const last = error.attempts.at(-1);
@@ -231,13 +247,13 @@ export class GeminiEnterpriseProvider extends BaseProvider {
   private prepareModelPayload(
     entry: LLMProviderEntry,
     request: Request,
-    options: GenerateOptions,
+    options: RuntimeGenerateOptions,
     project: string,
     model: string,
     fallbackClamp: boolean,
   ): {
     body: Record<string, unknown>;
-    prepared: GenerateOptions;
+    prepared: RuntimeGenerateOptions;
     requestForModel: Request;
     signatures: SignatureStore;
   } {
@@ -286,12 +302,12 @@ export class GeminiEnterpriseProvider extends BaseProvider {
 
   /**
    * Runs one logical region attempt without `response-http.ts`'s fixed 429 retry schedule,
-   * while preserving OAuth 401/403 single refresh, generation telemetry, requestBytes, and
+   * while preserving OAuth 401 single refresh, generation telemetry, requestBytes, and
    * bounded intra-region retries for transient 5xx / timeout / network errors.
    */
   private async executeSingleRegionAttempt(
     request: Request,
-    attemptOptions: GenerateOptions,
+    attemptOptions: RuntimeGenerateOptions,
     origin: ItemOrigin,
     transport: ResponseTransport,
     purpose: 'generation' | 'diagnostic',
@@ -300,7 +316,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
     allowTransientRetry: boolean,
   ): Promise<Generation> {
     const { attempts, generationId, authGuard } = budget;
-    const singleAttemptOptions: GenerateOptions = { ...attemptOptions, diagnostic: true };
+    const singleAttemptOptions: RuntimeGenerateOptions = { ...attemptOptions, diagnostic: true };
     let transientIndex = 0;
 
     for (;;) {
@@ -320,15 +336,17 @@ export class GeminiEnterpriseProvider extends BaseProvider {
         }
         const lastAttempt = attempts.at(-1);
 
+        if (error.status === 401 || error.status === 403) {
+          authGuard.assertUnchanged();
+        }
         if (
           purpose === 'generation'
           && attempts.length < MAX_GENERATION_ATTEMPTS
           && !attemptOptions.signal?.aborted
           && !error.partial
-          && (error.status === 401 || error.status === 403)
+          && error.status === 401
           && !budget.authRetried
         ) {
-          authGuard.assertUnchanged();
           budget.authRetried = true;
           try {
             if (await transport.refresh()) continue;
@@ -347,26 +365,17 @@ export class GeminiEnterpriseProvider extends BaseProvider {
           && attempts.length < MAX_GENERATION_ATTEMPTS
           && error.attempts.length > 0
           && !attemptOptions.signal?.aborted
+          && !attemptOptions.retryWaitSignal?.aborted
           && !error.partial
           && !isStreamError
           && !isUnaryProtocolError
           && !isRunaway
           && (error.status === 0 || error.status === 408 || error.status >= 500);
 
-        if (retryableTransient && transientIndex < TRANSIENT_RETRY_DELAYS_MS.length
-          && TRANSIENT_RETRY_DELAYS_MS[transientIndex] <= budget.remainingWaitMs) {
-          authGuard.assertUnchanged();
-          const delayMs = TRANSIENT_RETRY_DELAYS_MS[transientIndex++];
-          budget.remainingWaitMs -= delayMs;
-          transport.log.warn('Provider attempt failed; retrying', { ordinal: attempts.length - 1, err: sanitizeUpstreamText(error.message) });
-          await this.sleepBudgeted(delayMs, attemptOptions.signal, attempts, origin);
-          continue;
-        }
-
         const suffix = reqIdSuffix(lastAttempt?.requestId);
         const messageText = suffix && !error.message.endsWith(suffix) ? `${error.message}${suffix}` : error.message;
         const details = { cause: error.cause, requestBytes: 'requestBytes' in error ? error.requestBytes : null };
-        throw new GenerationError(
+        const enrichedError = new GenerationError(
           messageText,
           attempts,
           error.partial,
@@ -375,20 +384,42 @@ export class GeminiEnterpriseProvider extends BaseProvider {
           error.body,
           details,
         );
+
+        if (retryableTransient && transientIndex < TRANSIENT_RETRY_DELAYS_MS.length
+          && TRANSIENT_RETRY_DELAYS_MS[transientIndex] <= budget.remainingWaitMs) {
+          authGuard.assertUnchanged();
+          const delayMs = TRANSIENT_RETRY_DELAYS_MS[transientIndex++];
+          budget.remainingWaitMs -= delayMs;
+          transport.log.warn('Provider attempt failed; retrying', { ordinal: attempts.length - 1, err: sanitizeUpstreamText(error.message) });
+          await this.sleepBudgeted(delayMs, attemptOptions, attempts, origin, enrichedError);
+          continue;
+        }
+
+        throw enrichedError;
       }
     }
   }
 
   private async sleepBudgeted(
     ms: number,
-    signal: AbortSignal | undefined,
+    options: RuntimeGenerateOptions,
     priorAttempts: ProviderAttempt[],
     origin: ItemOrigin,
+    retryWaitFallback?: GenerationError,
   ): Promise<void> {
     if (ms <= 0) return;
+    if (options.retryWaitSignal?.aborted && !options.signal?.aborted) {
+      this.host.log.info('Provider retry wait cancelled', { ordinal: Math.max(0, priorAttempts.length - 1) });
+      if (retryWaitFallback) throw retryWaitFallback;
+    }
+    const waitSignal = combinedWaitSignal(options);
     try {
-      await this.sleepFn(ms, signal);
+      await this.sleepFn(ms, waitSignal);
     } catch (abortErr) {
+      if (options.retryWaitSignal?.aborted && !options.signal?.aborted) {
+        this.host.log.info('Provider retry wait cancelled', { ordinal: Math.max(0, priorAttempts.length - 1) });
+        if (retryWaitFallback) throw retryWaitFallback;
+      }
       throw new GenerationError(
         abortErr instanceof Error ? abortErr.message : String(abortErr),
         priorAttempts,
@@ -401,14 +432,28 @@ export class GeminiEnterpriseProvider extends BaseProvider {
     }
   }
 
-  private async waitForRetry(route: ModelRoute, step: number): Promise<boolean> {
+  private async waitForRetry(route: ModelRoute, step: number, lastError?: GenerationError): Promise<boolean> {
     const { budget, options, origin } = route;
-    const delay = computeJitteredBackoffMs(step, this.retryBaseDelayMs, Math.min(this.retryMaxDelayMs, budget.remainingWaitMs), budget.retryHintMs, this.random);
+    if (options.retryWaitSignal?.aborted && !options.signal?.aborted) {
+      this.host.log.info('Provider retry wait cancelled', { ordinal: Math.max(0, budget.attempts.length - 1) });
+      if (lastError) throw lastError;
+      return false;
+    }
+    const retryCap = normalizedMaxRetryAfterMs(options);
+    const effectiveHint = budget.retryHintMs === null
+      ? null
+      : (retryCap !== undefined ? Math.min(budget.retryHintMs, retryCap) : budget.retryHintMs);
+    if (budget.retryHintMs !== null && retryCap !== undefined && retryCap < budget.retryHintMs) {
+      this.host.log.warn('Provider RetryInfo exceeded maxRetryAfterMs; capping wait', {
+        retryAfterMs: budget.retryHintMs, maxRetryAfterMs: retryCap,
+      });
+    }
+    const delay = computeJitteredBackoffMs(step, this.retryBaseDelayMs, Math.min(this.retryMaxDelayMs, budget.remainingWaitMs), effectiveHint, this.random);
     // A long server hint rules out another attempt on this model inside the chat budget.
-    if ((budget.retryHintMs ?? 0) > delay || (delay === 0 && this.retryBaseDelayMs > 0)) return false;
+    if ((effectiveHint ?? 0) > delay || (delay === 0 && this.retryBaseDelayMs > 0)) return false;
     budget.remainingWaitMs -= delay;
     budget.retryHintMs = null;
-    await this.sleepBudgeted(delay, options.signal, budget.attempts, origin);
+    await this.sleepBudgeted(delay, options, budget.attempts, origin, lastError);
     budget.authGuard.assertUnchanged();
     return true;
   }
@@ -434,9 +479,14 @@ export class GeminiEnterpriseProvider extends BaseProvider {
     const plan = failoverEnabled
       ? this.health.planCandidates(project, model, primaryLocation, entry.options?.failoverLocations, this.now())
       : null;
-    let viable = plan ? (plan.fresh.size ? [...plan.fresh] : plan.locations) : [rescueLocation ?? primaryLocation];
-    // A recovery probe gets one shot. Rotate it so an unavailable primary cannot starve healthy regions.
-    if (recoveryStep && viable.length > 1) viable = [viable[recoveryStep % viable.length]];
+    // Preserve full ordered pool (fresh first, then cooling regions by earliest expiry) so a single
+    // fresh region returning 404/429 can still fail over to remaining viable regions.
+    let viable = plan ? [...plan.locations] : [rescueLocation ?? primaryLocation];
+    // A recovery probe gets one shot. Prefer fresh regions when present; otherwise rotate across viable.
+    if (recoveryStep) {
+      const probePool = plan?.fresh.size ? [...plan.fresh] : viable;
+      if (probePool.length > 0) viable = [probePool[recoveryStep % probePool.length]];
+    }
     let first429: GenerationError | undefined;
     let last404: GenerationError | undefined;
     let total429Count = 0;
@@ -564,7 +614,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
                 && total429Count < max429
                 && budget.attempts.length < MAX_GENERATION_ATTEMPTS;
               if (canGraceRetry) {
-                if (!await this.waitForRetry(route, 0)) throw error;
+                if (!await this.waitForRetry(route, 0, error)) throw error;
                 graceRetriesUsed++;
                 retrySameRegion = true;
                 continue;
@@ -576,7 +626,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
               if (total429Count >= max429 || budget.attempts.length >= MAX_GENERATION_ATTEMPTS) throw error;
 
               if (failoverEnabled && idx + 1 < viable.length) {
-                if (budget.retryHintMs !== null && !await this.waitForRetry(route, 0)) throw error;
+                if (budget.retryHintMs !== null && !await this.waitForRetry(route, 0, error)) throw error;
                 this.host.log.warn('HTTP 429 on Gemini Enterprise region; failing over to next region', {
                   model, project, from: activeLocation, to: viable[idx + 1], round: round + 1,
                 });
@@ -594,7 +644,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
         break;
       }
       const backoffStep = failoverEnabled ? round + 1 : round;
-      if (budget.attempts.length >= MAX_GENERATION_ATTEMPTS || !await this.waitForRetry(route, backoffStep)) break;
+      if (budget.attempts.length >= MAX_GENERATION_ATTEMPTS || !await this.waitForRetry(route, backoffStep, first429)) break;
     }
 
     if (first429 || last404) throw first429 ?? last404;
@@ -614,18 +664,24 @@ export class GeminiEnterpriseProvider extends BaseProvider {
           budget.attempts, null, origin, 429);
       }
       const delay = Math.max(state.remainingMs, Math.min(state.spacingMs, budget.remainingWaitMs));
-      await this.sleepBudgeted(delay, options.signal, budget.attempts, origin);
+      const cooldownError = state.remainingMs > 0
+        ? new GenerationError(`HTTP 429: ${model} 冷却中，${Math.ceil(state.remainingMs / 1000)} 秒后可重试。`,
+            budget.attempts, null, origin, 429)
+        : undefined;
+      await this.sleepBudgeted(delay, options, budget.attempts, origin, cooldownError);
       budget.remainingWaitMs = Math.max(0, budget.remainingWaitMs - delay);
       budget.authGuard.assertUnchanged();
 
       // With a backup, the second primary 429 hands off immediately. Otherwise Priority
       // can replace the final Standard try, never add a round of visits to every endpoint.
       const failover = entry.options?.failoverOn429 === true;
+      const supported = supportedLocationsForModel(model);
+      const canUsePriorityAt = (loc: string) => isMultiRegionLocation(loc) && (!supported || supported.includes(loc));
       const cap = state.failures || route.fallbackClamp ? 1
         : hasBackup ? Math.min(2, this.max429Attempts)
         : failover && !this.explicitMax429Attempts ? 4 : this.max429Attempts;
       const rescue = !hasBackup && cap > 1 && state.priorityAllowed && entry.options?.escalatePriorityOn429 === true && requestedServiceTier !== 'priority'
-        ? (failover ? failoverCandidates(primaryLocation, entry.options?.failoverLocations, supportedLocationsForModel(model)) : [primaryLocation]).find(isMultiRegionLocation)
+        ? (failover ? failoverCandidates(primaryLocation, entry.options?.failoverLocations, supported) : [primaryLocation]).find(canUsePriorityAt)
         : undefined;
       try {
         return await this.executeModelWithResilience(route, rescue ? cap - 1 : cap, state.failures);
@@ -633,7 +689,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
         if (!canRecover429(error, options)) throw error;
         budget.authGuard.assertUnchanged();
         let terminal = error;
-        if (error.status === 429 && rescue && budget.attempts.length < MAX_GENERATION_ATTEMPTS && await this.waitForRetry(route, 0)) {
+        if (error.status === 429 && rescue && budget.attempts.length < MAX_GENERATION_ATTEMPTS && await this.waitForRetry(route, 0, error)) {
           this.host.log.warn('Trying Priority PayGo once within the 429 budget', { model, location: rescue });
           try {
             return await this.executeModelWithResilience({ ...route, requestedServiceTier: 'priority' }, 1, 0, rescue);
@@ -656,7 +712,7 @@ export class GeminiEnterpriseProvider extends BaseProvider {
     }
   }
 
-  async respond(request: Request, options: GenerateOptions = {}): Promise<GeminiGeneration> {
+  async respond(request: Request, options: RuntimeGenerateOptions = {}): Promise<GeminiGeneration> {
     const authGuard = new GoogleAuthSessionGuard(this.auth);
     const entry = this.entry();
     const project = projectId(String(entry.options?.project ?? ''));
@@ -693,13 +749,19 @@ export class GeminiEnterpriseProvider extends BaseProvider {
     } catch (error) {
       if (!hasBackup || !canRecover429(error, options) || budget.attempts.length >= MAX_GENERATION_ATTEMPTS) throw error;
       budget.authGuard.assertUnchanged();
-      const backupKey = `${project}:${fallbackModel}:${primaryLocation}`;
+      const backupSupported = supportedLocationsForModel(fallbackModel);
+      const backupLocation = backupSupported && !backupSupported.includes(primaryLocation) && entry.options?.failoverOn429 === true
+        ? (failoverCandidates(primaryLocation, entry.options?.failoverLocations, backupSupported).find(loc => backupSupported.includes(loc)) ?? primaryLocation)
+        : primaryLocation;
+      const backupKey = `${project}:${fallbackModel}:${backupLocation}`;
       if (this.health.unsupported(backupKey, this.now())) throw error;
       budget.retryHintMs = null;
+      // Grant the backup route a fresh bounded spacing budget so primary's wait cannot zero out backup pacing.
+      budget.remainingWaitMs = Math.min(QUICK_RETRY_WAIT_MS, this.maxTotalWaitMs);
       const fallbackOrigin: ItemOrigin = { ...baseOrigin, model: fallbackModel };
-      this.host.log.warn('Switching to configured Gemini backup after HTTP 429', { from: model, to: fallbackModel });
+      this.host.log.warn('Switching to configured Gemini backup after HTTP 429', { from: model, to: fallbackModel, location: backupLocation });
       try {
-        return await this.runModel({ ...primary, model: fallbackModel, origin: fallbackOrigin, fallbackClamp: true }, false);
+        return await this.runModel({ ...primary, primaryLocation: backupLocation, model: fallbackModel, origin: fallbackOrigin, fallbackClamp: true }, false);
       } catch (fallbackError) {
         if (fallbackError instanceof AuthSessionChangedError) throw fallbackError;
         if (fallbackError instanceof GenerationError) {

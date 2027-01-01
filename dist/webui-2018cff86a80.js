@@ -19,7 +19,7 @@ var zh_default = {
   "tier.medium.label": "\u4E2D \xB7 MEDIUM",
   "tier.high.label": "\u9AD8 \xB7 HIGH",
   "tier.xhigh.label": "\u6781\u9AD8 \xB7 XHIGH",
-  "tier.xhigh.note": "\u4EC5\u90E8\u5206\u6A21\u578B\u652F\u6301\uFF1B\u53EF\u5728\u300C\u6A21\u578B\u80FD\u529B\u4E0E\u8BA1\u4EF7\u300D\u67E5\u770B\u5F53\u524D\u6A21\u578B\u652F\u6301\u7684\u6863\u4F4D\u3002",
+  "tier.xhigh.note": "\u4EC5\u90E8\u5206\u6A21\u578B\u652F\u6301\uFF1B\u5207\u6362\u6A21\u578B\u540E\u4E0B\u62C9\u6846\u4F1A\u81EA\u52A8\u6807\u6CE8\u5E76\u9690\u85CF\u4E0D\u652F\u6301\u7684\u6863\u4F4D\u3002",
   "serviceTier.standard.label": "\u6807\u51C6\u6309\u91CF \xB7 Standard PayGo",
   "serviceTier.standard.note": "\u9ED8\u8BA4\u5171\u4EAB\u5BB9\u91CF\u6C60\uFF1Bglobal \u7AEF\u70B9\u4EAB\u6709\u8FD1 30 \u5929\u6D88\u8D39\u5206\u6863\uFF08Usage Tiers\uFF09\u3002",
   "serviceTier.priority.label": "\u4F18\u5148\u6309\u91CF \xB7 Priority PayGo\uFF081.8x\uFF09",
@@ -37,9 +37,16 @@ var zh_default = {
   "config.fallbackModel.desc": "\u7559\u7A7A\u9ED8\u8BA4\u4F7F\u7528 gemini-3.8-flash\uFF1B\u4EC5\u586B\u5199\u4E0D\u542B\u8DEF\u5F84\u7684 gemini-... \u6A21\u578B ID\u3002",
   "availability.noProject": "\u8BF7\u5728 Google \u8D26\u53F7\u4E0E\u9879\u76EE\u9762\u677F\u9009\u62E9\u9879\u76EE\u3002",
   "availability.renameDraft": "\u5BBF\u4E3B\u7528 draft \u6807\u8BC6\u65B0\u5EFA\u8FDE\u63A5\uFF0C\u8BF7\u5148\u7ED9\u8FD9\u6761\u8FDE\u63A5\u6539\u540D\u3002",
+  "validation.booleanOption": "{key} \u5FC5\u987B\u662F\u5E03\u5C14\u503C\u3002",
+  "validation.fallbackModelId": "\u5907\u7528\u6A21\u578B ID \u5E94\u4E3A gemini-\u2026\uFF0C\u4E0D\u542B\u8DEF\u5F84\u3002",
+  "validation.oauthProfile": "OAuth \u914D\u7F6E ID \u65E0\u6548\u3002",
+  "validation.modelId": "\u6A21\u578B ID \u5E94\u4E3A gemini-\u2026\uFF0C\u4E0D\u542B\u8DEF\u5F84\u3002",
+  "validation.reasoningUnverified": "\u5F53\u524D\u6A21\u578B\u6CA1\u6709\u5DF2\u6838\u5B9E\u7684\u63A8\u7406\u6863\u4F4D\uFF0C\u8BF7\u9009\u62E9\u300C\u4E0A\u6E38\u9ED8\u8BA4\u300D\u3002",
+  "validation.reasoningUnsupported": "\u8BE5\u6A21\u578B\u672A\u58F0\u660E\u6B64\u601D\u8003\u6863\u4F4D\u3002",
   "panel.google.title": "Google \u8D26\u53F7\u3001\u9879\u76EE\u4E0E\u533A\u57DF",
   "panel.modelStudio.title": "\u6A21\u578B\u80FD\u529B\u4E0E\u8BA1\u4EF7",
   "panel.modelStudio.desc": "\u9009\u62E9\u5141\u8BB8\u53D1\u9001\u7684\u9644\u4EF6\uFF0C\u67E5\u770B\u5F53\u524D\u533A\u57DF\u548C\u670D\u52A1\u6863\u4F4D\u7684\u516C\u5F00\u5355\u4EF7\u3002",
+  "panel.advanced.title": "\u9AD8\u7EA7\u751F\u6210\u53C2\u6570",
   "panel.model.title": "\u6A21\u578B\u3001\u751F\u6210\u4E0E\u539F\u751F\u8F93\u5165",
   "panel.model.desc": "\u5148\u8BFB\u53D6\u6216\u9009\u7528\u6A21\u578B\uFF0C\u914D\u7F6E\u63A8\u7406\u5F3A\u5EA6\u3001\u670D\u52A1\u6863\u4F4D\u4E0E\u539F\u751F\u591A\u6A21\u6001\u8F93\u5165\u3002",
   "panel.inputs.title": "\u6A21\u578B\u539F\u751F\u8F93\u5165",
@@ -60,6 +67,7 @@ var zh_default = {
   "ui.auth.revokeFailed": "\u672A\u80FD\u5B8C\u6210\u64A4\u6743\u548C\u672C\u673A\u6E05\u7406\u3002\u8BF7\u68C0\u67E5 Google \u8D26\u53F7\u7684\u7B2C\u4E09\u65B9\u8FDE\u63A5\u548C\u672C\u673A\u72B6\u6001\u540E\u91CD\u8BD5\u3002",
   "ui.auth.privacy": "\u9690\u79C1\u653F\u7B56",
   "ui.auth.signIn": "\u767B\u5F55 Google",
+  "ui.auth.switchAccount": "\u5207\u6362 Google \u8D26\u53F7",
   "ui.auth.reopenAuth": "\u91CD\u65B0\u6253\u5F00\u6388\u6743\u9875",
   "ui.auth.signOut": "\u672C\u673A\u9000\u51FA",
   "ui.auth.cancel": "\u53D6\u6D88\u7B49\u5F85",
@@ -79,6 +87,89 @@ var zh_default = {
   "ui.auth.resetDefault": "\u6062\u590D\u5185\u7F6E\u9ED8\u8BA4",
   "ui.auth.importedCustom": "\u5DF2\u5BFC\u5165\u81EA\u5B9A\u4E49 OAuth \u5BA2\u6237\u7AEF\u5E76\u6E05\u7A7A\u65E7\u4F1A\u8BDD\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55 Google\u3002",
   "ui.auth.restoredDefault": "\u5DF2\u6062\u590D\u5185\u7F6E Cortico Cloud Bridge \u5BA2\u6237\u7AEF\u5E76\u6E05\u7A7A\u65E7\u4F1A\u8BDD\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u3002",
+  "ui.auth.shortDesc": "\u4EC5\u64CD\u4F5C\u4F60\u9009\u4E2D\u7684\u4E91\u9879\u76EE\uFF1B\u5BF9\u8BDD\u548C\u9644\u4EF6\u76F4\u53D1 Google\uFF0C\u51ED\u636E\u672C\u673A\u52A0\u5BC6\u3002",
+  "ui.auth.tipLabel": "\u67E5\u770B\u6388\u6743\u8303\u56F4\u4E0E\u9690\u79C1\u8BF4\u660E",
+  "ui.auth.manageBtn": "\u5207\u6362\u6216\u9000\u51FA",
+  "ui.auth.collapseBtn": "\u6536\u8D77",
+  "ui.status.step1Kicker": "\u9996\u6B21\u914D\u7F6E \xB7 \u7B2C 1 \u6B65\uFF08\u5171 3 \u6B65\uFF09",
+  "ui.status.step1Title": "\u5148\u767B\u5F55\u4F60\u7684 Google \u8D26\u53F7",
+  "ui.status.step1Sub": "\u767B\u5F55\u5E76\u9009\u5B9A\u9879\u76EE\u5F00\u901A\u540E\u5373\u53EF\u5BF9\u8BDD\uFF0C\u533A\u57DF\u4E0E 429 \u7B56\u7565\u4EE5\u540E\u6309\u9700\u518D\u8C03\u3002",
+  "ui.status.pendingKicker": "\u7B49\u5F85\u6D4F\u89C8\u5668\u6388\u6743",
+  "ui.status.pendingTitle": "\u8BF7\u5728\u5DF2\u6253\u5F00\u7684\u6D4F\u89C8\u5668\u9875\u9762\u5B8C\u6210 Google \u6388\u6743",
+  "ui.status.pendingSub": "\u82E5\u9875\u9762\u672A\u81EA\u52A8\u5F39\u51FA\uFF0C\u53EF\u70B9\u53F3\u4FA7\u6309\u94AE\u91CD\u65B0\u6253\u5F00\u6388\u6743\u9875\u3002",
+  "ui.status.noProjectKicker": "\u7B2C 2 \u6B65 \xB7 \u9009\u62E9\u4E91\u9879\u76EE",
+  "ui.status.noProjectTitle": "\u8D26\u53F7\u5DF2\u8FDE\u4E0A\uFF0C\u63A5\u4E0B\u6765\u9009\u62E9\u4E00\u4E2A Google Cloud \u9879\u76EE",
+  "ui.status.noProjectSub": "\u9009\u597D\u9879\u76EE\u540E\u5373\u53EF\u5728\u539F\u4F4D\u68C0\u67E5\u8BA1\u8D39\u4E0E\u6A21\u578B\u670D\u52A1\u72B6\u6001\u3002",
+  "ui.status.draftKicker": "\u6709\u672A\u5E94\u7528\u7684\u9879\u76EE\u6539\u52A8",
+  "ui.status.draftTitle": "\u8F93\u5165\u6846\u91CC\u6539\u6210\u4E86 {draft}\uFF0C\u5F53\u524D\u751F\u6548\u7684\u4ECD\u662F {current}",
+  "ui.status.draftSub": "\u5DF2\u4FDD\u7559\u4F60\u7684\u8F93\u5165\uFF0C\u786E\u8BA4\u5207\u6362\u8BF7\u70B9\u5E94\u7528\uFF0C\u6216\u76F4\u63A5\u8FD8\u539F\u3002",
+  "ui.status.checkKicker": "\u7B2C 2 \u6B65 \xB7 \u68C0\u67E5\u5F00\u901A\u72B6\u6001",
+  "ui.status.checkTitle": "\u5DF2\u9009\u9879\u76EE {project}\uFF0C\u5C1A\u672A\u786E\u8BA4\u6A21\u578B\u670D\u52A1\u662F\u5426\u5F00\u901A",
+  "ui.status.checkSub": "\u70B9\u51FB\u68C0\u67E5\uFF0C\u7ED3\u679C\u4F1A\u76F4\u63A5\u663E\u793A\u5728\u6309\u94AE\u4E0B\u65B9\uFF0C\u65E0\u9700\u5411\u4E0B\u7FFB\u627E\u3002",
+  "ui.status.checkErrKicker": "\u68C0\u67E5\u672A\u5B8C\u6210 \xB7 \u72B6\u6001\u672A\u6838\u5B9E",
+  "ui.status.checkErrTitle": "\u672A\u80FD\u53D6\u5F97 {project} \u7684\u5F00\u901A\u72B6\u6001",
+  "ui.status.checkErrSub": "\u4E0D\u4F1A\u8BEF\u6807\u4E3A\u672A\u5F00\u901A\uFF0C\u53EF\u76F4\u63A5\u539F\u4F4D\u91CD\u65B0\u68C0\u67E5\u3002",
+  "ui.status.needEnableKicker": "\u7B2C 2 \u6B65 \xB7 \u51C6\u5907\u542F\u7528\u6A21\u578B\u670D\u52A1",
+  "ui.status.needEnableTitle": "{project} \u5C1A\u9700\u542F\u7528\u8BA1\u8D39\u6216\u6A21\u578B API \u540E\u624D\u80FD\u5BF9\u8BDD",
+  "ui.status.needEnableSub": "\u70B9\u51FB\u542F\u7528\u524D\u4F1A\u5F39\u7A97\u786E\u8BA4\u9879\u76EE\u4E0E\u6309\u91CF\u8BA1\u8D39\u8BF4\u660E\u3002",
+  "ui.status.readyKicker": "\u8FDE\u63A5\u5DF2\u5C31\u7EEA",
+  "ui.status.readyTitle": "\u9879\u76EE {project} \u5DF2\u786E\u8BA4\u5F00\u901A\uFF08{location}\uFF09",
+  "ui.status.readySub": "\u53EF\u76F4\u63A5\u6D4B\u8BD5\u6240\u9009\u6A21\u578B\uFF0C\u6216\u968F\u65F6\u5C55\u5F00\u4E0B\u65B9\u7B56\u7565\u4E0E\u76D1\u63A7\u3002",
+  "ui.status.readyNoModelSub": "\u8BF7\u5148\u5728\u4E0B\u65B9\u300C\u6A21\u578B\u4E0E\u751F\u6210\u300D\u9009\u62E9\u6A21\u578B\uFF0C\u518D\u8FDB\u884C\u8FDE\u63A5\u6D4B\u8BD5\u3002",
+  "ui.status.throttledKicker": "\u68C0\u6D4B\u5230 HTTP 429 \u9650\u6D41",
+  "ui.status.throttledTitle": "\u5F53\u524D\u6A21\u578B\u5728\u63A2\u6D4B\u533A\u57DF\u53D7\u9650\uFF0C\u5EFA\u8BAE\u8C03\u6574 429 \u5E94\u5BF9\u7B56\u7565",
+  "ui.status.throttledSub": "\u5DF2\u5C55\u5F00\u4E0B\u65B9\u533A\u57DF\u4E0E 429 \u7B56\u7565\uFF0C\u53EF\u5F00\u542F\u5907\u7528\u6A21\u578B\u5FEB\u901F\u63A5\u624B\u6216\u81EA\u52A8\u6362\u533A\u3002",
+  "ui.status.ctaLoadProjects": "\u8BFB\u53D6\u9879\u76EE",
+  "ui.status.ctaApplyProject": "\u5E94\u7528\u9879\u76EE",
+  "ui.status.ctaCheckProject": "\u68C0\u67E5\u5F00\u901A\u72B6\u6001",
+  "ui.status.ctaEnableApi": "\u786E\u8BA4\u5E76\u542F\u7528\u670D\u52A1",
+  "ui.status.ctaTestModel": "\u6D4B\u8BD5\u8FDE\u63A5",
+  "ui.status.ctaOpenRouting": "\u67E5\u770B 429 \u7B56\u7565",
+  "ui.trail.signedIn": "\u5DF2\u767B\u5F55",
+  "ui.trail.signInNow": "\u73B0\u5728\uFF1A\u767B\u5F55 Google",
+  "ui.trail.signInPending": "\u7B49\u5F85\u6D4F\u89C8\u5668\u6388\u6743",
+  "ui.trail.projectLater": "\u9009\u62E9\u9879\u76EE\u5E76\u5F00\u901A",
+  "ui.trail.projectNow": "\u73B0\u5728\uFF1A\u9009\u62E9\u9879\u76EE",
+  "ui.trail.projectDraft": "\u5F85\u5E94\u7528\u9879\u76EE\u6539\u52A8",
+  "ui.trail.projectCheck": "\u73B0\u5728\uFF1A\u68C0\u67E5\u5F00\u901A",
+  "ui.trail.projectEnable": "\u73B0\u5728\uFF1A\u542F\u7528\u670D\u52A1",
+  "ui.trail.projectDone": "\u5DF2\u5F00\u901A {project}",
+  "ui.trail.testLater": "\u6D4B\u8BD5\u6A21\u578B\u5BF9\u8BDD",
+  "ui.trail.testReady": "\u53EF\u6D4B\u8BD5 {model}",
+  "ui.trail.testPickModel": "\u5F85\u9009\u6A21\u578B",
+  "ui.trail.throttled": "429 \u9650\u6D41\u5F85\u5904\u7406",
+  "ui.project.pendingCheckPill": "\u5F85\u68C0\u67E5",
+  "ui.project.verifiedPill": "\u5DF2\u6838\u5B9E\u5F00\u901A",
+  "ui.project.needEnablePill": "\u672A\u5F00\u901A",
+  "ui.project.draftPill": "\u672A\u5E94\u7528\u8349\u7A3F",
+  "ui.project.revertBtn": "\u8FD8\u539F\u5DF2\u751F\u6548\u9879\u76EE",
+  "ui.project.tipLabel": "\u4E3A\u4EC0\u4E48\u8981\u68C0\u67E5\u5F00\u901A\u72B6\u6001",
+  "ui.project.tipBody": "\u9009\u5B9A\u9879\u76EE\u53EA\u4EE3\u8868\u8BB0\u4F4F\u4E86\u9879\u76EE ID\uFF0C\u9700\u786E\u8BA4\u8BA1\u8D39\u5DF2\u5173\u8054\u4E14 Agent Platform API \u5DF2\u542F\u7528\u624D\u80FD\u53D1\u8BF7\u6C42\u3002\u5207\u6362\u9879\u76EE\u4F1A\u81EA\u52A8\u6E05\u7A7A\u65E7\u68C0\u67E5\u7ED3\u679C\u3002",
+  "ui.project.checkBoxBilling": "\u8BA1\u8D39\u8D26\u6237",
+  "ui.project.checkBoxApi": "\u6A21\u578B\u670D\u52A1 API",
+  "ui.project.checkBoxMonitor": "\u7528\u91CF\u76D1\u63A7",
+  "ui.project.checkBoxOptional": "\u672A\u542F\u7528\uFF08\u53EF\u9009\uFF09",
+  "ui.project.checkOkNote": "\u5DF2\u6838\u5B9E\uFF1A\u8BA1\u8D39\u4E0E\u6A21\u578B\u670D\u52A1\u53EF\u7528\u3002",
+  "ui.project.checkErrHead": "\u672A\u80FD\u6838\u5B9E {project} \u7684\u5F00\u901A\u72B6\u6001",
+  "ui.project.checkErrHint": "\u8BF7\u6C42\u5931\u8D25\u6216\u8D85\u65F6\uFF0C\u4E0D\u4F1A\u8BEF\u6807\u4E3A\u672A\u5F00\u901A\u3002\u53EF\u76F4\u63A5\u91CD\u8BD5\u3002",
+  "ui.project.recheckBtn": "\u91CD\u65B0\u68C0\u67E5",
+  "ui.project.enableNowBtn": "\u7ACB\u5373\u5173\u8054\u8BA1\u8D39\u5E76\u542F\u7528",
+  "ui.project.laterHint": "\u767B\u5F55\u540E\u5C55\u5F00",
+  "ui.routing.foldTitle": "\u533A\u57DF\u8DEF\u7531\u4E0E 429 \u9650\u6D41\u7B56\u7565",
+  "ui.routing.tipLabel": "\u67E5\u770B 429 \u6392\u961F\u4E0E\u51B7\u5374\u673A\u5236",
+  "ui.routing.failoverShort": "\u975E global \u533A\u57DF\u7EA6\u8D35 10%\u3002",
+  "ui.routing.failoverTipLabel": "\u67E5\u770B\u81EA\u52A8\u6362\u533A\u8BF4\u660E",
+  "ui.routing.escalateShort": "\u8D39\u7528\u7EA6\u4E3A\u6807\u51C6\u4EF7\u7684 1.8 \u500D\uFF08\u964D\u7EA7\u6309\u6807\u51C6\u4EF7\uFF09\u3002",
+  "ui.routing.escalateTipLabel": "\u67E5\u770B Priority \u6025\u6551\u8BF4\u660E",
+  "ui.routing.fallbackShort": "\u6309\u5B9E\u9645\u8C03\u7528\u7684\u5907\u7528\u6A21\u578B\u8BA1\u4EF7\uFF0C\u4E0D\u989D\u5916\u52A0\u4EF7\u3002",
+  "ui.routing.fallbackTipLabel": "\u67E5\u770B\u5907\u7528\u6A21\u578B\u8BF4\u660E",
+  "ui.routing.summaryBackup": "\u5907\u7528 {model}",
+  "ui.routing.summaryFailover": "\u81EA\u52A8\u6362\u533A",
+  "ui.routing.summaryPriority": "Priority 1.8x",
+  "ui.setup.stepTitle": "\u8BA1\u8D39\u5F00\u901A\u4E0E\u8FDE\u63A5\u6D4B\u8BD5",
+  "ui.setup.reconfigSummary": "\u91CD\u65B0\u5173\u8054\u8BA1\u8D39\u8D26\u6237\u6216\u5F00\u542F\u76D1\u63A7",
+  "ui.setup.shortDesc": "\u6D4B\u8BD5\u4E0E 429 \u8BCA\u65AD\u4F1A\u5355\u72EC\u53D1\u4E00\u6B21\u6781\u77ED\u8BF7\u6C42\uFF0C\u6309\u516C\u5F00\u4EF7\u8BA1\u8D39\u3002",
+  "ui.setup.laterHint": "\u9009\u5B9A\u9879\u76EE\u540E\u53EF\u7528",
   "ui.project.title": "Google Cloud \u9879\u76EE",
   "ui.project.desc": "\u8BFB\u53D6\u5E76\u9009\u62E9\u5F53\u524D Google \u8D26\u53F7\u4E0B\u7684\u6D3B\u8DC3\u9879\u76EE\uFF0C\u6216\u6309\u9700\u65B0\u5EFA\u4E13\u7528\u9879\u76EE\u3002",
   "ui.project.none": "\u672A\u9009\u62E9\u9879\u76EE",
@@ -97,7 +188,8 @@ var zh_default = {
   "ui.project.loadedCount": "\u5DF2\u8BFB\u53D6 {count} \u4E2A\u53EF\u7528\u9879\u76EE\u3002",
   "ui.project.loadedAutoSelected": "\u5DF2\u8BFB\u53D6 1 \u4E2A\u9879\u76EE\u5E76\u81EA\u52A8\u9009\u7528\uFF1A{project}",
   "ui.project.loadedChoose": "\u5DF2\u8BFB\u53D6 {count} \u4E2A\u53EF\u7528\u9879\u76EE\uFF0C\u8BF7\u5728\u4E0B\u62C9\u6846\u4E2D\u9009\u62E9\u3002",
-  "ui.project.checkResult": "\u8BA1\u8D39{billing}\uFF1BAgent Platform API {api}",
+  "ui.project.checkResult": "{project}\uFF1A\u8BA1\u8D39{billing}\uFF1BAgent Platform API {api}\uFF1BCloud Monitoring API {monitoring}\u3002",
+  "ui.project.unknown": "\u672A\u80FD\u6838\u5B9E",
   "ui.project.stateEnabled": "\u5DF2\u542F\u7528",
   "ui.project.stateDisabled": "\u672A\u542F\u7528",
   "ui.project.createSummary": "\u65B0\u5EFA Google Cloud \u9879\u76EE",
@@ -140,7 +232,10 @@ var zh_default = {
   "ui.routing.routeDefault": "\u8DEF\u7531\u94FE\u8DEF\uFF08\u9ED8\u8BA4\uFF09\uFF1A",
   "ui.routing.primarySuffix": "\u4E3B\u533A\u57DF",
   "ui.setup.title": "\u8BA1\u8D39\u3001API \u5F00\u901A\u4E0E\u6D4B\u8BD5",
-  "ui.setup.desc": "\u4E3A\u6240\u9009\u9879\u76EE\u5173\u8054\u8BA1\u8D39\u8D26\u6237\u3001\u542F\u7528 Agent Platform API \u5E76\u53D1\u9001\u4E00\u6B21\u8FDE\u901A\u6027\u6D4B\u8BD5\u3002",
+  "ui.setup.desc": "\u4E3A\u6240\u9009\u9879\u76EE\u914D\u7F6E\u8BA1\u8D39\u548C\u6A21\u578B\u670D\u52A1\u3002\u6D4B\u8BD5\u4E0E 429 \u8BCA\u65AD\u4F1A\u5355\u72EC\u53D1\u9001\u6A21\u578B\u8BF7\u6C42\u3002",
+  "ui.setup.monitoring": "\u540C\u65F6\u542F\u7528 Cloud Monitoring API\uFF08\u53EF\u9009\uFF09",
+  "ui.setup.monitorHint": "\u7528\u4E8E\u67E5\u770B\u9650\u989D\u3001\u541E\u5410\u548C 429 \u6BD4\u4F8B\u3002\u8DF3\u8FC7\u4E0D\u5F71\u54CD\u5BF9\u8BDD\uFF0C\u7A0D\u540E\u53EF\u5355\u72EC\u5F00\u542F\u3002",
+  "ui.setup.monitorConfirm": "\u540C\u65F6\u68C0\u67E5\u5E76\u6309\u9700\u542F\u7528\u8BE5\u9879\u76EE\u7684 Cloud Monitoring API\u3002\u8BFB\u53D6\u6307\u6807\u53E6\u884C\u786E\u8BA4\uFF0C\u8D85\u51FA\u514D\u8D39\u91CF\u540E\u53EF\u80FD\u8BA1\u8D39\u3002",
   "ui.setup.billingLink": "Cloud \u8BA1\u8D39\u9875",
   "ui.setup.billingField": "\u8BA1\u8D39\u8D26\u6237",
   "ui.setup.keepCurrentBilling": "\u6CBF\u7528\u9879\u76EE\u5F53\u524D\u8BA1\u8D39\u8D26\u6237",
@@ -152,7 +247,7 @@ var zh_default = {
   "ui.setup.confirmTitle": "\u542F\u7528 Gemini Enterprise Agent Platform API",
   "ui.setup.confirmBodyWithAccount": "\u4E3A\u9879\u76EE {project} \u542F\u7528 Gemini Enterprise Agent Platform API\uFF0C\u4F7F\u7528\u8BA1\u8D39\u8D26\u6237 {billing}\u3002\u540E\u7EED\u6A21\u578B\u8BF7\u6C42\u6309 Google Cloud \u4EF7\u683C\u8BA1\u8D39\u3002",
   "ui.setup.confirmBodyExisting": "\u4E3A\u9879\u76EE {project} \u542F\u7528 Gemini Enterprise Agent Platform API\uFF0C\u6CBF\u7528\u73B0\u6709\u8BA1\u8D39\u8D26\u6237\u3002\u540E\u7EED\u6A21\u578B\u8BF7\u6C42\u6309 Google Cloud \u4EF7\u683C\u8BA1\u8D39\u3002",
-  "ui.setup.projectReady": "\u9879\u76EE {project} \u5DF2\u5C31\u7EEA\u3002",
+  "ui.setup.projectReady": "\u9879\u76EE {project} \u7684\u8BA1\u8D39\u548C\u6A21\u578B API \u5DF2\u914D\u7F6E\u3002",
   "ui.setup.testBtn": "\u6D4B\u8BD5\u6240\u9009\u6A21\u578B",
   "ui.setup.testOk": "\u8FDE\u63A5\u6210\u529F",
   "ui.setup.testFailed": "\u6D4B\u8BD5\u5931\u8D25",
@@ -186,6 +281,8 @@ var zh_default = {
   "ui.inputs.kindAudio": "\u97F3\u9891",
   "ui.inputs.kindVideo": "\u89C6\u9891",
   "ui.inputs.kindFile": "\u6587\u6863",
+  "ui.inputs.kindFileBasic": "\u6587\u6863\uFF08PDF / TXT\uFF09",
+  "ui.inputs.kindFileOffice": "\u6587\u6863\uFF08PDF / TXT / Office\uFF09",
   "ui.inputs.officialSpec": "\u5B98\u65B9\u6587\u6863",
   "ui.inputs.helium": "Helium \u4EC5\u5BF9\u90E8\u5206\u5730\u533A\u5DF2\u9A8C\u8BC1\u7684\u4F01\u4E1A\u5BA2\u6237\u5F00\u653E\u3002\u652F\u6301 global \u548C us\uFF0C\u80FD\u5426\u8C03\u7528\u53D6\u51B3\u4E8E\u9879\u76EE\u6743\u9650\u3002",
   "ui.inputs.priceTable": "\u8BA1\u4EF7\u8868\u5DF2\u5217\u51FA\u56FE\u50CF\u3001\u97F3\u9891\u548C\u89C6\u9891\u8F93\u5165\u3002\u6587\u4EF6\u683C\u5F0F\u6309\u517C\u5BB9\u5217\u8868\u5904\u7406\uFF0C\u5B9E\u9645\u652F\u6301\u4EE5 Google \u54CD\u5E94\u4E3A\u51C6\u3002",
@@ -199,6 +296,10 @@ var zh_default = {
   "ui.inputs.noMimes": "\u5F53\u524D\u6A21\u578B\u6682\u65E0\u5DF2\u6838\u5B9E\u7684 MIME \u5217\u8868\u3002",
   "ui.inputs.reasoningLevels": "\u652F\u6301\u63A8\u7406\u6863\u4F4D\uFF1A",
   "ui.inputs.defaultTag": "\u9ED8\u8BA4",
+  "ui.inputs.reasoningUpstreamDefault": "{base}\uFF08\u5F53\u524D\u4E3A {level}\uFF09",
+  "ui.inputs.reasoningUnsupportedOption": "{base}\uFF08\u5F53\u524D\u6A21\u578B\u4E0D\u652F\u6301\uFF09",
+  "ui.inputs.reasoningUnverifiedOption": "{base}\uFF08\u672A\u6838\u5B9E\uFF0C\u8BF7\u9009\u4E0A\u6E38\u9ED8\u8BA4\uFF09",
+  "ui.inputs.reasoningDefaultNote": "\u672A\u6307\u5B9A\u65F6\u9ED8\u8BA4\uFF1A{level}",
   "ui.inputs.noReasoningLevels": "\u63A8\u7406\u6863\u4F4D\u5C1A\u672A\u6838\u5B9E\uFF0C\u8BF7\u4F7F\u7528\u300C\u4E0A\u6E38\u9ED8\u8BA4\u300D\u3002",
   "ui.model.fetchBtn": "\u8BFB\u53D6\u6A21\u578B\u5217\u8868",
   "ui.model.fetching": "\u6B63\u5728\u4ECE Model Garden \u8BFB\u53D6\u53EF\u7528\u6A21\u578B\u2026",
@@ -232,9 +333,9 @@ var zh_default = {
   "ui.pricing.selectModel": "\u9009\u62E9\u6A21\u578B\u540E\u81EA\u52A8\u663E\u793A\u4EF7\u683C",
   "ui.pricing.note": "\u5B9E\u9645\u6263\u8D39\u548C\u8D60\u91D1\u62B5\u6263\u4EE5 Google \u8D26\u5355\u4E3A\u51C6\u3002",
   "ui.pricing.refreshBtn": "\u5237\u65B0\u4EF7\u683C",
-  "ui.pricing.refreshing": "\u6B63\u5728\u62C9\u53D6 Google Cloud \u6700\u65B0\u516C\u5F00\u4EF7\u683C\u2026",
-  "ui.pricing.refreshedOk": "\u5DF2\u66F4\u65B0\u5F53\u524D\u6A21\u578B\u62A5\u4EF7\uFF08\u4EF7\u76EE\u8868\u5171 {count} \u4E2A\u6A21\u578B\uFF09\u3002",
-  "ui.pricing.refreshMissing": "\u5DF2\u540C\u6B65 {count} \u4E2A\u6A21\u578B\uFF0C\u672A\u5339\u914D\u5230\u5F53\u524D\u6A21\u578B\u548C\u6863\u4F4D\u7684\u62A5\u4EF7\u3002",
+  "ui.pricing.refreshing": "\u5237\u65B0\u4E2D\u2026",
+  "ui.pricing.refreshedOk": "\u62A5\u4EF7\u5DF2\u66F4\u65B0",
+  "ui.pricing.refreshMissing": "\u672A\u5339\u914D\u5230\u5F53\u524D\u6A21\u578B\u62A5\u4EF7",
   "ui.pricing.refreshFallback": "\u672A\u80FD\u66F4\u65B0\u4EF7\u76EE\u8868\uFF1A{error}\u3002\u4EC5\u663E\u793A\u5DF2\u6709\u6570\u636E\u3002",
   "ui.pricing.originLive": "\u5B98\u65B9\u4EF7\u76EE\u8868",
   "ui.pricing.originSnapshot": "\u5185\u7F6E\u5FEB\u7167",
@@ -246,22 +347,37 @@ var zh_default = {
   "ui.pricing.strategyRegional": "429 \u8DE8\u533A\u53C2\u8003\u4EF7",
   "ui.pricing.strategyPriority": "429 \u5355\u6B21 Priority \u6025\u6551",
   "ui.pricing.strategyFallback": "\u89E6\u53D1 429 \u5907\u7528\u6A21\u578B\uFF08{model}\uFF09",
-  "ui.pricing.strategyRateFmt": "\u5165 ${input} \xB7 \u51FA ${output} \xB7 \u7F13\u5B58 ${cachedInput}",
+  "ui.pricing.strategyOver200k": "\u8D85\u957F\u4E0A\u4E0B\u6587\uFF08> 200K \u8F93\u5165\uFF09",
+  "ui.pricing.strategyRateFmt": "\u8F93\u5165 ${input} \xB7 \u8F93\u51FA ${output} \xB7 \u7F13\u5B58 ${cachedInput}",
+  "ui.pricing.scenarioLabel": "\u5207\u6362\u67E5\u770B\u8BA1\u4EF7\u573A\u666F",
+  "ui.pricing.tabBase": "\u5E38\u89C4",
+  "ui.pricing.tabOver200k": "> 200K \u4E0A\u4E0B\u6587",
+  "ui.pricing.tabRegional": "429 \u8DE8\u533A",
+  "ui.pricing.tabPriority": "429 Priority",
+  "ui.pricing.tabFallback": "429 \u5907\u7528",
+  "ui.pricing.noteOver200k": "\u4EC5\u5355\u6B21\u8F93\u5165\u8D85\u8FC7 200K token \u65F6\u6309\u6B64\u8BA1\u4EF7\u3002",
+  "ui.pricing.noteRegional": "\u4EC5\u5728\u89E6\u53D1 429 \u81EA\u52A8\u6362\u81F3\u975E global \u533A\u57DF\u65F6\u6309\u6B64\u8BA1\u4EF7\uFF08\u7EA6 +10%\uFF09\u3002",
+  "ui.pricing.notePriority": "\u4EC5\u5728 429 \u89E6\u53D1\u5355\u6B21 Priority \u6025\u6551\u4E14\u672A\u88AB\u964D\u7EA7\u65F6\u6309\u6B64\u8BA1\u4EF7\uFF08\u7EA6 1.8x\uFF09\u3002",
+  "ui.pricing.noteFallback": "\u4EC5\u5728\u4E3B\u6A21\u578B\u53D7\u9650\u5E76\u5207\u6362\u81F3\u5907\u7528\u6A21\u578B {model} \u65F6\u6309\u6B64\u8BA1\u4EF7\u3002",
+  "ui.pricing.tipLabel": "\u67E5\u770B\u8F93\u5165\u3001\u8F93\u51FA\u4E0E\u7F13\u5B58\u8BA1\u8D39\u8BF4\u660E",
+  "ui.pricing.tipBody": "\u8F93\u5165\u6307\u4F60\u53D1\u7ED9\u6A21\u578B\u7684\u5BF9\u8BDD\u5386\u53F2\u4E0E\u9644\u4EF6\uFF1B\u8F93\u51FA\u6307\u6A21\u578B\u751F\u6210\u7684\u56DE\u590D\u4E0E\u601D\u8003\u8FC7\u7A0B\uFF1B\u7F13\u5B58\u8BFB\u53D6\u6307\u957F\u5BF9\u8BDD\u4E2D\u590D\u7528\u524D\u6587\u5185\u5BB9\u65F6\u7684\u6298\u540E\u5355\u4EF7\u3002",
   "ui.pricing.unitPerMillion": "USD / \u767E\u4E07 token",
   "ui.pricing.rateInput": "\u8F93\u5165",
   "ui.pricing.rateOutput": "\u8F93\u51FA \xB7 \u542B\u63A8\u7406",
   "ui.pricing.rateCache": "\u7F13\u5B58\u8BFB\u53D6",
   "ui.pricing.noPublicWithCustom": "\u6682\u65E0\u6B64\u6A21\u578B\uFF0F\u533A\u57DF\u7684\u5DF2\u6838\u5B9E\u516C\u5F00\u62A5\u4EF7\uFF1B\u4F30\u7B97\u4F7F\u7528\u6B64\u8FDE\u63A5\u7684\u81EA\u5B9A\u4E49\u62A5\u4EF7\u3002",
   "ui.pricing.noPublicPrice": "\u6682\u65E0\u6B64\u6A21\u578B\uFF0F\u533A\u57DF\u7684\u5DF2\u6838\u5B9E\u62A5\u4EF7\uFF1B\u4EC5\u8BB0\u5F55 token\uFF0C\u4E0D\u5C06\u672A\u77E5\u4EF7\u683C\u8BA1\u4E3A 0\u3002",
-  "ui.pricing.promo": "\u8FD4\u8D60\u4F18\u60E0\uFF08\u622A\u81F3 {endsAt}\uFF09\uFF1A\u62B5\u6263\u8FD4\u8D60\u540E\u53C2\u8003\u4EF7 \u8F93\u5165 ${input} \xB7 \u8F93\u51FA ${output} \xB7 \u7F13\u5B58\u8BFB ${cachedInput} / \u767E\u4E07 token\u3002\u8FD4\u8D60\u5355\u72EC\u5165\u8D26\uFF0C\u4F30\u7B97\u4ECD\u91C7\u7528\u62B5\u6263\u524D\u516C\u5F00\u4EF7\u3002",
+  "ui.pricing.promo": "\u8FD4\u8D60\u4F18\u60E0\uFF08\u622A\u81F3 {endsAt}\uFF09\uFF1A\u62B5\u6263\u8FD4\u8D60\u540E\u53C2\u8003\u4EF7 \u8F93\u5165 ${input} \xB7 \u8F93\u51FA ${output} \xB7 \u7F13\u5B58\u8BFB\u53D6 ${cachedInput} / \u767E\u4E07 token\u3002\u8FD4\u8D60\u5355\u72EC\u5165\u8D26\uFF0C\u4F30\u7B97\u4ECD\u91C7\u7528\u62B5\u6263\u524D\u516C\u5F00\u4EF7\u3002",
   "ui.pricing.customOverride": "\u5F53\u524D\u8FDE\u63A5\u8BBE\u7F6E\u4E86\u81EA\u5B9A\u4E49\u62A5\u4EF7\uFF0C\u76F8\u540C\u8BA1\u4EF7\u53E3\u5F84\u7684\u7528\u91CF\u4F30\u7B97\u5C06\u4F18\u5148\u4F7F\u7528\u81EA\u5B9A\u4E49\u89C4\u5219\u3002",
   "ui.pricing.officialLink": "Google \u5B98\u65B9\u4EF7\u683C",
   "ui.pricing.checkedAt": "\u6838\u5B9E\u4E8E {date}",
   "ui.pricing.readError": "\u4EF7\u683C\u8BFB\u53D6\u5931\u8D25",
   "ui.monitor.title": "Google Cloud \u7528\u91CF\u76D1\u63A7",
+  "ui.monitor.shortDesc": "\u8BFB\u53D6\u5F53\u524D\u9879\u76EE\u4E0E\u6A21\u578B\u7684\u9650\u989D\u3001\u541E\u5410\u548C 429 \u6BD4\u4F8B\u3002",
+  "ui.monitor.tipLabel": "\u67E5\u770B\u76D1\u63A7\u7EDF\u8BA1\u53E3\u5F84\u4E0E\u7F13\u5B58\u8BF4\u660E",
   "ui.monitor.desc": "\u6309\u5F53\u524D\u9879\u76EE\u548C\u6A21\u578B\u8BFB\u53D6\u6240\u6709\u533A\u57DF\u7684\u6307\u6807\u3002\u4E91\u7AEF\u4E0A\u62A5\u53EF\u80FD\u5EF6\u8FDF\u51E0\u5206\u949F\uFF0C\u76F8\u540C\u67E5\u8BE2\u7F13\u5B58 1 \u5206\u949F\u3002",
   "ui.monitor.consentTitle": "\u5141\u8BB8\u8BFB\u53D6 Google Cloud \u7528\u91CF\uFF1F",
-  "ui.monitor.consentBody": "\u4E3A\u5C55\u793A\u5F53\u524D\u9879\u76EE\u548C\u6A21\u578B\u7684\u9650\u989D\u3001\u541E\u5410\u4E0E\u8BF7\u6C42\u7EDF\u8BA1\uFF0C\u6269\u5C55\u5C06\u76F4\u63A5\u67E5\u8BE2 Google Cloud Monitoring\u3002\u7ED3\u679C\u5728\u5185\u5B58\u4E2D\u590D\u7528 1 \u5206\u949F\u3002\u4EC5\u5728\u672C\u6B21\u767B\u5F55\u4F1A\u8BDD\u5185\u8BB0\u4F4F\u540C\u610F\uFF0C\u53D6\u6D88\u4E0D\u5F71\u54CD\u5BF9\u8BDD\u3002\u8BE6\u89C1\u8D26\u53F7\u533A\u7684\u9690\u79C1\u653F\u7B56\u3002",
+  "ui.monitor.consentBody": "\u67E5\u8BE2\u6240\u9009\u9879\u76EE\u548C\u6A21\u578B\u7684\u9650\u989D\u3001\u541E\u5410\u4E0E\u8BF7\u6C42\u7EDF\u8BA1\u3002\u8D85\u51FA\u514D\u8D39\u91CF\u540E\uFF0CGoogle \u53EF\u80FD\u6536\u53D6\u76D1\u63A7\u67E5\u8BE2\u8D39\u3002\u82E5\u63D0\u793A\u670D\u52A1\u88AB\u505C\u7528\uFF0C\u4F1A\u53EA\u8BFB\u6838\u5BF9\u5F00\u901A\u72B6\u6001\u3002\u7ED3\u679C\u7F13\u5B58 1 \u5206\u949F\uFF0C\u540C\u610F\u4EC5\u9650\u672C\u6B21\u767B\u5F55\u3002\u53D6\u6D88\u4E0D\u5F71\u54CD\u5BF9\u8BDD\u3002",
   "ui.monitor.interval": "\u7EDF\u8BA1\u65F6\u6BB5",
   "ui.monitor.hours": "\u8FD1 {hours} \u5C0F\u65F6",
   "ui.monitor.read": "\u8BFB\u53D6\u76D1\u63A7",
@@ -281,13 +397,36 @@ var zh_default = {
   "ui.monitor.downgraded": "Priority \u964D\u7EA7\u6B21\u6570",
   "ui.monitor.down429": "\u5176\u4E2D {count} \u6B21\u8FD4\u56DE 429",
   "ui.monitor.limitHint": "\u9650\u989D\u53D6\u8FD1 24 \u5C0F\u65F6\u6700\u65B0\u6837\u672C\u3002TPM \u4E3A\u6298\u7B97 token/\u5206\u949F\uFF0C\u541E\u5410\u6309\u4E91\u7AEF\u53E3\u5F84\u7EDF\u8BA1\u3002",
-  "ui.monitor.permission": "\u7F3A\u5C11\u8BFB\u53D6\u6743\u9650\u3002\u8BF7\u68C0\u67E5\u9879\u76EE\u7684 Monitoring Viewer \u89D2\u8272\u548C\u670D\u52A1\u4F7F\u7528\u6743\u9650\u3002",
-  "ui.monitor.disabled": "\u5F53\u524D\u9879\u76EE\u5C1A\u672A\u542F\u7528 Cloud Monitoring API\u3002",
-  "ui.monitor.auth": "Google \u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u3002",
+  "ui.monitor.permission": "\u65E0\u6CD5\u8BFB\u53D6\u6307\u6807\uFF0C\u8BF7\u6838\u5BF9\u9879\u76EE\u7684 monitoring.timeSeries.list \u6743\u9650\u548C\u7EC4\u7EC7\u7B56\u7565\u3002",
+  "ui.service.quota-project": "Google \u62D2\u7EDD\u4F7F\u7528\u8BE5\u914D\u989D\u9879\u76EE\u3002\u8BF7\u6838\u5BF9\u9879\u76EE\u548C\u8D26\u53F7\u7684 serviceusage.services.use \u6743\u9650\u3002",
+  "ui.monitor.disabled": "Google \u63D0\u793A\u6709\u670D\u52A1\u672A\u542F\u7528\uFF0C\u6682\u65F6\u65E0\u6CD5\u786E\u8BA4\u5BF9\u5E94\u9879\u76EE\u3002",
+  "ui.monitor.enable": "\u4E00\u952E\u542F\u7528\u76D1\u63A7",
+  "ui.monitor.enableTitle": "\u542F\u7528 Cloud Monitoring API\uFF1F",
+  "ui.monitor.enableBody": "\u53EA\u4E3A\u9879\u76EE {project} \u542F\u7528\u76D1\u63A7\uFF0C\u4E0D\u66F4\u6539\u8BA1\u8D39\u8D26\u6237\u6216\u6A21\u578B\u8BBE\u7F6E\u3002\u542F\u7528\u540E\u53EF\u624B\u52A8\u8BFB\u53D6\u6307\u6807\uFF0C\u8D85\u51FA\u514D\u8D39\u91CF\u540E Google \u53EF\u80FD\u6536\u53D6\u67E5\u8BE2\u8D39\u3002",
+  "ui.monitor.enabling": "\u6B63\u5728\u6838\u5BF9\u9879\u76EE\u5E76\u542F\u7528\u76D1\u63A7\u2026",
+  "ui.monitor.console": "\u5728 Google Cloud \u67E5\u770B\u76D1\u63A7 API",
+  "ui.service.disabled": "\u5DF2\u6838\u5B9E\uFF1A\u5F53\u524D\u9879\u76EE\u5C1A\u672A\u542F\u7528 Cloud Monitoring API\u3002\u4E0D\u5F71\u54CD\u6A21\u578B\u5BF9\u8BDD\u3002",
+  "ui.service.unverified": "Google \u63D0\u793A\u670D\u52A1\u672A\u542F\u7528\uFF0C\u4F46\u672A\u80FD\u6838\u5B9E\u76EE\u6807\u3002\u8BF7\u68C0\u67E5\u9879\u76EE\u548C API \u72B6\u6001\u3002",
+  "ui.service.other-service": "Google \u63D0\u793A\u505C\u7528\u7684\u662F\u5176\u4ED6\u670D\u52A1\u3002\u8BF7\u68C0\u67E5\u9879\u76EE\u7684 API \u5217\u8868\u3002",
+  "ui.service.other-project": "Google \u8FD4\u56DE\u7684\u6D88\u8D39\u9879\u76EE\u4E0E\u6240\u9009\u9879\u76EE\u4E0D\u4E00\u81F4\u3002\u8BF7\u6838\u5BF9\u9879\u76EE\u548C\u767B\u5F55\u8D26\u53F7\u3002",
+  "ui.service.propagating": "\u5F53\u524D\u9879\u76EE\u7684\u76D1\u63A7\u5DF2\u5F00\u542F\uFF0C\u67E5\u8BE2\u7AEF\u4ECD\u63D0\u793A\u505C\u7528\u3002\u8BF7\u7A0D\u540E\u518D\u8BFB\uFF0C\u82E5\u6301\u7EED\u5931\u8D25\u8BF7\u6838\u5BF9\u914D\u989D\u9879\u76EE\u3002",
+  "ui.service.permission": "\u8BF7\u68C0\u67E5\u670D\u52A1\u67E5\u770B\u6743\u9650 serviceusage.services.get\uFF1B\u5982\u9700\u542F\u7528\uFF0C\u8FD8\u9700 serviceusage.services.enable\u3002\u53EF\u8BF7\u9879\u76EE\u7BA1\u7406\u5458\u534F\u52A9\u3002",
+  "ui.service.usage-disabled": "Google \u63D0\u793A Service Usage API \u672A\u542F\u7528\uFF0C\u8BF7\u5148\u6838\u5BF9\u8BE5\u670D\u52A1\u7684\u6D88\u8D39\u9879\u76EE\u3002",
+  "ui.service.throttled": "\u670D\u52A1\u7BA1\u7406\u8BF7\u6C42\u88AB\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u68C0\u67E5\u5F00\u901A\u72B6\u6001\u3002",
+  "ui.service.auth": "Google \u6388\u6743\u5DF2\u5931\u6548\u6216\u8303\u56F4\u4E0D\u8DB3\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u5E76\u5141\u8BB8 Cloud \u6743\u9650\u3002",
+  "ui.service.unavailable": "\u672A\u80FD\u6838\u5B9E\u76D1\u63A7\u72B6\u6001\uFF0C\u8BF7\u5728 Google Cloud \u6838\u5BF9\u540E\u91CD\u8BD5\u3002",
+  "ui.service.failed": "Google \u672A\u80FD\u5B8C\u6210\u76D1\u63A7\u5F00\u901A\uFF0C\u8BF7\u68C0\u67E5\u9879\u76EE\u9650\u5236\u6216\u8054\u7CFB\u7BA1\u7406\u5458\u3002",
+  "ui.service.stale": "\u786E\u8BA4\u5DF2\u5931\u6548\u3002\u8BF7\u6838\u5BF9\u8D26\u53F7\u548C\u9879\u76EE\uFF0C\u518D\u91CD\u65B0\u8BFB\u53D6\u3002",
+  "ui.service.pending": "\u5F00\u901A\u8BF7\u6C42\u5DF2\u63D0\u4EA4\uFF0C\u5C1A\u672A\u786E\u8BA4\u751F\u6548\u3002\u8BF7\u7A0D\u540E\u68C0\u67E5\u5F00\u901A\u72B6\u6001\u3002",
+  "ui.service.enabled": "\u76D1\u63A7\u5DF2\u542F\u7528\u3002\u6307\u6807\u53EF\u80FD\u5EF6\u8FDF\u51E0\u5206\u949F\uFF0C\u70B9\u51FB\u300C\u8BFB\u53D6\u76D1\u63A7\u300D\u67E5\u770B\u3002",
+  "ui.service.already": "\u76D1\u63A7\u5DF2\u5F00\u542F\uFF0C\u65E0\u9700\u91CD\u590D\u542F\u7528\u3002\u70B9\u51FB\u300C\u8BFB\u53D6\u76D1\u63A7\u300D\u67E5\u770B\u3002",
+  "ui.monitor.auth": "Google \u6388\u6743\u5DF2\u5931\u6548\u6216\u8303\u56F4\u4E0D\u8DB3\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u5E76\u5141\u8BB8 Cloud \u6743\u9650\u3002",
   "ui.monitor.partial": "\u4E91\u7AEF\u8FD4\u56DE\u7684\u6570\u636E\u4E0D\u5B8C\u6574\uFF0C\u5DF2\u9690\u85CF\u8BE5\u9879\u7EDF\u8BA1\u3002",
   "ui.monitor.throttledApi": "\u76D1\u63A7\u67E5\u8BE2\u88AB\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002",
   "ui.monitor.unavailable": "\u76D1\u63A7\u67E5\u8BE2\u5931\u8D25\u6216\u8D85\u65F6\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
   "ui.balance.title": "\u8BA1\u8D39\u8D26\u6237\u4E0E\u8D60\u91D1",
+  "ui.balance.shortDesc": "\u8BFB\u53D6\u9879\u76EE\u8BA1\u8D39\u7ED1\u5B9A\u72B6\u6001\uFF0C\u6216\u76F4\u8FBE\u5B98\u65B9\u63A7\u5236\u53F0\u67E5\u770B\u8D60\u91D1\u4F59\u989D\u3002",
+  "ui.balance.tipLabel": "\u67E5\u770B\u8BA1\u8D39 API \u8303\u56F4\u8BF4\u660E",
   "ui.balance.desc": "\u6309\u9700\u8BFB\u53D6\u6240\u9009\u9879\u76EE\u7684\u8BA1\u8D39\u7ED1\u5B9A\u5143\u6570\u636E\uFF0C\u5E76\u63D0\u4F9B\u5B98\u65B9\u63A7\u5236\u53F0\u76F4\u8FBE\u5165\u53E3\u3002",
   "ui.balance.notQueried": "\u70B9\u51FB\u8BFB\u53D6\u72B6\u6001",
   "ui.balance.readBtn": "\u8BFB\u53D6\u8BA1\u8D39\u72B6\u6001",
@@ -328,7 +467,7 @@ var en_default = {
   "tier.medium.label": "Medium \xB7 MEDIUM",
   "tier.high.label": "High \xB7 HIGH",
   "tier.xhigh.label": "Extra high \xB7 XHIGH",
-  "tier.xhigh.note": "Supported models only; see Model capabilities & pricing for available levels.",
+  "tier.xhigh.note": "Supported models only; unsupported levels are automatically disabled or hidden per model.",
   "serviceTier.standard.label": "Standard PayGo",
   "serviceTier.standard.note": "Default shared pool; global endpoint uses 30-day spend-based Usage Tiers.",
   "serviceTier.priority.label": "Priority PayGo (1.8x)",
@@ -346,10 +485,17 @@ var en_default = {
   "config.fallbackModel.desc": "Defaults to gemini-3.8-flash when empty; enter a bare gemini-... model ID.",
   "availability.noProject": "Select a project in the Google account & project panel.",
   "availability.renameDraft": "The host uses draft for new connections. Rename this connection before use.",
+  "validation.booleanOption": "{key} must be a boolean.",
+  "validation.fallbackModelId": "Backup model ID must be a bare gemini-... identifier without paths.",
+  "validation.oauthProfile": "Invalid OAuth profile.",
+  "validation.modelId": "Model ID must be a bare gemini-... identifier without paths.",
+  "validation.reasoningUnverified": "No verified reasoning tiers for this model; select Upstream default.",
+  "validation.reasoningUnsupported": "This reasoning tier is not supported by the selected model.",
   "ui.auth.draft": "Save this connection to keep your sign-in. Unsaved credentials stay in memory and expire after 30 minutes of inactivity or a restart.",
   "panel.google.title": "Google account, project & region",
   "panel.modelStudio.title": "Model capabilities & pricing",
   "panel.modelStudio.desc": "Choose which attachments to send and see public rates for this region and service tier.",
+  "panel.advanced.title": "Advanced generation parameters",
   "panel.model.title": "Model, generation & inputs",
   "panel.model.desc": "Load and select a model, choose reasoning depth, service tier, and native multimodal inputs.",
   "panel.inputs.title": "Native model inputs",
@@ -369,6 +515,7 @@ var en_default = {
   "ui.auth.revokeFailed": "Could not complete revocation and local cleanup. Check your Google Account connections and local sign-in status before retrying.",
   "ui.auth.privacy": "Privacy Policy",
   "ui.auth.signIn": "Sign in with Google",
+  "ui.auth.switchAccount": "Switch Google account",
   "ui.auth.reopenAuth": "Reopen authorization page",
   "ui.auth.signOut": "Sign out locally",
   "ui.auth.cancel": "Cancel sign-in",
@@ -388,6 +535,89 @@ var en_default = {
   "ui.auth.resetDefault": "Use built-in default",
   "ui.auth.importedCustom": "Imported custom OAuth client and cleared previous session. Sign in with Google again.",
   "ui.auth.restoredDefault": "Restored built-in Cortico Cloud Bridge client and cleared previous session. Sign in again.",
+  "ui.auth.shortDesc": "Only accesses the project you pick; chats and attachments go directly to Google and credentials stay encrypted locally.",
+  "ui.auth.tipLabel": "View authorization and privacy details",
+  "ui.auth.manageBtn": "Switch or sign out",
+  "ui.auth.collapseBtn": "Collapse",
+  "ui.status.step1Kicker": "First-time setup \xB7 Step 1 of 3",
+  "ui.status.step1Title": "Sign in to your Google account first",
+  "ui.status.step1Sub": "Sign in and enable your project to start chatting. Region and 429 policies can be tuned later.",
+  "ui.status.pendingKicker": "Waiting for browser authorization",
+  "ui.status.pendingTitle": "Finish Google sign-in in your browser",
+  "ui.status.pendingSub": "If the page did not open automatically, click the button on the right.",
+  "ui.status.noProjectKicker": "Step 2 \xB7 Choose a Cloud project",
+  "ui.status.noProjectTitle": "Account connected. Pick a Google Cloud project next",
+  "ui.status.noProjectSub": "Once selected, check billing and API readiness right inside the project card.",
+  "ui.status.draftKicker": "Unapplied project edit",
+  "ui.status.draftTitle": "Input changed to {draft}, while {current} is still active",
+  "ui.status.draftSub": "Your draft is preserved. Apply the change to switch, or revert to the active project.",
+  "ui.status.checkKicker": "Step 2 \xB7 Check activation",
+  "ui.status.checkTitle": "Project {project} selected, API status not verified yet",
+  "ui.status.checkSub": "Check readiness here; results appear right beneath the button.",
+  "ui.status.checkErrKicker": "Check incomplete \xB7 Unverified",
+  "ui.status.checkErrTitle": "Could not verify status for {project}",
+  "ui.status.checkErrSub": "Not marked as disabled. Retry checking in place.",
+  "ui.status.needEnableKicker": "Step 2 \xB7 Enable model access",
+  "ui.status.needEnableTitle": "{project} still needs billing or Agent Platform API enabled",
+  "ui.status.needEnableSub": "You will review project and billing details before confirming.",
+  "ui.status.readyKicker": "Connection ready",
+  "ui.status.readyTitle": "Project {project} verified and ready ({location})",
+  "ui.status.readySub": "Run a model test anytime, or open region and 429 settings below.",
+  "ui.status.readyNoModelSub": "Choose a model under Model & generation below before testing.",
+  "ui.status.throttledKicker": "HTTP 429 throttling detected",
+  "ui.status.throttledTitle": "Selected model is throttled; adjust 429 handling below",
+  "ui.status.throttledSub": "Region & 429 settings are expanded below so you can enable fast backup or failover.",
+  "ui.status.ctaLoadProjects": "Load projects",
+  "ui.status.ctaApplyProject": "Use this project",
+  "ui.status.ctaCheckProject": "Check project",
+  "ui.status.ctaEnableApi": "Enable API",
+  "ui.status.ctaTestModel": "Test connection",
+  "ui.status.ctaOpenRouting": "Open 429 settings",
+  "ui.trail.signedIn": "Signed in",
+  "ui.trail.signInNow": "Now: Sign in",
+  "ui.trail.signInPending": "Authorizing\u2026",
+  "ui.trail.projectLater": "Pick & enable project",
+  "ui.trail.projectNow": "Now: Pick project",
+  "ui.trail.projectDraft": "Unapplied draft",
+  "ui.trail.projectCheck": "Now: Check API",
+  "ui.trail.projectEnable": "Now: Enable API",
+  "ui.trail.projectDone": "Ready: {project}",
+  "ui.trail.testLater": "Test model",
+  "ui.trail.testReady": "Test {model}",
+  "ui.trail.testPickModel": "Pick a model",
+  "ui.trail.throttled": "429 needs action",
+  "ui.project.pendingCheckPill": "Unchecked",
+  "ui.project.verifiedPill": "Verified ready",
+  "ui.project.needEnablePill": "Not enabled",
+  "ui.project.draftPill": "Unapplied draft",
+  "ui.project.revertBtn": "Revert to active",
+  "ui.project.tipLabel": "Why check project readiness",
+  "ui.project.tipBody": "Selecting a project only stores its ID. Billing and Agent Platform API must be enabled to send chats. Switching projects clears old check results.",
+  "ui.project.checkBoxBilling": "Billing",
+  "ui.project.checkBoxApi": "Agent Platform API",
+  "ui.project.checkBoxMonitor": "Monitoring",
+  "ui.project.checkBoxOptional": "Off (optional)",
+  "ui.project.checkOkNote": "Verified: billing and model API are ready.",
+  "ui.project.checkErrHead": "Could not verify status for {project}",
+  "ui.project.checkErrHint": "Request failed or timed out; status is kept unverified rather than disabled.",
+  "ui.project.recheckBtn": "Check again",
+  "ui.project.enableNowBtn": "Configure billing & enable now",
+  "ui.project.laterHint": "Unlocks after sign-in",
+  "ui.routing.foldTitle": "Region routing & 429 failover",
+  "ui.routing.tipLabel": "How 429 queueing and cooldown work",
+  "ui.routing.failoverShort": "Non-global regions cost ~10% more.",
+  "ui.routing.failoverTipLabel": "How region failover works",
+  "ui.routing.escalateShort": "Costs ~1.8x standard rate (Standard if downgraded).",
+  "ui.routing.escalateTipLabel": "How Priority rescue works",
+  "ui.routing.fallbackShort": "Billed at the backup model's own rate.",
+  "ui.routing.fallbackTipLabel": "How backup model switching works",
+  "ui.routing.summaryBackup": "Backup {model}",
+  "ui.routing.summaryFailover": "Auto-failover",
+  "ui.routing.summaryPriority": "Priority 1.8x",
+  "ui.setup.stepTitle": "Billing, API enablement & test",
+  "ui.setup.reconfigSummary": "Change billing account or enable monitoring",
+  "ui.setup.shortDesc": "Model tests and 429 probes send a short inference request at public rates.",
+  "ui.setup.laterHint": "Available after selecting a project",
   "ui.project.title": "Google Cloud project",
   "ui.project.desc": "Load and select an active project under your Google account, or create a dedicated project.",
   "ui.project.none": "No project",
@@ -406,7 +636,8 @@ var en_default = {
   "ui.project.loadedCount": "Loaded {count} active project(s).",
   "ui.project.loadedAutoSelected": "Loaded 1 project and selected it: {project}",
   "ui.project.loadedChoose": "Loaded {count} active project(s). Choose one from the list.",
-  "ui.project.checkResult": "Billing: {billing}; Agent Platform API: {api}",
+  "ui.project.checkResult": "{project} \u2014 Billing: {billing}; Agent Platform API: {api}; Cloud Monitoring API: {monitoring}.",
+  "ui.project.unknown": "unknown",
   "ui.project.stateEnabled": "enabled",
   "ui.project.stateDisabled": "disabled",
   "ui.project.createSummary": "Create Google Cloud project",
@@ -449,7 +680,10 @@ var en_default = {
   "ui.routing.routeDefault": "Route (default):",
   "ui.routing.primarySuffix": "primary",
   "ui.setup.title": "Billing, API setup & test",
-  "ui.setup.desc": "Link a billing account, enable Agent Platform API, and run a connectivity probe.",
+  "ui.setup.desc": "Set up billing and model access. Model tests and 429 diagnostics send separate inference requests.",
+  "ui.setup.monitoring": "Also enable the Cloud Monitoring API (optional)",
+  "ui.setup.monitorHint": "View limits, throughput and 429 rates. You can chat without monitoring and enable it later.",
+  "ui.setup.monitorConfirm": "Also check and enable the Cloud Monitoring API for this project if needed. Metric reads require separate consent and may incur charges beyond the free allowance.",
   "ui.setup.billingLink": "Cloud Billing",
   "ui.setup.billingField": "Billing account",
   "ui.setup.keepCurrentBilling": "Keep current billing account",
@@ -461,7 +695,7 @@ var en_default = {
   "ui.setup.confirmTitle": "Enable Gemini Enterprise Agent Platform API",
   "ui.setup.confirmBodyWithAccount": "Enable Gemini Enterprise Agent Platform API for {project} using {billing}? Subsequent model requests incur Google Cloud charges.",
   "ui.setup.confirmBodyExisting": "Enable Gemini Enterprise Agent Platform API for {project} using its current billing account? Subsequent model requests incur Google Cloud charges.",
-  "ui.setup.projectReady": "Project {project} is ready.",
+  "ui.setup.projectReady": "Billing and model access are configured for {project}.",
   "ui.setup.testBtn": "Test selected model",
   "ui.setup.testOk": "Connected",
   "ui.setup.testFailed": "Test failed",
@@ -495,6 +729,8 @@ var en_default = {
   "ui.inputs.kindAudio": "Audio",
   "ui.inputs.kindVideo": "Video",
   "ui.inputs.kindFile": "Documents",
+  "ui.inputs.kindFileBasic": "Documents (PDF / TXT)",
+  "ui.inputs.kindFileOffice": "Documents (PDF / TXT / Office)",
   "ui.inputs.officialSpec": "Official spec",
   "ui.inputs.helium": "Helium is limited to verified enterprise customers in select regions. Access depends on your project. Use global or us.",
   "ui.inputs.priceTable": "Google lists image, audio and video inputs in its price table. File formats use the compatibility list and may be rejected.",
@@ -508,6 +744,10 @@ var en_default = {
   "ui.inputs.noMimes": "No verified MIME types for this model.",
   "ui.inputs.reasoningLevels": "Reasoning levels:",
   "ui.inputs.defaultTag": "default",
+  "ui.inputs.reasoningUpstreamDefault": "{base} (currently {level})",
+  "ui.inputs.reasoningUnsupportedOption": "{base} (unsupported by this model)",
+  "ui.inputs.reasoningUnverifiedOption": "{base} (unverified; use Upstream default)",
+  "ui.inputs.reasoningDefaultNote": "Default when unspecified: {level}",
   "ui.inputs.noReasoningLevels": "No verified reasoning levels for this model. Select \u201CUpstream default\u201D.",
   "ui.model.fetchBtn": "Load models",
   "ui.model.fetching": "Fetching available models from Model Garden\u2026",
@@ -541,9 +781,9 @@ var en_default = {
   "ui.pricing.selectModel": "Select a model to view pricing",
   "ui.pricing.note": "See your Google Cloud invoice for final charges and credits.",
   "ui.pricing.refreshBtn": "Refresh prices",
-  "ui.pricing.refreshing": "Fetching latest public rates from Google Cloud\u2026",
-  "ui.pricing.refreshedOk": "Updated this model\u2019s rates ({count} models in the price list).",
-  "ui.pricing.refreshMissing": "Synced {count} models. No matching rates for this model and tier.",
+  "ui.pricing.refreshing": "Refreshing\u2026",
+  "ui.pricing.refreshedOk": "Updated",
+  "ui.pricing.refreshMissing": "No rate for this model",
   "ui.pricing.refreshFallback": "Price refresh failed ({error}). Only previously available data is shown.",
   "ui.pricing.originLive": "Google price list",
   "ui.pricing.originSnapshot": "Built-in snapshot",
@@ -555,7 +795,20 @@ var en_default = {
   "ui.pricing.strategyRegional": "429 regional estimate",
   "ui.pricing.strategyPriority": "429 Priority rescue",
   "ui.pricing.strategyFallback": "On 429 backup model ({model})",
-  "ui.pricing.strategyRateFmt": "In ${input} \xB7 Out ${output} \xB7 Cache ${cachedInput}",
+  "ui.pricing.strategyOver200k": "Long context (> 200K input)",
+  "ui.pricing.strategyRateFmt": "Input ${input} \xB7 Output ${output} \xB7 Cache ${cachedInput}",
+  "ui.pricing.scenarioLabel": "Switch pricing scenario",
+  "ui.pricing.tabBase": "Standard",
+  "ui.pricing.tabOver200k": "> 200K context",
+  "ui.pricing.tabRegional": "429 failover",
+  "ui.pricing.tabPriority": "429 Priority",
+  "ui.pricing.tabFallback": "429 backup",
+  "ui.pricing.noteOver200k": "Applies only when prompt input exceeds 200K tokens.",
+  "ui.pricing.noteRegional": "Applies only when 429 failover routes to a non-global region (~+10%).",
+  "ui.pricing.notePriority": "Applies only when 429 triggers a one-shot Priority attempt without downgrade (~1.8x).",
+  "ui.pricing.noteFallback": "Applies only when 429 switches to backup model {model}.",
+  "ui.pricing.tipLabel": "Explain input, output, and cache rates",
+  "ui.pricing.tipBody": "Input covers prompts, history, and attachments sent to the model; output covers generated replies and reasoning tokens; cache read is the discounted rate for reused context.",
   "ui.pricing.unitPerMillion": "USD / 1M tokens",
   "ui.pricing.rateInput": "Input",
   "ui.pricing.rateOutput": "Output \xB7 incl. reasoning",
@@ -568,9 +821,11 @@ var en_default = {
   "ui.pricing.checkedAt": "Checked {date}",
   "ui.pricing.readError": "Could not read pricing",
   "ui.monitor.title": "Google Cloud usage monitoring",
+  "ui.monitor.shortDesc": "Read limits, throughput, and 429 rates for this project and model.",
+  "ui.monitor.tipLabel": "View monitoring metrics and cache details",
   "ui.monitor.desc": "All regions for the selected project and model. Metrics can lag by several minutes. Identical queries are cached for 1 minute.",
   "ui.monitor.consentTitle": "Allow Google Cloud usage monitoring?",
-  "ui.monitor.consentBody": "To show limits, throughput and request counts for the selected project and model, the extension queries Google Cloud Monitoring directly. Results are reused in memory for one minute. Consent lasts for this session. Cancel to keep chatting without monitoring. See the Privacy Policy in Google account settings.",
+  "ui.monitor.consentBody": "Read limits, throughput and requests for the selected project and model. Google may charge for queries beyond the free allowance. If Google reports a disabled service, we also check its status without changing it. Results are cached for one minute. Consent lasts for this session. Cancelling leaves chat available.",
   "ui.monitor.interval": "Time range",
   "ui.monitor.hours": "Last {hours} h",
   "ui.monitor.read": "Read metrics",
@@ -590,13 +845,36 @@ var en_default = {
   "ui.monitor.downgraded": "Priority downgrades",
   "ui.monitor.down429": "{count} returned HTTP 429",
   "ui.monitor.limitHint": "Limits use the latest sample in 24 hours. TPM means weighted tokens per minute, as reported by Google.",
-  "ui.monitor.permission": "Check the project's Monitoring Viewer role and Service Usage permissions.",
-  "ui.monitor.disabled": "Cloud Monitoring API is disabled for this project.",
-  "ui.monitor.auth": "Google authorization expired. Sign in again.",
+  "ui.monitor.permission": "Check monitoring.timeSeries.list on the project and your organization's policies.",
+  "ui.service.quota-project": "Google denied use of the quota project. Check the project and serviceusage.services.use permission.",
+  "ui.monitor.disabled": "Google reported a disabled service but the project could not be verified.",
+  "ui.monitor.enable": "Enable monitoring",
+  "ui.monitor.enableTitle": "Enable the Cloud Monitoring API?",
+  "ui.monitor.enableBody": "Enable monitoring only for {project}. Billing links and model settings stay unchanged. You can then read metrics manually. Google may charge for queries beyond the free allowance.",
+  "ui.monitor.enabling": "Checking the project and enabling monitoring\u2026",
+  "ui.monitor.console": "View Monitoring API in Google Cloud",
+  "ui.service.disabled": "The Cloud Monitoring API is off for this project. You can continue chatting.",
+  "ui.service.unverified": "Google reported a disabled service, but we could not verify the target. Check the project and API status.",
+  "ui.service.other-service": "Google reported a different disabled service. Check the project's API list.",
+  "ui.service.other-project": "Google identified a different consumer project. Check the selected project and signed-in account.",
+  "ui.service.propagating": "Monitoring is enabled, but queries still report it as disabled. Retry shortly. If this persists, check the quota project.",
+  "ui.service.permission": "Check serviceusage.services.get to view service status and serviceusage.services.enable to enable it. Ask a project administrator for help.",
+  "ui.service.usage-disabled": "Google reports the Service Usage API is disabled. Check its consumer project first.",
+  "ui.service.throttled": "Service management requests were throttled. Check status again later.",
+  "ui.service.auth": "Authorization expired or lacks the required scope. Sign in again and allow Cloud access.",
+  "ui.service.unavailable": "Could not verify monitoring status. Check Google Cloud before retrying.",
+  "ui.service.failed": "Google could not enable monitoring. Check project restrictions or contact an administrator.",
+  "ui.service.stale": "Confirmation expired. Check the account and project, then read metrics again.",
+  "ui.service.pending": "Activation was submitted but is not yet confirmed. Check status again shortly.",
+  "ui.service.enabled": "Monitoring enabled. Metrics can lag by a few minutes. Select Read metrics to check.",
+  "ui.service.already": "Monitoring is already enabled. Select Read metrics to check.",
+  "ui.monitor.auth": "Authorization expired or lacks the required scope. Sign in again and allow Cloud access.",
   "ui.monitor.partial": "Google returned incomplete data. Affected totals are hidden.",
   "ui.monitor.throttledApi": "Monitoring queries are rate limited. Try again later.",
   "ui.monitor.unavailable": "Monitoring request failed or timed out. Try again later.",
   "ui.balance.title": "Billing account & credits",
+  "ui.balance.shortDesc": "Read project billing status or open official Google Cloud billing pages.",
+  "ui.balance.tipLabel": "View billing API scope details",
   "ui.balance.desc": "Read project billing metadata on demand and jump directly to official billing pages.",
   "ui.balance.notQueried": "Not queried",
   "ui.balance.readBtn": "Read billing status",
@@ -753,26 +1031,81 @@ function makeFold(ui, label) {
   el.append(summary);
   return { el, summary, labelEl, badgeWrap };
 }
+var nextTipSeq = 0;
+var wiredTipDocs = /* @__PURE__ */ new WeakSet();
+function ensureTipDocListeners(doc) {
+  if (wiredTipDocs.has(doc)) return;
+  wiredTipDocs.add(doc);
+  const supportsPopover = typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
+  if (supportsPopover) {
+    const probe = doc.createElement("div");
+    try {
+      probe.popover = "hint";
+    } catch {
+    }
+    if (probe.popover !== "hint") {
+      doc.addEventListener("beforetoggle", (event) => {
+        const target = event.target;
+        const newState = event.newState;
+        if (!target || newState !== "open") return;
+        if (target.getAttribute?.("popover") === "hint" && target.classList?.contains("un-geap-tip-pop")) {
+          target.popover = "auto";
+        }
+      }, true);
+    }
+    doc.addEventListener("toggle", (event) => {
+      const target = event.target;
+      if (!target || !target.id || !target.classList?.contains("un-geap-tip-pop")) return;
+      const expanded = String(event.newState === "open");
+      for (const trigger of doc.querySelectorAll(`[popovertarget="${target.id}"]`)) {
+        trigger.setAttribute("aria-expanded", expanded);
+      }
+    }, true);
+  }
+}
+function makeInfoTip(ui, label, text, signal) {
+  ensureTipDocListeners(document);
+  const id = `un-geap-tip-${++nextTipSeq}`;
+  const el = ui.h("span", "un-geap-tip-wrap");
+  const button = ui.h("button", "un-geap-tip-btn", "?");
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("interestfor", id);
+  button.setAttribute("popovertarget", id);
+  button.setAttribute("popovertargetaction", "show");
+  const pop = ui.h("div", "un-geap-tip-pop", text);
+  pop.id = id;
+  pop.setAttribute("popover", "hint");
+  pop.setAttribute("role", "tooltip");
+  const supportsPopover = typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
+  if (!supportsPopover) {
+    pop.hidden = true;
+    button.addEventListener("click", () => {
+      const open = pop.hidden;
+      pop.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+    }, signal ? { signal } : void 0);
+  }
+  el.append(button, pop);
+  return {
+    el,
+    button,
+    pop,
+    setLabel(next) {
+      button.setAttribute("aria-label", next);
+    },
+    setText(next) {
+      pop.textContent = next;
+    }
+  };
+}
 
 // src/webui/model-studio-panel.ts
 var LIVE_STALE_MS = 24 * 60 * 60 * 1e3;
-function studioIcon(kind) {
-  const paths = {
-    image: "M5 4H19Q21 4 21 6V18Q21 20 19 20H5Q3 20 3 18V6Q3 4 5 4ZM3 16L9 10L15 16L18 13L21 16M16 8h.5",
-    audio: "M3 10V14M7.5 6V18M12 3V21M16.5 8V16M21 10V14",
-    video: "M5 5H14Q16 5 16 7V17Q16 19 14 19H5Q3 19 3 17V7Q3 5 5 5ZM16 10L22 6V18L16 14",
-    file: "M6 3H14L19 8V21H5V3ZM13 3V9H19M9 13H15M9 17H13",
-    star: "M10 3Q11 12 19 13Q11 14 10 22Q9 14 2 13Q9 12 10 3ZM19 2V8M16 5H22"
-  };
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", "un-geap-studio-icon");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", paths[kind]);
-  svg.append(path);
-  return svg;
+var REASONING_OPTION_IDS = /* @__PURE__ */ new Set(["default", "minimal", "low", "medium", "high", "xhigh"]);
+function selectOptions(select) {
+  return select.options ? Array.from(select.options) : Array.from(select.children ?? []).filter((child) => child.tagName?.toLowerCase() === "option");
 }
 var modelStudioPanel = {
   async mount(ctx) {
@@ -781,41 +1114,47 @@ var modelStudioPanel = {
     const name = ctx.scope.instance;
     if (!name) return;
     root.classList.add("un-geap-root");
-    const card = ui.h("section", "un-geap-card is-ticket un-geap-studio");
+    const card = ui.h("section", "un-geap-card un-geap-studio");
     const head = ui.h("div", "un-geap-card-head un-geap-studio-head");
     const modelChipWrap = ui.h("div", "un-geap-studio-title");
     const specSourceWrap = ui.h("div", "un-geap-badges");
     const modeNote = ui.h("p", "un-geap-desc");
     head.append(modelChipWrap, specSourceWrap);
-    const switches = ui.h("div", "un-geap-switch-grid");
+    const inputsField = ui.h("div", "un-geap-inputs-field");
+    const inputsLabel = ui.h("div", "un-geap-inputs-label", i18n.t("ui.model.inputsHeading"));
+    const switches = ui.h("div", "un-geap-check-row");
     switches.setAttribute("role", "group");
+    inputsField.append(inputsLabel, switches);
     const thinking = ui.h("div", "un-geap-tiers-row");
-    const formatsFold = makeFold(ui, i18n.t("ui.inputs.formatsNone"));
-    const formatList = ui.h("div", "un-geap-mime-list");
-    formatsFold.el.append(formatList);
     const divider = ui.h("hr", "un-geap-divider");
     const priceHead = ui.h("div", "un-geap-card-head");
     const priceHeadMain = ui.h("div", "un-geap-head-main");
-    const priceTitle = ui.h("div", "un-geap-subhead-title", i18n.t("panel.pricing.title"));
+    const priceTitle = ui.h("div", "un-geap-card-title");
+    const priceTitleText = document.createTextNode(i18n.t("panel.pricing.title"));
+    const priceTip = makeInfoTip(ui, i18n.t("ui.pricing.tipLabel"), i18n.t("ui.pricing.tipBody"), signal);
+    priceTitle.append(priceTitleText, priceTip.el);
     const priceNote = ui.h("p", "un-geap-desc", i18n.t("ui.pricing.note"));
     priceHeadMain.append(priceTitle);
     const priceHeadRight = ui.h("div", "un-geap-badges");
     const priceBadges = ui.h("div", "un-geap-desc un-geap-tabular");
     priceHeadMain.append(priceBadges);
+    const refreshStatus = ui.h("span", "un-geap-desc un-geap-refresh-status");
+    refreshStatus.setAttribute("role", "status");
     const refreshPriceBtn = ui.button(i18n.t("ui.pricing.refreshBtn"), {
       size: "sm",
       onClick: () => {
         void refreshLivePricing(true);
       }
     });
-    priceHeadRight.append(refreshPriceBtn);
+    priceHeadRight.append(refreshStatus, refreshPriceBtn);
     priceHead.append(priceHeadMain, priceHeadRight);
+    const priceTabs = ui.h("div", "un-geap-price-tabs");
+    priceTabs.setAttribute("role", "tablist");
+    priceTabs.hidden = true;
     const rates = ui.h("div", "un-geap-price-grid");
+    const priceScenarioNote = ui.h("p", "un-geap-desc un-geap-price-scenario-note");
+    priceScenarioNote.hidden = true;
     const priceMissing = ui.h("p", "un-geap-desc un-geap-no-price");
-    const refreshStatus = ui.h("div", "un-geap-desc");
-    refreshStatus.setAttribute("role", "status");
-    const strategyList = ui.h("div", "un-geap-strategy-list");
-    strategyList.hidden = true;
     const promotion = ui.h("div", "un-geap-banner warn");
     const override = ui.h("div", "un-geap-banner info");
     const footer = ui.h("div", "un-geap-meta-footer");
@@ -826,58 +1165,154 @@ var modelStudioPanel = {
     card.append(
       head,
       modeNote,
-      switches,
+      inputsField,
       thinking,
-      formatsFold.el,
       divider,
       priceHead,
-      refreshStatus,
       priceMissing,
+      priceTabs,
       rates,
-      strategyList,
+      priceScenarioNote,
       promotion,
       override,
       footer
     );
     root.append(card, message);
-    let hostImageSwitch = null;
+    let hostImageControl = null;
     let hostModelInput = null;
+    let hostReasoningSelect = null;
     let syncingHostImage = false;
     let modelInputTimer;
     const boundHostNodes = /* @__PURE__ */ new WeakSet();
+    const baseReasoningLabels = /* @__PURE__ */ new WeakMap();
     signal.addEventListener("abort", () => {
       if (modelInputTimer !== void 0) {
         clearTimeout(modelInputTimer);
         modelInputTimer = void 0;
       }
     }, { once: true });
+    function isHostImageSelect(el) {
+      if (el.tagName.toLowerCase() !== "select") return false;
+      const rawOptions = selectOptions(el);
+      return rawOptions.length === 2 && rawOptions[0]?.value === "true" && rawOptions[1]?.value === "false";
+    }
+    function isHostReasoningSelect(el) {
+      if (el.tagName.toLowerCase() !== "select") return false;
+      const rawOptions = selectOptions(el);
+      if (rawOptions.length < 2) return false;
+      const hasDefault = rawOptions.some((opt) => opt.value === "default");
+      return hasDefault && rawOptions.every((opt) => !opt.value || REASONING_OPTION_IDS.has(opt.value));
+    }
+    function findHostReasoningSelectIn(body) {
+      for (const sel of body.querySelectorAll("select")) {
+        if (isHostReasoningSelect(sel)) return sel;
+      }
+      return null;
+    }
+    function syncHostReasoningSelect(state) {
+      if (!hostReasoningSelect) return false;
+      const options = selectOptions(hostReasoningSelect);
+      if (!options.length) return false;
+      const levels = state.thinking?.levels ?? [];
+      const hasVerifiedLevels = levels.length > 0;
+      const defaultLevel = state.thinking?.defaultLevel;
+      const currentVal = hostReasoningSelect.value;
+      for (const opt of options) {
+        if (!baseReasoningLabels.has(opt)) {
+          baseReasoningLabels.set(opt, opt.textContent ?? "");
+        }
+        const base = baseReasoningLabels.get(opt) ?? "";
+        if (opt.value === "default") {
+          opt.disabled = false;
+          opt.hidden = false;
+          opt.textContent = hasVerifiedLevels && defaultLevel ? i18n.t("ui.inputs.reasoningUpstreamDefault", { base, level: defaultLevel.toUpperCase() }) : base;
+          continue;
+        }
+        if (!state.model) {
+          opt.disabled = false;
+          opt.hidden = false;
+          opt.textContent = base;
+          continue;
+        }
+        if (hasVerifiedLevels) {
+          const supported = levels.includes(opt.value);
+          opt.disabled = !supported;
+          opt.hidden = !supported && opt.value !== currentVal;
+          opt.textContent = supported ? base : i18n.t("ui.inputs.reasoningUnsupportedOption", { base });
+        } else {
+          opt.disabled = true;
+          opt.hidden = opt.value !== currentVal;
+          opt.textContent = i18n.t("ui.inputs.reasoningUnverifiedOption", { base });
+        }
+      }
+      return true;
+    }
+    function writeHostImageControl(ctrl, enabled) {
+      if (ctrl.tagName.toLowerCase() === "select") {
+        const next = String(enabled);
+        if (ctrl.value === next) return false;
+        ctrl.value = next;
+        return true;
+      }
+      const checkbox = ctrl;
+      if (checkbox.checked === enabled) return false;
+      checkbox.checked = enabled;
+      return true;
+    }
+    function findHostImageControlIn(body) {
+      const legacySwitch = body.querySelector('input.connection-switch[type="checkbox"]');
+      if (legacySwitch) return legacySwitch;
+      const selects = body.querySelectorAll(
+        ":scope > .fieldrow select, :scope > .connection-field select, :scope > label select"
+      );
+      for (const sel of selects) {
+        if (isHostImageSelect(sel)) return sel;
+      }
+      return null;
+    }
     function locateHostModelBody() {
       const flow = root.closest(".connection-flow");
-      if (!flow) return null;
-      const candidateSwitch = flow.querySelector('input.connection-switch[type="checkbox"]');
-      return candidateSwitch?.closest(".foldbody") ?? null;
+      if (!flow) return { modelBody: null, imageControl: null };
+      const stepBodies = Array.from(
+        flow.querySelectorAll(":scope > .connection-step > .connection-section > .foldbody")
+      );
+      const bodies = (stepBodies.length ? stepBodies : Array.from(flow.querySelectorAll(".foldbody"))).filter((body) => body !== root && !body.contains?.(root));
+      for (const body of bodies) {
+        const ctrl = findHostImageControlIn(body);
+        if (ctrl) return { modelBody: body, imageControl: ctrl };
+      }
+      for (const body of bodies) {
+        if (findHostReasoningSelectIn(body)) return { modelBody: body, imageControl: null };
+      }
+      for (const body of bodies) {
+        const hasModelInput = Array.from(body.children ?? []).some(
+          (el) => (el.classList?.contains("connection-field") || el.classList?.contains("fieldrow")) && Boolean(el.querySelector?.('input[type="text"]'))
+        );
+        if (hasModelInput) return { modelBody: body, imageControl: null };
+      }
+      return { modelBody: null, imageControl: null };
     }
     function syncHostImageToggle(enabled, notifyDraft) {
-      if (!hostImageSwitch || hostImageSwitch.checked === enabled) return;
+      if (!hostImageControl || !writeHostImageControl(hostImageControl, enabled)) return;
       syncingHostImage = true;
       try {
-        hostImageSwitch.checked = enabled;
-        if (notifyDraft) hostImageSwitch.dispatchEvent(new Event("change"));
+        if (notifyDraft) hostImageControl.dispatchEvent(new Event("change"));
       } finally {
         syncingHostImage = false;
       }
     }
     function enhanceHostModelBlock() {
-      const modelBody = locateHostModelBody();
+      const { modelBody, imageControl } = locateHostModelBody();
       if (!modelBody) return;
-      const switchEl = modelBody.querySelector('input.connection-switch[type="checkbox"]');
-      hostImageSwitch = switchEl;
-      const toggleRow = switchEl?.closest("label");
-      if (toggleRow && !toggleRow.hidden) {
+      hostImageControl = imageControl;
+      hostReasoningSelect = findHostReasoningSelectIn(modelBody);
+      const toggleRow = imageControl?.closest(".connection-field") ?? imageControl?.closest(".fieldrow") ?? imageControl?.closest(".connection-toggle") ?? imageControl?.closest("label");
+      if (toggleRow) {
         toggleRow.hidden = true;
+        if (toggleRow.dataset) toggleRow.dataset.geapHostImage = "1";
       }
       const modelFieldRow = Array.from(modelBody.children).find(
-        (el) => el.classList.contains("connection-field") && el.querySelector('input[type="text"]')
+        (el) => (el.classList.contains("connection-field") || el.classList.contains("fieldrow")) && el.querySelector('input[type="text"]')
       );
       const fetchRow = Array.from(modelBody.children).find(
         (el) => el.classList.contains("rowbar") && el.classList.contains("connection-test")
@@ -947,9 +1382,9 @@ var modelStudioPanel = {
         hostModelInput.addEventListener("input", () => scheduleSync(180), { signal });
         hostModelInput.addEventListener("change", () => scheduleSync(0), { signal });
       }
-      if (hostImageSwitch && !boundHostNodes.has(hostImageSwitch)) {
-        boundHostNodes.add(hostImageSwitch);
-        hostImageSwitch.addEventListener("change", () => {
+      if (hostImageControl && !boundHostNodes.has(hostImageControl)) {
+        boundHostNodes.add(hostImageControl);
+        hostImageControl.addEventListener("change", () => {
           if (syncingHostImage || signal.aborted) return;
           scheduleSync(0);
         }, { signal });
@@ -969,6 +1404,50 @@ var modelStudioPanel = {
     let reqSeq = 0;
     let currentQuote = "";
     let focusKind = "";
+    let activePriceTab = "base";
+    let priceScenarios = [];
+    function renderPriceView() {
+      priceTabs.replaceChildren();
+      rates.replaceChildren();
+      if (!priceScenarios.length) {
+        priceTabs.hidden = true;
+        priceScenarioNote.textContent = "";
+        priceScenarioNote.hidden = true;
+        return;
+      }
+      if (!priceScenarios.some((s) => s.id === activePriceTab)) {
+        activePriceTab = "base";
+      }
+      const active = priceScenarios.find((s) => s.id === activePriceTab) ?? priceScenarios[0];
+      priceTabs.hidden = priceScenarios.length <= 1;
+      priceTabs.setAttribute("aria-label", i18n.t("ui.pricing.scenarioLabel"));
+      if (priceScenarios.length > 1) {
+        for (const scenario of priceScenarios) {
+          const tab = ui.h("button", "un-geap-price-tab", scenario.label);
+          tab.type = "button";
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("aria-selected", String(scenario.id === active.id));
+          tab.dataset.scenario = scenario.id;
+          tab.addEventListener("click", () => {
+            if (activePriceTab === scenario.id) return;
+            activePriceTab = scenario.id;
+            renderPriceView();
+          });
+          priceTabs.append(tab);
+        }
+      }
+      for (const [label, value] of [
+        [i18n.t("ui.pricing.rateInput"), active.rates.input],
+        [i18n.t("ui.pricing.rateOutput"), active.rates.output],
+        [i18n.t("ui.pricing.rateCache"), active.rates.cachedInput]
+      ]) {
+        const column = ui.h("div", "un-geap-quote");
+        column.append(ui.h("span", "un-geap-desc", label), ui.h("strong", "", `$${value}`));
+        rates.append(column);
+      }
+      priceScenarioNote.textContent = active.note ?? "";
+      priceScenarioNote.hidden = !active.note;
+    }
     function paint(state) {
       i18n.applyOverlay(state.localeOverlay);
       enhanceHostModelBlock();
@@ -976,7 +1455,7 @@ var modelStudioPanel = {
       if (imageInput?.available) {
         syncHostImageToggle(imageInput.enabled, false);
       }
-      modelChipWrap.replaceChildren(studioIcon("star"), ui.h("span", "", state.model || i18n.t("ui.inputs.noModel")));
+      modelChipWrap.replaceChildren(ui.h("span", "", state.model || i18n.t("ui.inputs.noModel")));
       specSourceWrap.replaceChildren();
       modeNote.textContent = "";
       if (state.declaration) {
@@ -984,7 +1463,6 @@ var modelStudioPanel = {
         if (url2.origin === "https://docs.cloud.google.com") {
           specSourceWrap.append(makeExtLink(ui, i18n.t("ui.inputs.officialSpec"), url2.href));
         }
-        specSourceWrap.append(ui.h("span", "un-geap-desc un-geap-tabular", state.declaration.checkedAt));
         if (state.model === "gemini-helium") modeNote.textContent = i18n.t("ui.inputs.helium");
       } else if (state.inputMode !== "unsupported") {
         const catalog = state.inputMode === "catalog";
@@ -995,17 +1473,21 @@ var modelStudioPanel = {
       }
       const focused = switches.querySelector(":focus")?.dataset.kind;
       switches.replaceChildren();
-      switches.hidden = !state.model;
+      inputsField.hidden = !state.model;
+      inputsLabel.textContent = i18n.t("ui.model.inputsHeading");
       switches.setAttribute("aria-label", i18n.t("ui.model.inputsHeading"));
+      const fileInput = state.inputs.find((item) => item.kind === "file");
+      const hasOfficeDocs = Boolean(fileInput?.mimes.some(
+        (mime) => /(?:word|presentation|spreadsheet|opendocument|ms-excel|ms-powerpoint)/i.test(mime)
+      ));
+      const fileLabel = !fileInput?.mimes.length ? i18n.t("ui.inputs.kindFile") : hasOfficeDocs ? i18n.t("ui.inputs.kindFileOffice") : i18n.t("ui.inputs.kindFileBasic");
       const labels = {
         image: i18n.t("ui.inputs.kindImage"),
         audio: i18n.t("ui.inputs.kindAudio"),
         video: i18n.t("ui.inputs.kindVideo"),
-        file: i18n.t("ui.inputs.kindFile")
+        file: fileLabel
       };
       for (const input of state.inputs) {
-        const tile = ui.h("div", "un-geap-switch-tile");
-        tile.dataset.kind = input.kind;
         const toggle = ui.checkbox(labels[input.kind], {
           checked: input.enabled,
           disabled: !input.available,
@@ -1037,49 +1519,36 @@ var modelStudioPanel = {
             });
           }
         });
+        toggle.el.classList.add("un-geap-check-option");
         toggle.input.dataset.kind = input.kind;
-        toggle.input.setAttribute("role", "switch");
-        toggle.el.prepend(studioIcon(input.kind));
-        toggle.el.append(toggle.input);
-        tile.append(toggle.el);
-        switches.append(tile);
+        switches.append(toggle.el);
         if (input.kind === (focused ?? focusKind) && (focused || document.activeElement === document.body)) {
           toggle.input.focus({ preventScroll: true });
         }
       }
       focusKind = "";
-      const allMimes = state.inputs.flatMap((input) => input.mimes);
-      formatsFold.el.hidden = !allMimes.length;
-      formatsFold.labelEl.textContent = allMimes.length ? i18n.t("ui.inputs.formatsSummary", { count: allMimes.length }) : i18n.t("ui.inputs.formatsNone");
-      formatList.replaceChildren();
-      for (const input of state.inputs) {
-        if (!input.mimes.length) continue;
-        const row = ui.h("div", "un-geap-format-row");
-        row.append(ui.h("strong", "", labels[input.kind]), ui.h("span", "", input.mimes.join(" \xB7 ")));
-        formatList.append(row);
-      }
+      const syncedReasoning = syncHostReasoningSelect(state);
       thinking.replaceChildren();
-      if (state.thinking?.levels.length) {
-        thinking.append(ui.h("span", "", i18n.t("ui.inputs.reasoningLevels")));
-        for (const level of state.thinking.levels) {
-          const isDefault = state.thinking.defaultLevel === level;
-          thinking.append(
-            makePill(
-              ui,
-              isDefault ? `${level.toUpperCase()} \xB7 ${i18n.t("ui.inputs.defaultTag")}` : level.toUpperCase(),
-              isDefault ? "accent" : "plain",
-              { mono: true, noDot: !isDefault }
-            )
-          );
+      if (!syncedReasoning) {
+        if (state.thinking?.levels.length) {
+          const levelText = state.thinking.levels.map((level) => level.toUpperCase()).join(" / ");
+          const summary = state.thinking.defaultLevel ? `${i18n.t("ui.inputs.reasoningLevels")}${levelText} \xB7 ${i18n.t("ui.inputs.reasoningDefaultNote", { level: state.thinking.defaultLevel.toUpperCase() })}` : `${i18n.t("ui.inputs.reasoningLevels")}${levelText}`;
+          thinking.append(ui.h("span", "un-geap-desc un-geap-tabular", summary));
+        } else if (state.model) {
+          thinking.append(ui.h("span", "un-geap-desc", i18n.t("ui.inputs.noReasoningLevels")));
         }
-      } else if (state.model) {
-        thinking.append(ui.h("span", "un-geap-desc", i18n.t("ui.inputs.noReasoningLevels")));
       }
       const p = state.pricing;
       const quote = JSON.stringify([p.model, p.location, p.serviceTier]);
-      if (quote !== currentQuote) refreshStatus.textContent = "";
+      if (quote !== currentQuote) {
+        refreshStatus.textContent = "";
+        refreshStatus.classList.remove("bad", "is-ok");
+        activePriceTab = "base";
+      }
       currentQuote = quote;
-      priceTitle.textContent = i18n.t("panel.pricing.title");
+      priceTitleText.textContent = i18n.t("panel.pricing.title");
+      priceTip.setLabel(i18n.t("ui.pricing.tipLabel"));
+      priceTip.setText(i18n.t("ui.pricing.tipBody"));
       priceNote.textContent = i18n.t("ui.pricing.note");
       refreshPriceBtn.textContent = i18n.t("ui.pricing.refreshBtn");
       priceBadges.replaceChildren();
@@ -1094,45 +1563,51 @@ var modelStudioPanel = {
           i18n.t("ui.pricing.unitPerMillion")
         ].join("  /  ");
       }
-      rates.replaceChildren();
       priceMissing.textContent = "";
+      priceScenarios = [];
       if (p.status === "available" && p.rates) {
-        for (const [label, value] of [
-          [i18n.t("ui.pricing.rateInput"), p.rates.input],
-          [i18n.t("ui.pricing.rateOutput"), p.rates.output],
-          [i18n.t("ui.pricing.rateCache"), p.rates.cachedInput]
-        ]) {
-          const column = ui.h("div", "un-geap-quote");
-          column.append(ui.h("span", "un-geap-desc", label), ui.h("strong", "", `$${value}`));
-          rates.append(column);
+        priceScenarios.push({
+          id: "base",
+          label: i18n.t("ui.pricing.tabBase"),
+          rates: p.rates
+        });
+        const sRates = p.strategyRates;
+        if (p.over200kRates) {
+          priceScenarios.push({
+            id: "over200k",
+            label: i18n.t("ui.pricing.tabOver200k"),
+            note: i18n.t("ui.pricing.noteOver200k"),
+            rates: p.over200kRates
+          });
+        }
+        if (sRates?.regionalFailover) {
+          priceScenarios.push({
+            id: "regional",
+            label: i18n.t("ui.pricing.tabRegional"),
+            note: i18n.t("ui.pricing.noteRegional"),
+            rates: sRates.regionalFailover
+          });
+        }
+        if (sRates?.priorityRescue) {
+          priceScenarios.push({
+            id: "priority",
+            label: i18n.t("ui.pricing.tabPriority"),
+            note: i18n.t("ui.pricing.notePriority"),
+            rates: sRates.priorityRescue
+          });
+        }
+        if (sRates?.backupModel) {
+          priceScenarios.push({
+            id: "fallback",
+            label: i18n.t("ui.pricing.tabFallback"),
+            note: i18n.t("ui.pricing.noteFallback", { model: sRates.backupModel.model }),
+            rates: sRates.backupModel.rates
+          });
         }
       } else {
         priceMissing.textContent = i18n.t(!p.model ? "ui.pricing.selectModel" : p.customPricing ? "ui.pricing.noPublicWithCustom" : "ui.pricing.noPublicPrice");
       }
-      strategyList.replaceChildren();
-      const sRates = p.strategyRates;
-      const appendStrategy = (label, r) => {
-        const row = ui.h("div", "un-geap-strategy-row");
-        row.append(
-          ui.h("span", "", label),
-          ui.h("span", "un-geap-strategy-rates", i18n.t("ui.pricing.strategyRateFmt", {
-            input: r.input,
-            output: r.output,
-            cachedInput: r.cachedInput
-          }))
-        );
-        strategyList.append(row);
-      };
-      if (sRates?.regionalFailover) {
-        appendStrategy(i18n.t("ui.pricing.strategyRegional"), sRates.regionalFailover);
-      }
-      if (sRates?.priorityRescue) {
-        appendStrategy(i18n.t("ui.pricing.strategyPriority"), sRates.priorityRescue);
-      }
-      if (sRates?.backupModel) {
-        appendStrategy(i18n.t("ui.pricing.strategyFallback", { model: sRates.backupModel.model }), sRates.backupModel.rates);
-      }
-      strategyList.hidden = strategyList.childElementCount === 0;
+      renderPriceView();
       promotion.textContent = p.promotion ? i18n.t("ui.pricing.promo", {
         endsAt: p.promotion.endsAt,
         input: p.promotion.rates.input,
@@ -1155,7 +1630,7 @@ var modelStudioPanel = {
       refreshingLive = true;
       refreshPriceBtn.disabled = true;
       const quote = currentQuote;
-      refreshStatus.classList.remove("bad");
+      refreshStatus.classList.remove("bad", "is-ok");
       if (force) {
         refreshStatus.textContent = i18n.t("ui.pricing.refreshing");
       }
@@ -1167,7 +1642,8 @@ var modelStudioPanel = {
           refreshStatus.classList.add("bad");
         } else if (force) {
           const matched = res.state.pricing.status === "available" && res.state.pricing.pricingOrigin === "live";
-          refreshStatus.textContent = i18n.t(matched ? "ui.pricing.refreshedOk" : "ui.pricing.refreshMissing", { count: res.refresh.modelCount });
+          refreshStatus.textContent = i18n.t(matched ? "ui.pricing.refreshedOk" : "ui.pricing.refreshMissing");
+          refreshStatus.classList.toggle("is-ok", matched);
         }
       } catch (error) {
         if (!signal.aborted && currentQuote === quote) {
@@ -1234,7 +1710,19 @@ var modelStudioPanel = {
       }
     }));
     await show();
+    let idleTicks = 0;
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !signal.aborted && !busy) {
+          idleTicks = 0;
+          void show().catch(() => {
+          });
+        }
+      }, { signal });
+    }
     ctx.interval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (++idleTicks % 3 !== 0) return;
       if (!busy) void show().catch((error) => {
         if (!signal.aborted) message.textContent = String(error);
       });
@@ -1244,6 +1732,7 @@ var modelStudioPanel = {
 
 // src/webui/monitoring-card.ts
 var issueLabels = {
+  "quota-project": "ui.service.quota-project",
   disabled: "ui.monitor.disabled",
   permission: "ui.monitor.permission",
   auth: "ui.monitor.auth",
@@ -1265,9 +1754,15 @@ function monitoringCard(ctx, name) {
     minute: "2-digit",
     hourCycle: "h23"
   }).format;
-  const card = ui.h("section", "un-geap-card is-ticket");
+  const card = ui.h("section", "un-geap-card");
   const header = ui.h("div", "un-geap-card-head");
+  const headMain = ui.h("div", "un-geap-head-main");
   const title = ui.h("div", "un-geap-card-title");
+  const titleText = document.createTextNode("");
+  const monitorTip = makeInfoTip(ui, t("ui.monitor.tipLabel"), `${t("ui.monitor.desc")} ${t("ui.monitor.limitHint")}`, signal);
+  title.append(titleText, monitorTip.el);
+  const desc = ui.h("p", "un-geap-desc");
+  headMain.append(title, desc);
   const controls = ui.h("div", "un-geap-badges un-geap-monitor-actions");
   const hours = ui.select({
     value: "12",
@@ -1276,20 +1771,24 @@ function monitoringCard(ctx, name) {
   const read = ui.button(t("ui.monitor.read"), { size: "sm", onClick: () => {
     void load();
   } });
-  const desc = ui.h("p", "un-geap-desc");
   const result = ui.h("div", "un-geap-monitor-result");
   const notice = ui.msgline();
+  const actions = ui.h("div", "un-geap-badges un-geap-monitor-repair");
   notice.setAttribute("role", "status");
   result.setAttribute("aria-live", "polite");
   controls.append(hours, read);
-  header.append(title, controls);
-  card.append(header, desc, result, notice);
+  header.append(headMain, controls);
+  card.append(header, result, notice, actions);
   let revision = 0;
   function reset() {
-    title.textContent = t("ui.monitor.title");
-    desc.textContent = t("ui.monitor.desc");
+    titleText.textContent = t("ui.monitor.title");
+    desc.textContent = t("ui.monitor.shortDesc");
+    monitorTip.setLabel(t("ui.monitor.tipLabel"));
+    monitorTip.setText(`${t("ui.monitor.desc")} ${t("ui.monitor.limitHint")}`);
     read.textContent = t("ui.monitor.read");
     read.disabled = false;
+    hours.disabled = false;
+    actions.replaceChildren();
     hours.setAttribute("aria-label", t("ui.monitor.interval"));
     for (const option of hours.options) option.text = t("ui.monitor.hours", { hours: option.value });
     result.replaceChildren();
@@ -1307,12 +1806,12 @@ function monitoringCard(ctx, name) {
   };
   ctx.own(onSessionCleared(invalidate));
   ctx.own(onEntryChanged(invalidate));
-  function render(data) {
+  function render(data, activation) {
     const { limits: { standard, priority }, throughput, requests, issues } = data;
     const tier = standard && /^TIER_(\d+)_LIMIT$/.exec(standard.type)?.[1];
     const scope = ui.h("div", "un-geap-badges");
     scope.append(
-      makePill(ui, `Usage Tier ${tier ?? "\u2014"}`, tier ? "accent" : "plain", { noDot: true }),
+      makePill(ui, `Usage Tier ${tier ?? "-"}`, tier ? "accent" : "plain", { noDot: true }),
       ui.h("span", "un-geap-desc", `${data.project} / ${data.model}`)
     );
     result.append(scope, ui.h("p", "un-geap-desc", t("ui.monitor.window", { start: time(data.start), end: time(data.end) })));
@@ -1354,19 +1853,70 @@ function monitoringCard(ctx, name) {
         ratio: percent(peak / (standard.value * 60))
       })));
     }
-    if (standard || priority || throughput) result.append(ui.h("p", "un-geap-desc", t("ui.monitor.limitHint")));
     const problems = /* @__PURE__ */ new Map();
     for (const metric of ["limits", "throughput", "requests"]) {
       const issue = issues[metric];
+      if (issue === "disabled" && data.diagnosis) continue;
       if (issue) problems.set(issue, [...problems.get(issue) ?? [], t(`ui.monitor.${metric}`)]);
     }
-    notice.classList.toggle("bad", problems.size > 0);
-    notice.textContent = [...problems].map(([issue, fields]) => `${fields.join(" / ")}: ${t(issueLabels[issue])}`).join(" ");
+    const messages = [...problems].map(([issue, fields]) => `${fields.join(" / ")}: ${t(issueLabels[issue])}`);
+    if (data.diagnosis) {
+      const { state } = data.diagnosis;
+      messages.unshift(t(`ui.service.${state}`));
+      if (state === "disabled" && activation) {
+        const at = revision;
+        const button = ui.button(t("ui.monitor.enable"), {
+          size: "sm",
+          variant: "primary",
+          onClick: () => void enable(button, at, data.project, activation)
+        });
+        actions.append(button);
+      }
+      if (state !== "other-project" && state !== "other-service" && state !== "usage-disabled") {
+        actions.append(makeExtLink(
+          ui,
+          t("ui.monitor.console"),
+          `https://console.cloud.google.com/apis/library/monitoring.googleapis.com?project=${encodeURIComponent(data.project)}`
+        ));
+      }
+    }
+    notice.classList.toggle("bad", messages.length > 0 && data.diagnosis?.state !== "disabled");
+    notice.textContent = messages.join(" ");
+  }
+  async function enable(button, at, project, activation) {
+    const stale = () => signal.aborted || revision !== at;
+    if (stale() || button.disabled || read.disabled) return;
+    button.disabled = read.disabled = hours.disabled = true;
+    try {
+      const confirmed = await ui.confirm({ title: t("ui.monitor.enableTitle"), body: t("ui.monitor.enableBody", { project }) });
+      if (!confirmed || stale()) return;
+      notice.textContent = t("ui.monitor.enabling");
+      button.remove();
+      const { monitoring } = await ctx.invoke(
+        "enable-monitoring",
+        [{ name, project, activation, confirmed: true }]
+      );
+      if (stale()) return;
+      const done = monitoring === "enabled" || monitoring === "already";
+      if (done || monitoring === "stale") actions.replaceChildren();
+      notice.classList.toggle("bad", !done && monitoring !== "pending");
+      notice.textContent = t(`ui.service.${monitoring}`);
+    } catch {
+      if (stale()) return;
+      notice.classList.add("bad");
+      notice.textContent = t("ui.service.unavailable");
+    } finally {
+      if (!stale()) {
+        button.disabled = read.disabled = hours.disabled = false;
+        (button.isConnected ? button : read).focus({ preventScroll: true });
+      }
+    }
   }
   async function load() {
     if (signal.aborted || read.disabled) return;
     const current = ++revision;
     read.disabled = true;
+    actions.replaceChildren();
     result.replaceChildren();
     notice.classList.remove("bad");
     notice.textContent = t("ui.monitor.reading");
@@ -1387,7 +1937,7 @@ function monitoringCard(ctx, name) {
       if (signal.aborted || current !== revision) return;
       i18n.applyOverlay(reply.localeOverlay);
       reset();
-      if (reply.status === "ready") render(reply.snapshot);
+      if (reply.status === "ready") render(reply.snapshot, reply.activation);
       else notice.textContent = t(reply.status === "consent-required" ? "ui.monitor.consentTitle" : reply.status === "signed-out" ? "ui.balance.signInFirst" : reply.status === "no-project" ? "ui.balance.selectProjectFirst" : "ui.monitor.noModel");
     } catch {
       if (signal.aborted || current !== revision) return;
@@ -1407,11 +1957,14 @@ var balancePanel = {
     if (!name) return;
     const i18n = createClientI18n(ctx.language);
     root.classList.add("un-geap-root");
-    const card = ui.h("section", "un-geap-card is-ticket");
+    const card = ui.h("section", "un-geap-card");
     const head = ui.h("div", "un-geap-card-head");
     const headMain = ui.h("div", "un-geap-head-main");
-    const title = ui.h("div", "un-geap-card-title", i18n.t("ui.balance.title"));
-    const desc = ui.h("p", "un-geap-desc", i18n.t("ui.balance.desc"));
+    const title = ui.h("div", "un-geap-card-title");
+    const titleText = document.createTextNode(i18n.t("ui.balance.title"));
+    const balanceTip = makeInfoTip(ui, i18n.t("ui.balance.tipLabel"), i18n.t("ui.balance.hint"), signal);
+    title.append(titleText, balanceTip.el);
+    const desc = ui.h("p", "un-geap-desc", i18n.t("ui.balance.shortDesc"));
     headMain.append(title, desc);
     const headRight = ui.h("div", "un-geap-badges");
     const refresh = ui.button(i18n.t("ui.balance.readBtn"), {
@@ -1420,23 +1973,21 @@ var balancePanel = {
         void show();
       }
     });
-    headRight.append(makePill(ui, i18n.t("ui.balance.notQueried"), "plain"), refresh);
+    headRight.append(refresh);
     head.append(headMain, headRight);
-    const divider = ui.h("hr", "un-geap-divider");
+    const statusNote = ui.h("p", "un-geap-desc");
+    statusNote.hidden = true;
     const grid = ui.h("div", "un-geap-kv-grid");
-    grid.append(
-      makeKvItem(ui, i18n.t("ui.balance.remainingLabel"), i18n.t("ui.balance.notExposed"), { muted: true }),
-      makeKvItem(ui, i18n.t("ui.balance.billingStatusLabel"), i18n.t("ui.balance.clickToRead"), { muted: true })
-    );
+    grid.hidden = true;
+    const divider = ui.h("hr", "un-geap-divider");
     const links = ui.rowbar();
     const creditsLink = makeExtLink(ui, i18n.t("ui.balance.creditsLink"), "https://console.cloud.google.com/billing/credits");
     const reportsLink = makeExtLink(ui, i18n.t("ui.balance.reportsLink"), "https://console.cloud.google.com/billing/reports");
     const budgetsLink = makeExtLink(ui, i18n.t("ui.balance.budgetsLink"), "https://console.cloud.google.com/billing/budgets");
     const usageTierLink = makeExtLink(ui, i18n.t("ui.balance.usageTierLink"), "https://console.cloud.google.com/agent-platform/dashboard");
     links.append(creditsLink, reportsLink, budgetsLink, usageTierLink);
-    const hint = ui.h("p", "un-geap-desc", i18n.t("ui.balance.hint"));
     const message = ui.msgline();
-    card.append(head, divider, grid, links, hint);
+    card.append(head, statusNote, grid, divider, links);
     root.append(monitoringCard(ctx, name), card, message);
     let billingRevision = 0;
     function safeConsoleHref(value, fallback) {
@@ -1455,15 +2006,19 @@ var balancePanel = {
     function resetView(signedOut) {
       billingRevision++;
       refresh.disabled = false;
-      card.classList.remove("is-ready");
+      card.classList.remove("is-ready", "is-warn", "is-danger");
       creditsLink.href = "https://console.cloud.google.com/billing/credits";
       reportsLink.href = "https://console.cloud.google.com/billing/reports";
       budgetsLink.href = "https://console.cloud.google.com/billing/budgets";
       usageTierLink.href = "https://console.cloud.google.com/agent-platform/dashboard";
-      headRight.replaceChildren(makePill(ui, i18n.t(signedOut ? "ui.balance.pillSignedOut" : "ui.balance.notQueried"), "plain"), refresh);
-      grid.replaceChildren(
-        makeKvItem(ui, i18n.t("ui.balance.statusLabel"), i18n.t(signedOut ? "ui.balance.signInFirst" : "ui.balance.clickToRead"), { muted: true })
+      headRight.replaceChildren(
+        ...signedOut ? [makePill(ui, i18n.t("ui.balance.pillSignedOut"), "plain")] : [],
+        refresh
       );
+      grid.replaceChildren();
+      grid.hidden = true;
+      statusNote.textContent = signedOut ? i18n.t("ui.balance.signInFirst") : "";
+      statusNote.hidden = !signedOut;
       message.textContent = "";
       message.classList.remove("bad");
     }
@@ -1483,10 +2038,11 @@ var balancePanel = {
         const state = await ctx.invoke("billing-status", [{ name }]);
         if (signal.aborted || current !== billingRevision) return;
         i18n.applyOverlay(state.localeOverlay);
-        title.textContent = i18n.t("ui.balance.title");
-        desc.textContent = i18n.t("ui.balance.desc");
+        titleText.textContent = i18n.t("ui.balance.title");
+        desc.textContent = i18n.t("ui.balance.shortDesc");
+        balanceTip.setLabel(i18n.t("ui.balance.tipLabel"));
+        balanceTip.setText(i18n.t("ui.balance.hint"));
         refresh.textContent = i18n.t("ui.balance.readBtn");
-        hint.textContent = i18n.t("ui.balance.hint");
         updateExtLinkLabel(creditsLink, i18n.t("ui.balance.creditsLink"));
         updateExtLinkLabel(reportsLink, i18n.t("ui.balance.reportsLink"));
         updateExtLinkLabel(budgetsLink, i18n.t("ui.balance.budgetsLink"));
@@ -1495,18 +2051,35 @@ var balancePanel = {
         reportsLink.href = safeConsoleHref(state.reportsUrl, "https://console.cloud.google.com/billing/reports");
         budgetsLink.href = safeConsoleHref(state.budgetsUrl, "https://console.cloud.google.com/billing/budgets");
         usageTierLink.href = safeConsoleHref(state.usageTierUrl, "https://console.cloud.google.com/agent-platform/dashboard");
-        card.classList.toggle("is-ready", state.status === "unavailable" && state.billingEnabled === true);
-        const nextPill = state.status === "signed-out" ? makePill(ui, i18n.t("ui.balance.pillSignedOut"), "plain") : state.status === "no-project" ? makePill(ui, i18n.t("ui.balance.pillNoProject"), "warn", { icon: "warning" }) : state.billingEnabled ? makePill(ui, i18n.t("ui.balance.pillEnabled"), "ok", { icon: "check-circle" }) : makePill(ui, i18n.t("ui.balance.pillDisabled"), "danger", { icon: "x-circle" });
-        headRight.replaceChildren(nextPill, refresh);
+        const billingOk = state.status === "unavailable" && state.billingEnabled === true;
+        card.classList.toggle("is-ready", billingOk);
+        card.classList.toggle("is-warn", state.status === "no-project");
+        card.classList.toggle("is-danger", state.status === "unavailable" && !state.billingEnabled);
+        headRight.replaceChildren();
+        if (state.status === "signed-out") {
+          headRight.append(makePill(ui, i18n.t("ui.balance.pillSignedOut"), "plain"));
+        } else if (state.status === "no-project") {
+          headRight.append(makePill(ui, i18n.t("ui.balance.pillNoProject"), "warn", { icon: "warning" }));
+        } else if (!state.billingEnabled) {
+          headRight.append(makePill(ui, i18n.t("ui.balance.pillDisabled"), "danger", { icon: "x-circle" }));
+        }
+        headRight.append(refresh);
         grid.replaceChildren();
         if (state.status === "signed-out") {
-          grid.append(makeKvItem(ui, i18n.t("ui.balance.statusLabel"), i18n.t("ui.balance.signInFirst"), { muted: true }));
+          grid.hidden = true;
+          statusNote.textContent = i18n.t("ui.balance.signInFirst");
+          statusNote.hidden = false;
           return;
         }
         if (state.status === "no-project") {
-          grid.append(makeKvItem(ui, i18n.t("ui.balance.statusLabel"), i18n.t("ui.balance.selectProjectFirst"), { muted: true }));
+          grid.hidden = true;
+          statusNote.textContent = i18n.t("ui.balance.selectProjectFirst");
+          statusNote.hidden = false;
           return;
         }
+        statusNote.textContent = "";
+        statusNote.hidden = true;
+        grid.hidden = false;
         const accountTitle = state.billingAccountDisplayName || state.billingAccount || i18n.t("ui.balance.accountNone");
         const accountSub = state.billingAccountDisplayName && state.billingAccount ? state.billingAccount : void 0;
         const openSuffix = state.billingAccountOpen === true ? i18n.t("ui.balance.accountOpen") : state.billingAccountOpen === false ? i18n.t("ui.balance.accountClosed") : "";
@@ -1514,8 +2087,7 @@ var balancePanel = {
         grid.append(
           makeKvItem(ui, i18n.t("ui.balance.projectLabel"), state.project, { mono: true }),
           makeKvItem(ui, i18n.t("ui.balance.accountLabel"), accountTitle, { mono: !state.billingAccountDisplayName, sub: accountSub }),
-          makeKvItem(ui, i18n.t("ui.balance.currencyLabel"), currencyLabel),
-          makeKvItem(ui, i18n.t("ui.balance.remainingLabel"), i18n.t("ui.balance.unavailableApi"), { muted: true, sub: i18n.t("ui.balance.useLinksBelow") })
+          makeKvItem(ui, i18n.t("ui.balance.currencyLabel"), currencyLabel)
         );
       } catch (error) {
         if (!signal.aborted && current === billingRevision) {
@@ -1595,17 +2167,29 @@ function failoverCandidates(primary, configured, supported) {
 }
 
 // src/webui/client.ts
-function makeCardHeader(ui, step, title, desc) {
+var nextHintId = 0;
+function maskEmail(email) {
+  const trimmed = email.trim();
+  const at = trimmed.indexOf("@");
+  if (at <= 0) return trimmed;
+  const local = trimmed.slice(0, at);
+  const domain = trimmed.slice(at);
+  const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${visible}***${domain}`;
+}
+function makeCardHeader(ui, step, title, desc, tipEl) {
   const head = ui.h("div", "un-geap-card-head");
   const main = ui.h("div", "un-geap-head-main");
   const titleEl = ui.h("div", "un-geap-card-title");
+  const stepEl = ui.h("span", "un-geap-step", step);
   const titleNode = document.createTextNode(title);
-  titleEl.append(ui.h("span", "un-geap-step", step), titleNode);
+  titleEl.append(stepEl, titleNode);
+  if (tipEl) titleEl.append(tipEl);
   const descEl = ui.h("p", "un-geap-desc", desc);
   main.append(titleEl, descEl);
   const badges = ui.h("div", "un-geap-badges");
   head.append(main, badges);
-  return { head, badges, titleNode, descEl };
+  return { head, badges, stepEl, titleNode, descEl };
 }
 var googlePanel = {
   async mount(ctx) {
@@ -1621,8 +2205,19 @@ var googlePanel = {
     message.setAttribute("role", "status");
     const progress = ui.h("div", "un-geap-progress");
     const authCard = ui.h("section", "un-geap-card");
-    const authHead = makeCardHeader(ui, "1", i18n.t("ui.auth.title"), i18n.t("ui.auth.desc"));
-    authHead.descEl.append(" ", makeExtLink(ui, i18n.t("ui.auth.privacy"), "https://cortico-cloud.sqnori.com/privacy"));
+    const authTip = makeInfoTip(ui, i18n.t("ui.auth.tipLabel"), i18n.t("ui.auth.desc"), signal);
+    const authHead = makeCardHeader(ui, "1", i18n.t("ui.auth.title"), i18n.t("ui.auth.shortDesc"), authTip.el);
+    const privacyLink = makeExtLink(ui, i18n.t("ui.auth.privacy"), "https://cortico-cloud.sqnori.com/privacy");
+    authHead.descEl.append(" ", privacyLink);
+    let authManageOpen = false;
+    const authManageBtn = ui.button(i18n.t("ui.auth.manageBtn"), {
+      size: "sm",
+      onClick: () => {
+        authManageOpen = !authManageOpen;
+        paint();
+      }
+    });
+    const authBody = ui.h("div", "un-geap-card-body");
     const authActions = ui.rowbar();
     const loginButton = ui.button(i18n.t("ui.auth.signIn"), {
       onClick: () => {
@@ -1642,7 +2237,7 @@ var googlePanel = {
       }
     });
     loginButton.classList.add("un-geap-google");
-    const storageNotice = ui.h("p", "un-geap-desc");
+    const storageNotice = ui.h("p", "un-geap-desc un-geap-storage-notice");
     storageNotice.setAttribute("role", "status");
     const revokeButton = ui.button(i18n.t("ui.auth.revoke"), {
       onClick: () => void run(async () => {
@@ -1722,11 +2317,19 @@ var googlePanel = {
       oauthJson,
       oauthCustomActions
     );
-    authCard.append(authHead.head, storageNotice, authActions, customOAuth);
+    authBody.append(authActions, customOAuth);
+    authCard.append(authHead.head, storageNotice, authBody);
     const projectCard = ui.h("section", "un-geap-card");
-    const projectHead = makeCardHeader(ui, "2", i18n.t("ui.project.title"), i18n.t("ui.project.desc"));
+    const projectTip = makeInfoTip(ui, i18n.t("ui.project.tipLabel"), i18n.t("ui.project.tipBody"), signal);
+    const projectHead = makeCardHeader(ui, "2", i18n.t("ui.project.title"), i18n.t("ui.project.desc"), projectTip.el);
+    const projectBody = ui.h("div", "un-geap-card-body");
     const project = ui.input({ cls: "mono", placeholder: i18n.t("ui.project.idPlaceholder") });
     const projects = ui.select({ options: [{ value: "", label: i18n.t("ui.project.loadPlaceholder") }] });
+    function invalidateProjectCheck() {
+      projectCheck = null;
+      projectCheckError = null;
+      freshlyCheckedOk = false;
+    }
     projects.addEventListener("change", () => {
       if (!projects.value) return;
       project.value = projects.value;
@@ -1735,6 +2338,7 @@ var googlePanel = {
         await invoke("select-project", { project: selected, location: location.value });
         if (signal.aborted) return;
         syncedProject = selected;
+        invalidateProjectCheck();
         emitEntryChanged(name);
         await ctx.refresh();
         if (signal.aborted) return;
@@ -1773,6 +2377,7 @@ var googlePanel = {
           await invoke("select-project", { project: only, location: location.value });
           if (signal.aborted) return;
           syncedProject = only;
+          invalidateProjectCheck();
           emitEntryChanged(name);
           await ctx.refresh();
           if (signal.aborted) return;
@@ -1789,24 +2394,59 @@ var googlePanel = {
         if (signal.aborted) return;
         syncedProject = selected;
         syncedLocation = location.value;
+        invalidateProjectCheck();
         emitEntryChanged(name);
         await ctx.refresh();
         if (signal.aborted) return;
         message.textContent = i18n.t("ui.project.usingMsg", { project: selected, location: location.value });
       })
     });
+    const revertProjectButton = ui.button(i18n.t("ui.project.revertBtn"), {
+      size: "sm",
+      onClick: () => {
+        if (!state) return;
+        project.value = state.project;
+        syncedProject = state.project;
+        paint();
+      }
+    });
     const checkButton = ui.button(i18n.t("ui.project.checkBtn"), {
       onClick: () => void run(async () => {
-        const result = await invoke("check-project", { project: project.value.trim() });
-        if (signal.aborted) return;
-        message.textContent = i18n.t("ui.project.checkResult", {
-          billing: result.billingEnabled ? i18n.t("ui.project.stateEnabled") : i18n.t("ui.project.stateDisabled"),
-          api: result.apiEnabled ? i18n.t("ui.project.stateEnabled") : i18n.t("ui.project.stateDisabled")
-        });
+        const target = project.value.trim();
+        const session = state?.session;
+        try {
+          const result = await invoke("check-project", { project: target });
+          if (signal.aborted || session !== state?.session || target !== project.value.trim()) return;
+          projectCheck = {
+            project: target,
+            billingEnabled: result.billingEnabled,
+            apiEnabled: result.apiEnabled,
+            monitoring: result.monitoring
+          };
+          projectCheckError = null;
+          freshlyCheckedOk = result.billingEnabled === true && result.apiEnabled === true;
+          paint();
+        } catch (error) {
+          if (signal.aborted || session !== state?.session || target !== project.value.trim()) return;
+          projectCheck = null;
+          freshlyCheckedOk = false;
+          projectCheckError = {
+            project: target,
+            error: error instanceof Error ? error.message : String(error)
+          };
+          paint();
+        }
       })
     });
     const consoleLink = makeExtLink(ui, i18n.t("ui.project.consoleLink"), "https://console.cloud.google.com/");
-    projectActions.append(listButton, saveButton, checkButton, consoleLink);
+    projectActions.append(listButton, saveButton, revertProjectButton, checkButton, consoleLink);
+    const checkResultBox = ui.h("div", "un-geap-inline-check");
+    checkResultBox.setAttribute("role", "status");
+    checkResultBox.setAttribute("aria-live", "polite");
+    checkResultBox.hidden = true;
+    const checkOkNote = ui.h("p", "un-geap-desc un-geap-check-note");
+    checkOkNote.setAttribute("role", "status");
+    checkOkNote.hidden = true;
     const createFold = makeFold(ui, i18n.t("ui.project.createSummary"));
     const create = createFold.el;
     const newId = ui.input({ cls: "mono", placeholder: "my-gemini-project" });
@@ -1829,6 +2469,7 @@ var googlePanel = {
         if (createdId) {
           project.value = createdId;
           syncedProject = createdId;
+          invalidateProjectCheck();
           if (!Array.from(projects.options).some((opt) => opt.value === createdId)) {
             projects.append(new Option(`${result.displayName || createdId} (${createdId})`, createdId));
           }
@@ -1849,123 +2490,15 @@ var googlePanel = {
       ui.field(i18n.t("ui.project.createParentField"), parent),
       createBar
     );
-    projectCard.append(projectHead.head, projectGrid, projectActions, create);
-    const routingCard = ui.h("section", "un-geap-card");
-    const routingHead = makeCardHeader(ui, "3", i18n.t("ui.routing.title"), i18n.t("ui.routing.desc"));
-    const location = ui.select({
-      value: "global",
-      options: PRESET_LOCATIONS.map((item) => ({ value: item.id, label: i18n.isZh ? item.labelZh : item.labelEn }))
-    });
-    location.addEventListener("change", () => {
-      const selectedLocation = location.value;
-      void run(async () => {
-        await invoke("set-routing", { location: selectedLocation });
-        if (signal.aborted) return;
-        syncedLocation = selectedLocation;
-        emitEntryChanged(name);
-        await ctx.refresh();
-        if (signal.aborted) return;
-        message.textContent = i18n.t("ui.routing.locationChanged", { location: selectedLocation });
-      });
-    }, { signal });
-    function ensureLocationOption(loc) {
-      if (!loc) return;
-      if (!Array.from(location.options).some((opt) => opt.value === loc)) {
-        location.append(new Option(loc, loc));
-      }
-    }
-    const primaryFieldWrap = ui.field(i18n.t("ui.routing.primaryField"), location);
-    const primarySupportedNote = ui.h("p", "un-geap-desc", i18n.t("ui.routing.primaryDesc"));
-    const regionWarnBanner = ui.h("div", "un-geap-banner warn");
-    primaryFieldWrap.append(primarySupportedNote, regionWarnBanner);
-    const routingOptions = ui.h("div", "un-geap-option-group");
-    const failoverItem = ui.h("div", "un-geap-option-item");
-    const failoverToggle = ui.checkbox(
-      i18n.t("ui.routing.failoverToggle"),
-      {
-        title: i18n.t("ui.routing.failoverToggleTitle"),
-        onChange: (enabled) => void run(async () => {
-          await invoke("set-routing", { failoverOn429: enabled });
-          if (signal.aborted) return;
-          emitEntryChanged(name);
-          await ctx.refresh();
-        })
-      }
-    );
-    const failoverDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.failoverDesc"));
-    const failoverChain = ui.h("div", "un-geap-chain");
-    const failoverDetailsFold = makeFold(ui, i18n.t("ui.routing.customFallbacksSummary"));
-    const failoverDetails = failoverDetailsFold.el;
-    failoverDetails.append(
-      ui.h("p", "un-geap-desc", i18n.t("ui.routing.customFallbacksDesc"))
-    );
-    const failoverGrid = ui.h("div", "un-geap-failover-grid");
-    const resetFailoverButton = ui.button(i18n.t("ui.routing.resetFallbacks"), {
-      size: "sm",
-      onClick: () => void run(async () => {
-        await invoke("set-routing", { failoverLocations: [] });
-        if (signal.aborted) return;
-        await ctx.refresh();
-        if (signal.aborted) return;
-        message.textContent = i18n.t("ui.routing.resetFallbacksDone");
-      })
-    });
-    const failoverFooter = ui.rowbar();
-    failoverFooter.append(resetFailoverButton);
-    failoverDetails.append(failoverGrid, failoverFooter);
-    failoverItem.append(failoverToggle.el, failoverDesc, failoverChain, failoverDetails);
-    const escalatePriorityItem = ui.h("div", "un-geap-option-item");
-    const escalatePriorityToggle = ui.checkbox(
-      i18n.t("ui.routing.escalatePriorityToggle"),
-      {
-        title: i18n.t("ui.routing.escalatePriorityToggleTitle"),
-        onChange: (enabled) => void run(async () => {
-          await invoke("set-routing", { escalatePriorityOn429: enabled });
-          if (signal.aborted) return;
-          emitEntryChanged(name);
-          await ctx.refresh();
-        })
-      }
-    );
-    const escalatePriorityDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.escalatePriorityDesc"));
-    escalatePriorityItem.append(escalatePriorityToggle.el, escalatePriorityDesc);
-    const fallbackModelItem = ui.h("div", "un-geap-option-item");
-    const fallbackModelToggle = ui.checkbox(
-      i18n.t("ui.routing.fallbackModelToggle"),
-      {
-        title: i18n.t("ui.routing.fallbackModelToggleTitle"),
-        onChange: (enabled) => void run(async () => {
-          await invoke("set-routing", { fallbackModelOn429: enabled });
-          if (signal.aborted) return;
-          emitEntryChanged(name);
-          await ctx.refresh();
-        })
-      }
-    );
-    const fallbackModelDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.fallbackModelDesc"));
-    const fallbackModelSelect = ui.select({ options: [] });
-    fallbackModelSelect.addEventListener("change", () => {
-      const selectedModel = fallbackModelSelect.value;
-      void run(async () => {
-        await invoke("set-routing", { fallbackModel: selectedModel });
-        if (signal.aborted) return;
-        emitEntryChanged(name);
-        await ctx.refresh();
-        if (signal.aborted) return;
-        message.textContent = i18n.t("ui.routing.fallbackModelSaved", {
-          model: selectedModel || (state?.defaultFallbackModel ?? "gemini-3.8-flash")
-        });
-      });
-    }, { signal });
-    const fallbackModelField = ui.field(i18n.t("ui.routing.fallbackModelField"), fallbackModelSelect);
-    fallbackModelItem.append(fallbackModelToggle.el, fallbackModelDesc, fallbackModelField);
-    routingOptions.append(fallbackModelItem, failoverItem, escalatePriorityItem);
-    routingCard.append(routingHead.head, primaryFieldWrap, routingOptions);
+    projectBody.append(projectGrid, projectActions, checkOkNote, checkResultBox, create);
+    projectCard.append(projectHead.head, projectBody);
     const setupCard = ui.h("section", "un-geap-card");
-    const setupHead = makeCardHeader(ui, "4", i18n.t("ui.setup.title"), i18n.t("ui.setup.desc"));
+    const setupHead = makeCardHeader(ui, "3", i18n.t("ui.setup.stepTitle"), i18n.t("ui.setup.shortDesc"));
     const billingLink = makeExtLink(ui, i18n.t("ui.setup.billingLink"), "https://console.cloud.google.com/billing");
     setupHead.badges.append(billingLink);
+    const setupBody = ui.h("div", "un-geap-card-body");
     const billing = ui.select({ options: [{ value: "", label: i18n.t("ui.setup.keepCurrentBilling") }] });
+    const billingFieldWrap = ui.field(i18n.t("ui.setup.billingField"), billing);
     const billingActions = ui.rowbar();
     const accountsButton = ui.button(i18n.t("ui.setup.loadBillingBtn"), {
       onClick: () => void run(async () => {
@@ -1980,29 +2513,67 @@ var googlePanel = {
         }
       })
     });
+    const monitorToggle = ui.checkbox(i18n.t("ui.setup.monitoring"), { checked: false, disabled: true });
+    project.addEventListener("input", () => {
+      monitorToggle.setChecked(false);
+      paint();
+    }, { signal });
+    const monitorHint = ui.h("p", "un-geap-desc", i18n.t("ui.setup.monitorHint"));
+    monitorHint.id = `un-geap-monitor-help-${++nextHintId}`;
+    monitorToggle.input.setAttribute("aria-describedby", monitorHint.id);
+    const option = ui.h("div", "un-geap-monitor-option");
+    option.append(monitorToggle.el, monitorHint);
+    const triggerEnableApi = () => void run(async () => {
+      const selectedProject = project.value.trim();
+      const selectedLocation = location.value;
+      const selectedBilling = billing.value;
+      const session = state?.session;
+      const enableMonitoring = monitorToggle.checked;
+      if (!selectedProject) throw new Error(i18n.t("ui.setup.selectProjectFirst"));
+      if (!session || state?.pending) throw new Error(i18n.t("ui.service.stale"));
+      const confirmed = await ui.confirm({
+        title: i18n.t("ui.setup.confirmTitle"),
+        body: (selectedBilling ? i18n.t("ui.setup.confirmBodyWithAccount", { project: selectedProject, billing: selectedBilling }) : i18n.t("ui.setup.confirmBodyExisting", { project: selectedProject })) + (enableMonitoring ? "\n\n" + i18n.t("ui.setup.monitorConfirm") : "")
+      });
+      if (!confirmed || signal.aborted) return;
+      if (session !== state?.session || project.value.trim() !== selectedProject || billing.value !== selectedBilling || monitorToggle.checked !== enableMonitoring || location.value !== selectedLocation || state?.pending) throw new Error(i18n.t("ui.service.stale"));
+      await invoke("select-project", { project: selectedProject, location: selectedLocation, session });
+      if (signal.aborted) return;
+      syncedProject = selectedProject;
+      syncedLocation = selectedLocation;
+      emitEntryChanged(name);
+      const reply = await invoke("setup", {
+        project: selectedProject,
+        session,
+        confirmed: true,
+        enableMonitoring,
+        ...selectedBilling ? { billingAccount: selectedBilling } : {}
+      });
+      if (signal.aborted) return;
+      monitorToggle.setChecked(false);
+      projectCheck = {
+        project: selectedProject,
+        billingEnabled: true,
+        apiEnabled: true,
+        monitoring: enableMonitoring ? reply.monitoring ?? "unavailable" : projectCheck?.monitoring ?? "disabled"
+      };
+      projectCheckError = null;
+      freshlyCheckedOk = false;
+      emitEntryChanged(name);
+      await ctx.refresh();
+      if (signal.aborted || session !== state?.session || project.value.trim() !== selectedProject) return;
+      message.textContent = i18n.t("ui.setup.projectReady", { project: selectedProject }) + (enableMonitoring ? " " + i18n.t(`ui.service.${reply.monitoring ?? "unavailable"}`) : "");
+    });
     const enableButton = ui.button(i18n.t("ui.setup.enableBtn"), {
       variant: "primary",
-      onClick: () => void run(async () => {
-        const selectedProject = project.value.trim();
-        const selectedLocation = location.value;
-        const selectedBilling = billing.value;
-        if (!selectedProject) throw new Error(i18n.t("ui.setup.selectProjectFirst"));
-        const confirmed = await ui.confirm({
-          title: i18n.t("ui.setup.confirmTitle"),
-          body: selectedBilling ? i18n.t("ui.setup.confirmBodyWithAccount", { project: selectedProject, billing: selectedBilling }) : i18n.t("ui.setup.confirmBodyExisting", { project: selectedProject })
-        });
-        if (!confirmed || signal.aborted) return;
-        await invoke("select-project", { project: selectedProject, location: selectedLocation });
-        if (signal.aborted) return;
-        syncedProject = selectedProject;
-        syncedLocation = selectedLocation;
-        await invoke("setup", { project: selectedProject, ...selectedBilling ? { billingAccount: selectedBilling } : {} });
-        if (signal.aborted) return;
-        await ctx.refresh();
-        if (signal.aborted) return;
-        message.textContent = i18n.t("ui.setup.projectReady", { project: selectedProject });
-      })
+      onClick: triggerEnableApi
     });
+    const billingConfigWrap = ui.h("div", "un-geap-billing-config");
+    const billingSetupRow = ui.rowbar();
+    billingSetupRow.append(accountsButton, enableButton);
+    billingConfigWrap.append(billingFieldWrap, option, billingSetupRow);
+    const reconfigFold = makeFold(ui, i18n.t("ui.setup.reconfigSummary"));
+    reconfigFold.el.hidden = true;
     const testBox = ui.h("div", "un-geap-test un-geap-tabular");
     testBox.setAttribute("role", "status");
     testBox.setAttribute("aria-atomic", "true");
@@ -2063,6 +2634,16 @@ var googlePanel = {
           const result = await invoke("test-connection");
           if (signal.aborted || epoch !== testEpoch) return;
           if (result.model !== state.model) return clearTest();
+          if (state.project) {
+            projectCheck = {
+              project: state.project,
+              billingEnabled: true,
+              apiEnabled: true,
+              monitoring: projectCheck?.monitoring ?? "disabled",
+              testedModel: result.model
+            };
+            projectCheckError = null;
+          }
           renderTest(result);
         } catch (error) {
           if (signal.aborted || epoch !== testEpoch) return;
@@ -2087,8 +2668,9 @@ var googlePanel = {
         message.textContent = i18n.t("ui.setup.diagnoseDone", { model: result.model, count: total });
       })
     });
-    billingActions.append(accountsButton, enableButton, testButton, diagnoseButton);
-    setupCard.append(setupHead.head, ui.field(i18n.t("ui.setup.billingField"), billing), billingActions, testBox, diagBox);
+    billingActions.append(testButton, diagnoseButton);
+    setupBody.append(billingConfigWrap, reconfigFold.el, billingActions, testBox, diagBox);
+    setupCard.append(setupHead.head, setupBody);
     function renderDiagnosis(result) {
       diagBox.replaceChildren();
       diagBox.hidden = false;
@@ -2129,13 +2711,149 @@ var googlePanel = {
         const entry = hintKeyMap[hint];
         diagBox.append(ui.h("div", `un-geap-banner ${entry.kind}`, i18n.t(entry.key)));
       }
+      lastDiagThrottled = result.hints.some((h) => h === "control-model-healthy" || h === "fallback-region-healthy" || h === "all-throttled" || h === "single-region-unsupported");
+      if (lastDiagThrottled) {
+        routingFold.el.open = true;
+      }
+      paint();
     }
+    const routingFold = makeFold(ui, i18n.t("ui.routing.foldTitle"));
+    routingFold.el.classList.add("un-geap-routing-fold");
+    const routingBody = ui.h("div", "un-geap-routing-body");
+    const routingMetaBar = ui.h("div", "un-geap-routing-meta");
+    const routingTip = makeInfoTip(ui, i18n.t("ui.routing.tipLabel"), i18n.t("ui.routing.desc"), signal);
+    const usageTierLink = makeExtLink(ui, i18n.t("ui.routing.usageTierLink"), "https://console.cloud.google.com/agent-platform/dashboard");
+    routingMetaBar.append(
+      ui.h("span", "un-geap-desc", i18n.t("ui.routing.primaryDesc")),
+      routingTip.el,
+      usageTierLink
+    );
+    const location = ui.select({
+      value: "global",
+      options: PRESET_LOCATIONS.map((item) => ({ value: item.id, label: i18n.isZh ? item.labelZh : item.labelEn }))
+    });
+    location.addEventListener("change", () => {
+      const selectedLocation = location.value;
+      void run(async () => {
+        await invoke("set-routing", { location: selectedLocation });
+        if (signal.aborted) return;
+        syncedLocation = selectedLocation;
+        emitEntryChanged(name);
+        await ctx.refresh();
+        if (signal.aborted) return;
+        message.textContent = i18n.t("ui.routing.locationChanged", { location: selectedLocation });
+      });
+    }, { signal });
+    function ensureLocationOption(loc) {
+      if (!loc) return;
+      if (!Array.from(location.options).some((opt) => opt.value === loc)) {
+        location.append(new Option(loc, loc));
+      }
+    }
+    const primaryFieldWrap = ui.field(i18n.t("ui.routing.primaryField"), location);
+    const primarySupportedNote = ui.h("p", "un-geap-desc");
+    const regionWarnBanner = ui.h("div", "un-geap-banner warn");
+    primaryFieldWrap.append(primarySupportedNote, regionWarnBanner);
+    const routingOptions = ui.h("div", "un-geap-option-group");
+    const failoverItem = ui.h("div", "un-geap-option-item");
+    const failoverHeadRow = ui.rowbar();
+    const failoverToggle = ui.checkbox(
+      i18n.t("ui.routing.failoverToggle"),
+      {
+        title: i18n.t("ui.routing.failoverToggleTitle"),
+        onChange: (enabled) => void run(async () => {
+          await invoke("set-routing", { failoverOn429: enabled });
+          if (signal.aborted) return;
+          emitEntryChanged(name);
+          await ctx.refresh();
+        })
+      }
+    );
+    const failoverTip = makeInfoTip(ui, i18n.t("ui.routing.failoverTipLabel"), i18n.t("ui.routing.failoverDesc"), signal);
+    failoverHeadRow.append(failoverToggle.el, failoverTip.el);
+    const failoverDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.failoverShort"));
+    const failoverChain = ui.h("div", "un-geap-chain");
+    const failoverDetailsFold = makeFold(ui, i18n.t("ui.routing.customFallbacksSummary"));
+    const failoverDetails = failoverDetailsFold.el;
+    failoverDetails.append(
+      ui.h("p", "un-geap-desc", i18n.t("ui.routing.customFallbacksDesc"))
+    );
+    const failoverGrid = ui.h("div", "un-geap-failover-grid");
+    const resetFailoverButton = ui.button(i18n.t("ui.routing.resetFallbacks"), {
+      size: "sm",
+      onClick: () => void run(async () => {
+        await invoke("set-routing", { failoverLocations: [] });
+        if (signal.aborted) return;
+        await ctx.refresh();
+        if (signal.aborted) return;
+        message.textContent = i18n.t("ui.routing.resetFallbacksDone");
+      })
+    });
+    const failoverFooter = ui.rowbar();
+    failoverFooter.append(resetFailoverButton);
+    failoverDetails.append(failoverGrid, failoverFooter);
+    failoverItem.append(failoverHeadRow, failoverDesc, failoverChain, failoverDetails);
+    const escalatePriorityItem = ui.h("div", "un-geap-option-item");
+    const escalateHeadRow = ui.rowbar();
+    const escalatePriorityToggle = ui.checkbox(
+      i18n.t("ui.routing.escalatePriorityToggle"),
+      {
+        title: i18n.t("ui.routing.escalatePriorityToggleTitle"),
+        onChange: (enabled) => void run(async () => {
+          await invoke("set-routing", { escalatePriorityOn429: enabled });
+          if (signal.aborted) return;
+          emitEntryChanged(name);
+          await ctx.refresh();
+        })
+      }
+    );
+    const escalateTip = makeInfoTip(ui, i18n.t("ui.routing.escalateTipLabel"), i18n.t("ui.routing.escalatePriorityDesc"), signal);
+    escalateHeadRow.append(escalatePriorityToggle.el, escalateTip.el);
+    const escalatePriorityDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.escalateShort"));
+    escalatePriorityItem.append(escalateHeadRow, escalatePriorityDesc);
+    const fallbackModelItem = ui.h("div", "un-geap-option-item");
+    const fallbackHeadRow = ui.rowbar();
+    const fallbackModelToggle = ui.checkbox(
+      i18n.t("ui.routing.fallbackModelToggle"),
+      {
+        title: i18n.t("ui.routing.fallbackModelToggleTitle"),
+        onChange: (enabled) => void run(async () => {
+          await invoke("set-routing", { fallbackModelOn429: enabled });
+          if (signal.aborted) return;
+          emitEntryChanged(name);
+          await ctx.refresh();
+        })
+      }
+    );
+    const fallbackTip = makeInfoTip(ui, i18n.t("ui.routing.fallbackTipLabel"), i18n.t("ui.routing.fallbackModelDesc"), signal);
+    fallbackHeadRow.append(fallbackModelToggle.el, fallbackTip.el);
+    const fallbackModelDesc = ui.h("p", "un-geap-desc", i18n.t("ui.routing.fallbackShort"));
+    const fallbackModelSelect = ui.select({ options: [] });
+    fallbackModelSelect.addEventListener("change", () => {
+      const selectedModel = fallbackModelSelect.value;
+      void run(async () => {
+        await invoke("set-routing", { fallbackModel: selectedModel });
+        if (signal.aborted) return;
+        emitEntryChanged(name);
+        await ctx.refresh();
+        if (signal.aborted) return;
+        message.textContent = i18n.t("ui.routing.fallbackModelSaved", {
+          model: selectedModel || (state?.defaultFallbackModel ?? "gemini-3.8-flash")
+        });
+      });
+    }, { signal });
+    const fallbackModelField = ui.field(i18n.t("ui.routing.fallbackModelField"), fallbackModelSelect);
+    fallbackModelItem.append(fallbackHeadRow, fallbackModelDesc, fallbackModelField);
+    routingOptions.append(fallbackModelItem, failoverItem, escalatePriorityItem);
+    routingBody.append(routingMetaBar, primaryFieldWrap, routingOptions);
+    routingFold.el.append(routingBody);
     const feedback = ui.h("div", "un-geap-feedback");
     feedback.append(progress, message);
-    root.append(authCard, projectCard, routingCard, setupCard, feedback);
+    root.append(authCard, projectCard, setupCard, routingFold.el, feedback);
     let state;
     let working = false;
     let refreshing = false;
+    let pendingRefresh = false;
     let refreshSeq = 0;
     let wasSignedIn = false;
     let syncedProject;
@@ -2143,7 +2861,12 @@ var googlePanel = {
     let lastAuthError;
     let lastFailoverSignature = "";
     let lastFallbackModelSignature = "";
-    function resetLocalUi() {
+    let projectCheck = null;
+    let projectCheckError = null;
+    let freshlyCheckedOk = false;
+    let lastDiagThrottled = false;
+    function resetLocalUi(clearState = true) {
+      if (clearState) ++refreshSeq;
       projects.replaceChildren(new Option(i18n.t("ui.project.loadPlaceholder"), ""));
       projects.value = "";
       project.value = "";
@@ -2154,6 +2877,7 @@ var googlePanel = {
       create.open = false;
       billing.replaceChildren(new Option(i18n.t("ui.setup.keepCurrentBilling"), ""));
       billing.value = "";
+      monitorToggle.setChecked(false);
       loginLink.hidden = true;
       loginLink.removeAttribute("href");
       progress.textContent = "";
@@ -2162,6 +2886,21 @@ var googlePanel = {
       diagBox.hidden = true;
       lastAuthError = void 0;
       wasSignedIn = false;
+      authManageOpen = false;
+      lastDiagThrottled = false;
+      invalidateProjectCheck();
+      if (clearState && state) {
+        state = {
+          ...state,
+          signedIn: false,
+          email: void 0,
+          session: void 0,
+          pending: false,
+          project: "",
+          readiness: null
+        };
+        paint();
+      }
       emitSessionCleared(name);
     }
     const buttons = [
@@ -2173,6 +2912,7 @@ var googlePanel = {
       resetClientButton,
       listButton,
       saveButton,
+      revertProjectButton,
       checkButton,
       createButton,
       accountsButton,
@@ -2181,6 +2921,87 @@ var googlePanel = {
       testButton,
       diagnoseButton
     ];
+    function paintInlineCheck(hasDraftDiff) {
+      checkResultBox.replaceChildren();
+      checkOkNote.hidden = true;
+      if (!state?.signedIn || !state.project || hasDraftDiff) {
+        checkResultBox.hidden = true;
+        return;
+      }
+      if (projectCheckError && projectCheckError.project === state.project) {
+        checkResultBox.hidden = false;
+        checkResultBox.dataset.tone = "warn";
+        const head = ui.h("div", "un-geap-inline-check-head");
+        head.append(
+          svgIcon(document, "warning", 14, "un-geap-icon"),
+          ui.h("strong", "", i18n.t("ui.project.checkErrHead", { project: state.project }))
+        );
+        const retryBtn = ui.button(i18n.t("ui.project.recheckBtn"), {
+          size: "sm",
+          onClick: () => checkButton.click()
+        });
+        retryBtn.disabled = working || state.busy;
+        head.append(retryBtn);
+        checkResultBox.append(
+          head,
+          ui.h("p", "un-geap-desc", `${i18n.t("ui.project.checkErrHint")} ${projectCheckError.error}`)
+        );
+        return;
+      }
+      if (!projectCheck || projectCheck.project !== state.project) {
+        checkResultBox.hidden = true;
+        return;
+      }
+      const verified = projectCheck.billingEnabled === true && projectCheck.apiEnabled === true;
+      if (verified) {
+        checkResultBox.hidden = true;
+        if (freshlyCheckedOk) {
+          checkOkNote.textContent = i18n.t("ui.project.checkOkNote");
+          checkOkNote.hidden = false;
+        }
+        return;
+      }
+      checkResultBox.hidden = false;
+      checkResultBox.dataset.tone = projectCheck.billingEnabled === false ? "danger" : "warn";
+      const stateText = (val) => i18n.t(
+        val == null ? "ui.project.unknown" : val ? "ui.project.stateEnabled" : "ui.project.stateDisabled"
+      );
+      const stateIcon = (val) => val === true ? "check-circle" : val === false ? "x-circle" : "warning";
+      const items = ui.h("div", "un-geap-check-items");
+      const addItem = (iconId, label, value) => {
+        const span = ui.h("span", "un-geap-check-item");
+        span.append(svgIcon(document, iconId, 14, "un-geap-icon"), document.createTextNode(`${label}\uFF1A`), ui.h("strong", "", value));
+        items.append(span);
+      };
+      addItem(stateIcon(projectCheck.billingEnabled), i18n.t("ui.project.checkBoxBilling"), stateText(projectCheck.billingEnabled));
+      addItem(stateIcon(projectCheck.apiEnabled), i18n.t("ui.project.checkBoxApi"), stateText(projectCheck.apiEnabled));
+      const monChecked = projectCheck.monitoring === "enabled" || projectCheck.monitoring === "disabled";
+      addItem(
+        projectCheck.monitoring === "enabled" ? "check-circle" : "warning",
+        i18n.t("ui.project.checkBoxMonitor"),
+        projectCheck.monitoring === "enabled" ? i18n.t("ui.project.stateEnabled") : projectCheck.monitoring === "disabled" ? i18n.t("ui.project.checkBoxOptional") : i18n.t("ui.project.unknown")
+      );
+      checkResultBox.append(items);
+      if (!monChecked && projectCheck.monitoring) {
+        const monKey = `ui.service.${projectCheck.monitoring}`;
+        const monNote = i18n.t(monKey);
+        if (monNote !== monKey) checkResultBox.append(ui.h("p", "un-geap-desc", monNote));
+      }
+      const actBar = ui.rowbar();
+      const inlineEnableBtn = ui.button(i18n.t("ui.project.enableNowBtn"), {
+        variant: "primary",
+        size: "sm",
+        onClick: triggerEnableApi
+      });
+      inlineEnableBtn.disabled = working || state.busy || state.pending || !state.session;
+      const recheckBtn = ui.button(i18n.t("ui.project.recheckBtn"), {
+        size: "sm",
+        onClick: () => checkButton.click()
+      });
+      recheckBtn.disabled = working || state.busy;
+      actBar.append(inlineEnableBtn, recheckBtn);
+      checkResultBox.append(actBar);
+    }
     function paintFailover() {
       if (!state) return;
       const enabled = state.failoverOn429 === true;
@@ -2191,7 +3012,7 @@ var googlePanel = {
         primarySupportedNote.textContent = i18n.t("ui.routing.supportedHint", { locations: supported.join(" / ") });
         regionWarnBanner.textContent = !supported.includes(primary) ? i18n.t("ui.routing.regionNotPaygoWarn", { location: primary, model: state.model, locations: supported.join(" / ") }) : "";
       } else {
-        primarySupportedNote.textContent = i18n.t("ui.routing.primaryDesc");
+        primarySupportedNote.textContent = "";
         regionWarnBanner.textContent = "";
       }
       const escalatePriorityEnabled = state.escalatePriorityOn429 === true;
@@ -2200,9 +3021,10 @@ var googlePanel = {
       const fallbackModelEnabled = state.fallbackModelOn429 === true;
       const fallbackModelValue = state.fallbackModel ?? "";
       const defaultFallback = state.defaultFallbackModel || "gemini-3.8-flash";
-      const sameModel = (fallbackModelValue || defaultFallback) === state.model;
-      fallbackModelDesc.textContent = i18n.t(fallbackModelEnabled && sameModel ? "ui.routing.sameModel" : "ui.routing.fallbackModelDesc");
-      escalatePriorityDesc.textContent = i18n.t(fallbackModelEnabled && !sameModel ? "ui.routing.prioritySkipped" : "ui.routing.escalatePriorityDesc");
+      const activeFallback = fallbackModelValue || defaultFallback;
+      const sameModel = activeFallback === state.model;
+      fallbackModelDesc.textContent = i18n.t(fallbackModelEnabled && sameModel ? "ui.routing.sameModel" : "ui.routing.fallbackShort");
+      escalatePriorityDesc.textContent = i18n.t(fallbackModelEnabled && !sameModel ? "ui.routing.prioritySkipped" : "ui.routing.escalateShort");
       const declared = Array.isArray(state.declaredModels) && state.declaredModels.length > 0 ? state.declaredModels : [defaultFallback];
       fallbackModelToggle.setChecked(fallbackModelEnabled);
       fallbackModelToggle.input.disabled = working || state.busy;
@@ -2227,88 +3049,177 @@ var googlePanel = {
       failoverDetails.hidden = !enabled;
       failoverChain.hidden = !enabled;
       resetFailoverButton.disabled ||= custom.length === 0;
-      const usageTierHref = state.project ? `https://console.cloud.google.com/agent-platform/dashboard?project=${encodeURIComponent(state.project)}` : "https://console.cloud.google.com/agent-platform/dashboard";
-      routingHead.badges.replaceChildren(
-        makePill(ui, primary, primary === "global" ? "accent" : "plain", { mono: true, noDot: true }),
-        makePill(
-          ui,
-          enabled ? i18n.t("ui.routing.failoverOn") : i18n.t("ui.routing.singleRegion"),
-          enabled ? "ok" : "plain"
-        ),
-        makeExtLink(ui, i18n.t("ui.routing.usageTierLink"), usageTierHref)
+      usageTierLink.href = state.project ? `https://console.cloud.google.com/agent-platform/dashboard?project=${encodeURIComponent(state.project)}` : "https://console.cloud.google.com/agent-platform/dashboard";
+      const summaryParts = [primary];
+      if (fallbackModelEnabled && !sameModel) {
+        summaryParts.push(i18n.t("ui.routing.summaryBackup", { model: activeFallback }));
+      }
+      if (enabled) {
+        summaryParts.push(i18n.t("ui.routing.summaryFailover"));
+      }
+      if (summaryParts.length === 1 && !escalatePriorityEnabled) {
+        summaryParts.push(i18n.t("ui.routing.singleRegion"));
+      }
+      routingFold.badgeWrap.replaceChildren(
+        ui.h("span", "un-geap-fold-summary-text", summaryParts.join(" \xB7 "))
       );
+      if (escalatePriorityEnabled && !(fallbackModelEnabled && !sameModel)) {
+        routingFold.badgeWrap.append(makePill(ui, i18n.t("ui.routing.summaryPriority"), "warn", { noDot: true }));
+      }
+      if (lastDiagThrottled && !fallbackModelEnabled) {
+        routingFold.badgeWrap.append(makePill(ui, "HTTP 429", "danger", { mono: true, icon: "warning" }));
+      }
       if (!enabled) return;
       const chain = failoverCandidates(primary, custom, supported);
-      const sig = JSON.stringify([primary, custom, supported, working || state.busy]);
-      if (sig === lastFailoverSignature) return;
-      lastFailoverSignature = sig;
-      failoverChain.replaceChildren(
-        ui.h("span", "un-geap-chain-label", custom.length > 0 ? i18n.t("ui.routing.routeCustom") : i18n.t("ui.routing.routeDefault"))
-      );
-      chain.forEach((loc, idx) => {
-        if (idx > 0) failoverChain.append(svgIcon(document, "caret-right", 12, "un-geap-icon un-geap-chain-arrow"));
-        failoverChain.append(ui.h("span", idx === 0 ? "un-geap-chain-node is-primary" : "un-geap-chain-node", loc));
-      });
-      failoverGrid.replaceChildren();
-      const activeSet = new Set(custom);
-      for (const preset of PRESET_LOCATIONS) {
-        const isPrimary = preset.id === primary;
-        const checked = !isPrimary && activeSet.has(preset.id);
-        const box = ui.checkbox(isPrimary ? `${preset.id} (${i18n.t("ui.routing.primarySuffix")})` : preset.id, {
-          checked,
-          disabled: isPrimary || working || state.busy,
-          title: i18n.isZh ? preset.labelZh : preset.labelEn,
-          onChange: (nextChecked) => void run(async () => {
-            const currentCustom = Array.isArray(state?.failoverLocations) ? [...state.failoverLocations] : [];
-            const updated = nextChecked ? currentCustom.includes(preset.id) ? currentCustom : [...currentCustom, preset.id] : currentCustom.filter((id) => id !== preset.id);
-            await invoke("set-routing", { failoverLocations: updated });
-            if (signal.aborted) return;
-            await ctx.refresh();
-          })
+      const disabled = working || state.busy;
+      const sig = JSON.stringify([primary, custom, supported]);
+      if (sig !== lastFailoverSignature) {
+        lastFailoverSignature = sig;
+        failoverChain.replaceChildren(
+          ui.h("span", "un-geap-chain-label", custom.length > 0 ? i18n.t("ui.routing.routeCustom") : i18n.t("ui.routing.routeDefault"))
+        );
+        chain.forEach((loc, idx) => {
+          if (idx > 0) failoverChain.append(svgIcon(document, "caret-right", 12, "un-geap-icon un-geap-chain-arrow"));
+          failoverChain.append(ui.h("span", idx === 0 ? "un-geap-chain-node is-primary" : "un-geap-chain-node", loc));
         });
-        failoverGrid.append(box.el);
+        failoverGrid.replaceChildren();
+        const activeSet = new Set(custom);
+        for (const preset of PRESET_LOCATIONS) {
+          const isPrimary = preset.id === primary;
+          const checked = !isPrimary && activeSet.has(preset.id);
+          const box = ui.checkbox(isPrimary ? `${preset.id} (${i18n.t("ui.routing.primarySuffix")})` : preset.id, {
+            checked,
+            disabled: isPrimary || disabled,
+            title: i18n.isZh ? preset.labelZh : preset.labelEn,
+            onChange: (nextChecked) => void run(async () => {
+              const currentCustom = Array.isArray(state?.failoverLocations) ? [...state.failoverLocations] : [];
+              const updated = nextChecked ? currentCustom.includes(preset.id) ? currentCustom : [...currentCustom, preset.id] : currentCustom.filter((id) => id !== preset.id);
+              await invoke("set-routing", { failoverLocations: updated });
+              if (signal.aborted) return;
+              await ctx.refresh();
+            })
+          });
+          box.input.dataset.loc = preset.id;
+          failoverGrid.append(box.el);
+        }
+      } else {
+        for (const input of failoverGrid.querySelectorAll('input[type="checkbox"]')) {
+          input.disabled = input.dataset.loc === primary || disabled;
+        }
       }
     }
     function paint() {
       if (!state) return;
-      authCard.classList.toggle("is-ready", state.signedIn);
-      authCard.classList.toggle("is-pending", !state.signedIn && state.pending);
+      const hasDraftDiff = Boolean(state.signedIn && project.value.trim() !== state.project);
+      const projectVerified = Boolean(
+        state.signedIn && state.project && !hasDraftDiff && projectCheck && projectCheck.project === state.project && projectCheck.billingEnabled === true && projectCheck.apiEnabled === true
+      );
+      const hasCheckIssue = Boolean(
+        state.signedIn && state.project && !hasDraftDiff && (projectCheckError && projectCheckError.project === state.project || projectCheck && projectCheck.project === state.project && !projectVerified)
+      );
+      const authReady = state.signedIn && !state.pending;
+      authCard.classList.toggle("is-ready", authReady);
+      authCard.classList.toggle("is-pending", state.pending);
+      authCard.classList.toggle("is-active", !state.signedIn && !state.pending);
+      authCard.classList.toggle("is-compact", authReady && !authManageOpen);
+      authHead.stepEl.textContent = authReady ? "\u2713" : "1";
+      authHead.descEl.hidden = authReady && !authManageOpen;
+      authBody.hidden = authReady && !authManageOpen;
+      authManageBtn.textContent = i18n.t(authManageOpen ? "ui.auth.collapseBtn" : "ui.auth.manageBtn");
       authHead.badges.replaceChildren();
-      if (state.signedIn) {
-        authHead.badges.append(makePill(ui, i18n.t("ui.auth.statusSignedIn"), "ok", { icon: "check-circle" }));
-        if (state.email) authHead.badges.append(ui.h("span", "un-geap-email", state.email));
-      } else if (state.pending) {
+      if (state.pending) {
         authHead.badges.append(makePill(ui, i18n.t("ui.auth.statusPending"), "warn"));
+      } else if (state.signedIn) {
+        if (state.email) {
+          authHead.badges.append(ui.h("span", "un-geap-email-plain", maskEmail(state.email)));
+        }
       } else {
         authHead.badges.append(makePill(ui, i18n.t("ui.auth.statusSignedOut"), "plain"));
       }
       if (state.customClient) {
         authHead.badges.append(makePill(ui, i18n.t("ui.auth.customOAuthChip"), "accent", { noDot: true }));
       }
-      projectCard.classList.toggle("is-ready", Boolean(state.project));
-      projectHead.badges.replaceChildren(
-        state.project ? makePill(ui, state.project, "accent", { mono: true }) : makePill(ui, i18n.t("ui.project.none"), "plain")
+      if (authReady) {
+        authHead.badges.append(authManageBtn);
+      }
+      projectCard.classList.toggle("is-later", !state.signedIn);
+      projectCard.classList.toggle("is-ready", projectVerified);
+      projectCard.classList.toggle("is-warn", hasDraftDiff || hasCheckIssue);
+      projectCard.classList.toggle("is-active", state.signedIn && !projectVerified && !hasDraftDiff && !hasCheckIssue);
+      projectHead.stepEl.textContent = projectVerified ? "\u2713" : "2";
+      projectHead.descEl.hidden = !state.signedIn || projectVerified;
+      projectBody.hidden = !state.signedIn;
+      projectHead.badges.replaceChildren();
+      if (!state.signedIn) {
+        projectHead.badges.append(makePill(ui, i18n.t("ui.project.laterHint"), "plain", { noDot: true }));
+      } else if (hasDraftDiff) {
+        projectHead.badges.append(makePill(ui, i18n.t("ui.project.draftPill"), "warn", { icon: "warning" }));
+      } else if (!projectVerified) {
+        if (state.project) {
+          projectHead.badges.append(
+            makePill(
+              ui,
+              i18n.t(hasCheckIssue ? "ui.project.needEnablePill" : "ui.project.pendingCheckPill"),
+              hasCheckIssue ? "warn" : "plain"
+            )
+          );
+        } else {
+          projectHead.badges.append(makePill(ui, i18n.t("ui.project.none"), "plain"));
+        }
+      }
+      const setupLater = !state.signedIn || !state.project;
+      setupCard.classList.toggle("is-later", setupLater);
+      setupCard.classList.toggle("is-ready", projectVerified && !lastDiagThrottled);
+      setupCard.classList.toggle("is-active", !setupLater && !projectVerified);
+      setupCard.classList.toggle("is-danger", Boolean(lastDiagThrottled && !state.fallbackModelOn429));
+      setupHead.stepEl.textContent = projectVerified ? "\u2713" : "3";
+      setupHead.descEl.hidden = setupLater;
+      setupBody.hidden = setupLater;
+      setupHead.badges.replaceChildren(
+        setupLater ? makePill(ui, i18n.t("ui.setup.laterHint"), "plain", { noDot: true }) : billingLink
       );
+      if (projectVerified) {
+        if (billingConfigWrap.parentElement !== reconfigFold.el) {
+          reconfigFold.el.append(billingConfigWrap);
+        }
+        reconfigFold.el.hidden = false;
+      } else {
+        if (billingConfigWrap.parentElement !== setupBody) {
+          setupBody.prepend(billingConfigWrap);
+        }
+        reconfigFold.el.hidden = true;
+      }
       for (const button of buttons) button.disabled = working || state.busy;
       const locked = state.storage === "locked" || state.storage === "migration";
-      const notice = locked ? i18n.t(state.storage === "migration" ? "ui.auth.migration" : "ui.auth.locked") : state.storage === "memory" ? i18n.t("ui.auth.memory") : state.draftLogin && (state.signedIn || state.customClient) ? i18n.t("ui.auth.draft") : state.storage === "system" || state.storage === "external" ? i18n.t("ui.auth.encrypted") : "";
+      const criticalNotice = locked || state.storage === "memory" || state.draftLogin && (state.signedIn || state.customClient);
+      const notice = locked ? i18n.t(state.storage === "migration" ? "ui.auth.migration" : "ui.auth.locked") : state.storage === "memory" ? i18n.t("ui.auth.memory") : state.draftLogin && (state.signedIn || state.customClient) ? i18n.t("ui.auth.draft") : "";
       storageNotice.hidden = !notice;
+      storageNotice.classList.toggle("is-warn", Boolean(criticalNotice));
       if (storageNotice.textContent !== notice) storageNotice.textContent = notice;
       customOAuth.hidden = locked || !!state.managedClient;
       resetClientButton.disabled ||= !state.customClient;
       location.disabled = working || state.busy;
+      billing.disabled = project.disabled = projects.disabled = working || state.busy;
+      enableButton.disabled ||= state.pending || !state.session;
+      monitorToggle.input.disabled = enableButton.disabled || !state.signedIn;
       loginButton.disabled ||= !state.configured;
-      loginButton.textContent = state.pending ? i18n.t("ui.auth.reopenAuth") : i18n.t("ui.auth.signIn");
+      loginButton.textContent = state.pending ? i18n.t("ui.auth.reopenAuth") : state.signedIn ? i18n.t("ui.auth.switchAccount") : i18n.t("ui.auth.signIn");
       logoutButton.hidden = !state.signedIn;
       revokeButton.hidden = !state.signedIn || !state.session || state.pending;
       cancelButton.hidden = !state.pending;
+      revertProjectButton.hidden = !hasDraftDiff || !state.project;
+      saveButton.classList.toggle("is-emphasized", hasDraftDiff);
+      checkButton.classList.toggle("is-emphasized", Boolean(state.signedIn && state.project && !hasDraftDiff && !projectCheck));
       for (const button of [listButton, saveButton, checkButton, createButton, accountsButton, enableButton]) {
         button.disabled ||= !state.signedIn;
       }
+      saveButton.disabled ||= !project.value.trim();
+      checkButton.disabled ||= !project.value.trim();
       testButton.disabled ||= !state.signedIn || !state.project || !state.model;
       diagnoseButton.disabled ||= !state.signedIn || !state.project || !state.model;
       progress.textContent = state.progress ?? "";
       loginLink.hidden = !state.pending || !loginLink.hasAttribute("href");
+      paintInlineCheck(hasDraftDiff);
       paintFailover();
       if (state.error && state.error !== lastAuthError) {
         lastAuthError = state.error;
@@ -2322,28 +3233,58 @@ var googlePanel = {
       return ctx.invoke(method, [{ name, ...values }]);
     }
     async function refresh() {
-      if (refreshing || signal.aborted) return;
+      if (signal.aborted) return;
+      if (refreshing) {
+        pendingRefresh = true;
+        return;
+      }
+      pendingRefresh = false;
       refreshing = true;
       const seq = ++refreshSeq;
       try {
         const next = await invoke("status");
         if (signal.aborted || seq !== refreshSeq) return;
-        if (state?.session && next.session && state.session !== next.session) resetLocalUi();
+        if (state && (state.session !== next.session || state.project !== next.project)) {
+          monitorToggle.setChecked(false);
+          invalidateProjectCheck();
+          if (!working) message.textContent = "";
+        }
+        if (state?.session && next.session && state.session !== next.session) resetLocalUi(false);
         if (state && (state.model !== next.model || state.project !== next.project || state.email !== next.email || state.session !== next.session || state.location !== next.location || state.serviceTier !== next.serviceTier || state.pending && !next.pending)) {
           clearTest();
           emitEntryChanged(name);
           diagBox.replaceChildren();
           diagBox.hidden = true;
+          lastDiagThrottled = false;
         }
         state = next;
         i18n.applyOverlay(state.localeOverlay);
+        authTip.setLabel(i18n.t("ui.auth.tipLabel"));
+        authTip.setText(i18n.t("ui.auth.desc"));
+        projectTip.setLabel(i18n.t("ui.project.tipLabel"));
+        projectTip.setText(i18n.t("ui.project.tipBody"));
+        routingTip.setLabel(i18n.t("ui.routing.tipLabel"));
+        routingTip.setText(i18n.t("ui.routing.desc"));
+        failoverTip.setLabel(i18n.t("ui.routing.failoverTipLabel"));
+        failoverTip.setText(i18n.t("ui.routing.failoverDesc"));
+        escalateTip.setLabel(i18n.t("ui.routing.escalateTipLabel"));
+        escalateTip.setText(i18n.t("ui.routing.escalatePriorityDesc"));
+        fallbackTip.setLabel(i18n.t("ui.routing.fallbackTipLabel"));
+        fallbackTip.setText(i18n.t("ui.routing.fallbackModelDesc"));
         if (wasSignedIn && !state.signedIn) {
-          resetLocalUi();
+          resetLocalUi(false);
         }
         wasSignedIn = state.signedIn;
         if (state.project !== syncedProject) {
           syncedProject = state.project;
           if (document.activeElement !== project) project.value = state.project;
+        }
+        if (state.signedIn && state.project && state.readiness && state.readiness.project === state.project) {
+          if (!projectCheckError || projectCheckError.project !== state.project) {
+            projectCheck = state.readiness;
+          }
+        } else if (state.readiness === null && projectCheck && projectCheck.project !== state.project) {
+          projectCheck = null;
         }
         const serverLocation = state.location || "global";
         if (serverLocation !== syncedLocation) {
@@ -2359,6 +3300,10 @@ var googlePanel = {
         }
       } finally {
         refreshing = false;
+        if (pendingRefresh && !signal.aborted) {
+          pendingRefresh = false;
+          void refresh();
+        }
       }
     }
     async function run(action) {
@@ -2383,7 +3328,20 @@ var googlePanel = {
     ctx.own(onEntryChanged((instance) => {
       if (instance === name) void refresh();
     }));
+    let idleTicks = 0;
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !signal.aborted) {
+          idleTicks = 0;
+          void refresh();
+        }
+      }, { signal });
+    }
     ctx.interval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      const active = Boolean(state?.pending || state?.busy);
+      if (!active && ++idleTicks % 5 !== 0) return;
+      if (active) idleTicks = 0;
       void refresh();
     }, 2e3);
   }

@@ -95,11 +95,239 @@
 }
 
 .un-geap-card.is-ready {
+  border-width: 1.5px;
   border-color: var(--un-geap-ok-bd);
 }
 
-.un-geap-card.is-pending {
+.un-geap-card.is-active {
+  border-width: 1.5px;
+  border-color: var(--un-geap-accent-bd);
+}
+
+.un-geap-card.is-pending,
+.un-geap-card.is-warn {
+  border-width: 1.5px;
   border-color: var(--un-geap-warn-bd);
+}
+
+.un-geap-card.is-danger {
+  border-width: 1.5px;
+  border-color: var(--un-geap-danger-bd);
+}
+
+.un-geap-card.is-later {
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: var(--sheet);
+  padding: 9px 14px;
+  gap: 4px;
+}
+
+.un-geap-card.is-later .un-geap-card-title {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.un-geap-card.is-later .un-geap-step {
+  color: var(--ink-soft);
+  background: var(--sheet-2);
+  border-color: var(--line-2);
+}
+
+.un-geap-card.is-ready .un-geap-step {
+  color: var(--un-geap-ok-fg);
+  background: var(--un-geap-ok-bg);
+  border-color: var(--un-geap-ok-bd);
+}
+
+.un-geap-card.is-warn .un-geap-step,
+.un-geap-card.is-pending .un-geap-step {
+  color: var(--un-geap-warn-fg);
+  background: var(--un-geap-warn-bg);
+  border-color: var(--un-geap-warn-bd);
+}
+
+.un-geap-card.is-danger .un-geap-step {
+  color: var(--un-geap-danger-fg);
+  background: var(--un-geap-danger-bg);
+  border-color: var(--un-geap-danger-bd);
+}
+
+.un-geap-card.is-compact {
+  padding: 10px 14px;
+  gap: 6px;
+}
+
+.un-geap-root [hidden] {
+  display: none;
+}
+
+.un-geap-card-body,
+.un-geap-billing-config,
+.un-geap-routing-body {
+  display: grid;
+  gap: 10px;
+}
+
+.un-geap-card-body[hidden],
+.un-geap-storage-notice[hidden],
+.un-geap-inline-check[hidden],
+.un-geap-check-note[hidden] {
+  display: none;
+}
+
+.un-geap-storage-notice.is-warn {
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--un-geap-warn-bd);
+  background: var(--un-geap-warn-bg);
+  color: var(--un-geap-warn-fg);
+}
+
+/* 脱敏邮箱纯文本样式（不额外加边框胶囊，减少视觉噪点） */
+.un-geap-email-plain {
+  font: 500 12px/1.35 var(--mono);
+  color: var(--ink-soft);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 折叠摘要尾部纯文本 */
+.un-geap-fold-summary-text {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 核实通过后的轻提示（不加绿底框与重复圆圈图标） */
+.un-geap-check-note {
+  color: var(--un-geap-ok-fg);
+}
+
+/* 项目卡内就地检查反馈槽（仅未开通或超时异常时展示） */
+.un-geap-inline-check {
+  display: grid;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--sheet);
+  font-size: 12px;
+}
+
+.un-geap-inline-check[data-tone="warn"] {
+  border-color: var(--un-geap-warn-bd);
+  background: var(--un-geap-warn-bg);
+}
+
+.un-geap-inline-check[data-tone="danger"] {
+  border-color: var(--un-geap-danger-bd);
+  background: var(--un-geap-danger-bg);
+}
+
+.un-geap-inline-check-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.un-geap-inline-check-head > button {
+  margin-left: auto;
+}
+
+.un-geap-check-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.un-geap-check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+
+/* 问号提示气泡（遵循 Modern Web Guidance popover="hint"） */
+.un-geap-tip-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.un-geap-tip-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--sheet);
+  color: var(--ink-soft);
+  font: 700 11px/1 var(--sans);
+  cursor: pointer;
+  flex: none;
+}
+
+.un-geap-tip-btn:hover {
+  border-color: var(--un-geap-accent-bd);
+  color: var(--un-geap-accent-fg);
+}
+
+.un-geap-tip-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.un-geap-tip-pop {
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+
+@supports (position-area: block-start) {
+  .un-geap-tip-pop {
+    inset: auto;
+    margin: 6px 0;
+    position-area: block-start;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+
+/* 底部 429 票据折叠抽屉 */
+.un-geap-routing-fold {
+  padding: 10px 13px;
+  border-radius: 10px;
+}
+
+.un-geap-routing-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.un-geap-routing-meta > .un-geap-link {
+  margin-left: auto;
+}
+
+.un-geap-root button.is-emphasized {
+  border-color: var(--un-geap-accent-bd);
+  background: var(--un-geap-accent-bg);
+  color: var(--un-geap-accent-fg);
+  font-weight: 600;
 }
 
 .un-geap-divider {
@@ -228,19 +456,6 @@
 .un-geap-pill.mono {
   font-family: var(--mono);
   font-size: 11px;
-}
-
-.un-geap-email {
-  font: 600 12px/1.35 var(--mono);
-  color: var(--ink);
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--sheet);
-  border: 1px solid var(--line-2);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .un-geap-two-col {
@@ -402,24 +617,6 @@
   margin: 8px 0;
 }
 
-/* 模型选择栏：先拉取再选择，控件同排对齐 */
-.un-geap-model-bar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-
-.un-geap-three-col {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.un-geap-three-col > * {
-  min-width: 0;
-}
-
 .un-geap-subhead {
   display: flex;
   align-items: center;
@@ -434,34 +631,46 @@
   color: var(--ink-soft);
 }
 
-/* 策略乘算参考行 */
-.un-geap-strategy-list {
-  display: grid;
-  gap: 0;
-  border-top: 1px dashed var(--line-2);
-}
-
-.un-geap-strategy-row {
+/* 计价场景原地轻切换（常规 / 429 跨区 / Priority / 备用模型 / 超长上下文） */
+.un-geap-price-tabs {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   flex-wrap: wrap;
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--line-2);
-  font-size: 12px;
+  align-items: center;
+  gap: 4px;
+}
+
+.un-geap-price-tab {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
-.un-geap-strategy-row:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.un-geap-strategy-rates {
-  font: 500 11.5px/1.4 var(--mono);
+.un-geap-price-tab:hover {
   color: var(--ink);
+  background: var(--sheet);
+}
+
+.un-geap-price-tab[aria-selected="true"] {
+  border-color: var(--un-geap-accent-bd);
+  background: var(--un-geap-accent-bg);
+  color: var(--un-geap-accent-fg);
+  font-weight: 600;
+}
+
+.un-geap-price-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.un-geap-price-scenario-note {
+  margin-top: -2px;
 }
 
 /* 卡片内扁平选项组（无套娃边框，靠细虚线分层） */
@@ -572,16 +781,9 @@
   background: var(--un-geap-danger-bg);
 }
 
-/* Model studio: a shared paper surface, with the four channel colours limited to ink and switches. */
+/* Model studio: 与全局卡片共享统一宿主表面与语义强调色，去掉装饰渐变与多色噪点 */
 .un-geap-card.un-geap-studio {
-  --studio-violet: #9275df;
-  --studio-mint: #2da58e;
-  --studio-rose: #d66b90;
-  --studio-apricot: #d28a3d;
   grid-template-columns: minmax(0, 1fr);
-  padding: 0 16px 14px;
-  gap: 12px;
-  border-radius: 14px;
   overflow-wrap: anywhere;
 }
 .un-geap-studio [hidden],
@@ -590,114 +792,58 @@
 .un-geap-studio .un-geap-tiers-row:empty { display: none; }
 .un-geap-studio .un-geap-studio-head {
   align-items: center;
-  margin-inline: -16px;
-  padding: 14px 16px;
-  border-radius: 13px 13px 0 0;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 80% 0%, color-mix(in oklab, var(--studio-rose) 11%, transparent), transparent 48%),
-    linear-gradient(110deg, color-mix(in oklab, var(--studio-violet) 14%, var(--sheet)), var(--sheet));
 }
 .un-geap-studio-title {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font: 650 15px/1.4 var(--mono, monospace);
-}
-.un-geap-studio-icon {
-  width: 19px;
-  height: 19px;
-  flex: none;
-  fill: none;
-  stroke: color-mix(in oklab, var(--channel, var(--studio-violet)) 72%, var(--ink));
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.un-geap-studio-title .un-geap-studio-icon { width: 24px; height: 24px; }
-.un-geap-studio .un-geap-subhead-title { color: var(--ink); font-size: 14px; }
-.un-geap-studio .un-geap-desc.bad { color: color-mix(in oklab, var(--danger) 55%, var(--ink)); }
-.un-geap-switch-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px 12px;
-}
-.un-geap-switch-tile[data-kind="image"] { --channel: var(--studio-violet); }
-.un-geap-switch-tile[data-kind="audio"] { --channel: var(--studio-mint); }
-.un-geap-switch-tile[data-kind="video"] { --channel: var(--studio-rose); }
-.un-geap-switch-tile[data-kind="file"] { --channel: var(--studio-apricot); }
-.un-geap-switch-tile label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  font-size: 13px;
-  cursor: pointer;
+  gap: 8px;
+  font: 600 14px/1.4 var(--mono, monospace);
   color: var(--ink);
 }
-.un-geap-switch-tile label:has(:disabled) { cursor: default; color: var(--ink-soft); }
-.un-geap-switch-tile label:has(:disabled) svg { stroke: var(--ink-soft); }
-.un-geap-switch-tile input[type="checkbox"] {
-  appearance: none;
-  position: static;
-  opacity: 1;
-  display: block;
-  flex: none;
-  box-sizing: border-box;
-  width: 32px;
-  height: 19px;
-  border: 1px solid var(--ink-soft);
-  border-radius: 20px;
-  margin: 0 0 0 auto;
-  cursor: inherit;
-  background: radial-gradient(circle at 8px center, var(--ink-soft) 5px, transparent 6px) var(--sheet);
+.un-geap-studio .un-geap-subhead-title { color: var(--ink); font-size: 13.5px; }
+.un-geap-studio .un-geap-desc.is-ok { color: var(--un-geap-ok-fg); }
+.un-geap-studio .un-geap-desc.bad { color: var(--un-geap-danger-fg); }
+
+/* 原生多模态附件：紧凑表单复选框组，与宿主其余表单控件完全统一 */
+.un-geap-inputs-field {
+  display: grid;
+  gap: 6px;
 }
-.un-geap-switch-tile input[type="checkbox"]:checked {
-  --track: color-mix(in oklab, var(--channel) 68%, var(--ink));
-  border-color: var(--track);
-  background: radial-gradient(circle at calc(100% - 8px) center, var(--sheet) 5px, transparent 6px) var(--track);
+.un-geap-inputs-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
-.un-geap-switch-tile input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.un-geap-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
 }
-@media (forced-colors: active) {
-  .un-geap-switch-tile input[type="checkbox"] { appearance: auto; }
+.un-geap-check-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.un-geap-check-option:has(:disabled) {
+  color: var(--ink-dim);
+  cursor: default;
 }
 
+/* 回退推理档位纯文本（仅在无法定位宿主「推理强度」下拉框时显示） */
 .un-geap-tiers-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 6px;
   font-size: 12px;
   color: var(--ink-soft);
 }
 
-.un-geap-mime-list {
-  display: grid;
-  gap: 8px;
-  max-height: 220px;
-  overflow: auto;
-}
-.un-geap-format-row {
-  display: grid;
-  gap: 3px;
-  font-size: 12px;
-}
-.un-geap-format-row span {
-  font: 400 11.5px/1.6 var(--mono, monospace);
-  color: var(--ink-soft);
-}
-
-/* Panel 3: 成本与计价票据卡 */
-.un-geap-price-model {
-  font: 600 14px/1.35 var(--mono);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
+/* Panel 3: 成本与计价票据区 */
 .un-geap-price-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -716,9 +862,6 @@
   font-variant-numeric: tabular-nums;
 }
 .un-geap-no-price { padding-block: 6px; }
-.un-geap-studio .un-geap-strategy-list { border: 0; }
-.un-geap-studio .un-geap-fold { padding: 0; border: 0; background: none; }
-.un-geap-studio .un-geap-fold > summary { min-height: 26px; }
 
 .un-geap-banner {
   padding: 9px 12px;
@@ -766,6 +909,23 @@
 }
 
 /* Panel 4: Cloud Monitoring & billing */
+.un-geap-monitor-option .check {
+  min-block-size: 44px;
+  white-space: normal;
+}
+
+.un-geap-monitor-repair {
+  gap: 8px 14px;
+}
+
+.un-geap-monitor-repair:empty {
+  display: none;
+}
+
+.un-geap-root :is(.msgline, .un-geap-monitor-repair, .un-geap-monitor-option) {
+  overflow-wrap: anywhere;
+}
+
 .un-geap-root .un-geap-monitor-actions select {
   width: auto;
 }
@@ -781,38 +941,29 @@
   display: none;
 }
 
-.un-geap-monitor-result .un-geap-kv-item {
-  align-content: start;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  padding: 8px 0 2px;
-}
-
-.un-geap-monitor-result :is(.un-geap-kv-label, .un-geap-kv-sub) {
-  color: var(--ink-soft);
-}
-
+/* 统一扁平键值对账本单元格（监控与计费共用，彻底去除盒中盒） */
 .un-geap-kv-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px 16px;
+}
+
+.un-geap-kv-grid[hidden] {
+  display: none;
 }
 
 .un-geap-kv-item {
   display: grid;
-  gap: 3px;
-  padding: 9px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--sheet-2);
+  align-content: start;
+  gap: 2px;
+  padding: 8px 0 4px;
+  border-top: 1px dashed var(--line-2);
   min-width: 0;
 }
 
 .un-geap-kv-label {
   font-size: 11px;
-  color: var(--ink-dim);
+  color: var(--ink-soft);
   letter-spacing: .02em;
 }
 
@@ -836,7 +987,7 @@
 
 .un-geap-kv-sub {
   font: 11px/1.35 var(--mono);
-  color: var(--ink-dim);
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
@@ -896,35 +1047,41 @@
 /* 容器响应式断点（@container） */
 @container (max-width: 540px) {
   .un-geap-two-col,
-  .un-geap-three-col,
-  .un-geap-kv-grid,
-  .un-geap-model-bar {
+  .un-geap-kv-grid {
     grid-template-columns: 1fr;
   }
   .un-geap-root .btn {
     white-space: normal;
   }
 }
-@container (max-width: 615px) {
-  .un-geap-switch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @container (max-width: 390px) {
   .un-geap-price-grid { grid-template-columns: 1fr; gap: 8px; }
   .un-geap-quote { display: flex; justify-content: space-between; padding-inline: 0; }
   .un-geap-quote + .un-geap-quote { border: 0; }
 }
-@container (max-width: 294px) {
-  .un-geap-switch-grid { grid-template-columns: 1fr; }
-}
 
 /* 按需启用微过渡，遵循 prefers-reduced-motion */
 @media (prefers-reduced-motion: no-preference) {
   .un-geap-card,
-  .un-geap-link,
-  .un-geap-switch-tile {
+  .un-geap-link {
     transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
   }
   .un-geap-fold-caret {
     transition: transform 140ms ease-out, color 140ms ease-out;
   }
+}
+
+/* Model Studio owns multimodal switches. Hide the host's duplicate "Accept images"
+ * control (legacy switch or v0.2.29+ Yes/No select, where `.fieldrow { display: block }`
+ * otherwise overrides the DOM `hidden` attribute) inside the same connection flow. */
+.connection-flow:has(.un-geap-studio)
+  > .connection-step > .connection-section > .foldbody
+  > :is(
+    .connection-toggle,
+    [data-geap-host-image="1"],
+    .fieldrow[hidden],
+    .fieldrow:has(> select > option[value="true"]:first-child + option[value="false"]:last-child),
+    .connection-field:has(> .fieldrow > select > option[value="true"]:first-child + option[value="false"]:last-child)
+  ) {
+  display: none;
 }

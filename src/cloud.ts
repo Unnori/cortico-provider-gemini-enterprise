@@ -1,4 +1,4 @@
-import type { GoogleAuth } from './oauth.ts';
+import { GoogleAuthorizationError, type GoogleAuth } from './oauth.ts';
 import { auxiliarySignal, parseJsonText, readLimitedText, sanitizeUpstreamText } from './http.ts';
 import { locationId, platformOrigin, REGIONAL_HOST_PATTERN } from './locations.ts';
 
@@ -6,10 +6,40 @@ export { locationId, platformOrigin } from './locations.ts';
 
 type Shape = Record<string, any>;
 const HOSTS = new Set(['cloudresourcemanager.googleapis.com', 'cloudbilling.googleapis.com', 'serviceusage.googleapis.com', 'aiplatform.googleapis.com', 'monitoring.googleapis.com']);
+export const MONITORING = 'monitoring.googleapis.com';
+const USAGE = 'https://serviceusage.googleapis.com';
+export type ServiceProblem = 'auth' | 'permission' | 'quota-project' | 'unavailable' | 'throttled' | 'usage-disabled' | 'failed' | 'stale';
+export type MonitoringActivation = 'enabled' | 'already' | 'pending' | ServiceProblem;
+export type MonitoringCheck = { state: 'enabled' | 'disabled'; parent: string } | { state: ServiceProblem };
+interface DisabledService { service: string; consumer: string; }
+
+// Never use activationUrl, a message or an upstream resource name as a request target.
+function disabledService(details: Shape[]): DisabledService | undefined {
+  if (details.length !== 1) return;
+  const info = details[0];
+  if (info.domain !== 'googleapis.com' || info['@type'] !== 'type.googleapis.com/google.rpc.ErrorInfo') return;
+  const { service, consumer } = info.metadata ?? {};
+  if (typeof service !== 'string' || !/^[a-z][a-z0-9.-]{0,100}\.googleapis\.com$/.test(service)
+    || typeof consumer !== 'string' || !/^projects\/(?:[0-9]{1,20}|[a-z][a-z0-9-]{4,28}[a-z0-9])$/.test(consumer)) return;
+  return { service, consumer };
+}
+
 export class GoogleCloudError extends Error {
-  constructor(readonly status: number, message: string, readonly reason?: string) {
+  constructor(readonly status: number, message: string, readonly reason?: string, readonly disabled?: DisabledService) {
     super(`Google Cloud HTTP ${status}${message ? `: ${message}` : ''}`);
   }
+}
+function serviceProblem(error: unknown): ServiceProblem {
+  if (error instanceof GoogleAuthorizationError) return 'auth';
+  if (error instanceof GoogleCloudError) {
+    if (error.reason === 'SERVICE_DISABLED') return error.disabled?.service === 'serviceusage.googleapis.com' ? 'usage-disabled' : 'unavailable';
+    if (error.reason === 'USER_PROJECT_DENIED') return 'quota-project';
+    if (error.reason === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT') return 'auth';
+    if (error.status === 401) return 'auth';
+    if (error.status === 403) return 'permission';
+    if (error.status === 429) return 'throttled';
+  }
+  return 'unavailable';
 }
 export function projectId(value: unknown): string {
   if (typeof value !== 'string' || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(value)) throw new Error('项目 ID 须为 6–30 位小写字母、数字或连字符，以字母开头。');
@@ -22,13 +52,13 @@ export interface BillingAccountDetails extends BillingAccount { open: boolean; c
 export class GoogleCloud {
   constructor(private readonly auth: Pick<GoogleAuth, 'accessToken'> & Partial<Pick<GoogleAuth, 'status'>>, private readonly request: typeof fetch = fetch,
     private readonly pause: () => Promise<void> = () => new Promise(resolve => setTimeout(resolve, 1000))) {}
-  async json(url: string, method = 'GET', body?: unknown, quotaProject?: string, signal?: AbortSignal): Promise<Shape> {
+  async json(url: string, method = 'GET', body?: unknown, quotaProject?: string, signal?: AbortSignal, current?: () => boolean): Promise<Shape> {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password || !(HOSTS.has(parsed.hostname) || REGIONAL_HOST_PATTERN.test(parsed.hostname)))
       throw new Error('Untrusted Google Cloud endpoint');
     const session = this.auth.status?.().session;
     const check = () => {
-      if (this.auth.status?.().session !== session) throw new Error('Google 登录状态已改变，请重试。');
+      if (this.auth.status?.().session !== session || (current && !current())) throw new Error('Google 登录状态或项目已改变，请重试。');
     };
     for (let attempt = 0; attempt < 2; attempt++) {
       check();
@@ -49,14 +79,24 @@ export class GoogleCloud {
       if (!rep.ok) {
         let message = '';
         let reason: string | undefined;
+        let disabled: DisabledService | undefined;
         try {
           const error = JSON.parse(text).error;
           const rawMessage = String(error?.message ?? '');
           if (rawMessage) message = sanitizeUpstreamText(rawMessage, [token], 1500);
-          if (Array.isArray(error?.details) && error.details.some((d: unknown) =>
-            typeof d === 'object' && d !== null && 'reason' in d && d.reason === 'SERVICE_DISABLED')) reason = 'SERVICE_DISABLED';
+          if (Array.isArray(error?.details)) {
+            const infos = error.details.filter((d: Shape | null) =>
+              d?.['@type'] === 'type.googleapis.com/google.rpc.ErrorInfo' || d?.reason === 'SERVICE_DISABLED');
+            if (infos.some((d: Shape) => d.reason === 'SERVICE_DISABLED')) {
+              reason = 'SERVICE_DISABLED';
+              disabled = disabledService(infos);
+            } else if (infos.length === 1 && infos[0].domain === 'googleapis.com'
+              && ['USER_PROJECT_DENIED', 'ACCESS_TOKEN_SCOPE_INSUFFICIENT'].includes(infos[0].reason)) {
+              reason = infos[0].reason;
+            }
+          }
         } catch { /* Do not reflect arbitrary response bodies. */ }
-        throw new GoogleCloudError(rep.status, message, reason);
+        throw new GoogleCloudError(rep.status, message, reason, disabled);
       }
       return parseJsonText(text, 'Google Cloud') as Shape;
     }
@@ -83,13 +123,13 @@ export class GoogleCloud {
     const rows = await this.pages('https://cloudbilling.googleapis.com/v1/billingAccounts?pageSize=100', 'billingAccounts');
     return rows.filter(row => row.open === true && typeof row.name === 'string').map(row => ({ name: row.name, displayName: row.displayName ?? row.name }));
   }
-  async waitOperation(origin: string, api: 'v3' | 'v1', operation: Shape): Promise<Shape> {
+  async waitOperation(origin: string, api: 'v3' | 'v1', operation: Shape, valid?: () => boolean): Promise<Shape> {
     const started = Date.now(); let current = operation;
     while (!current.done) {
       if (typeof current.name !== 'string' || !/^operations\/[\w./-]+$/.test(current.name) || current.name.includes('..')) throw new Error('Invalid Google Cloud operation');
       if (Date.now() - started > 120_000) throw new Error(`操作仍在执行：${current.name}。请稍后刷新项目列表或检查项目状态。`);
       await this.pause();
-      current = await this.json(`${origin}/${api}/${current.name}`);
+      current = await this.json(`${origin}/${api}/${current.name}`, 'GET', undefined, undefined, undefined, valid);
     }
     if (current.error) throw new Error(`Google Cloud operation: ${sanitizeUpstreamText(String(current.error.message ?? 'failed'), [], 1500)}`);
     return current.response ?? {};
@@ -115,7 +155,59 @@ export class GoogleCloud {
       ...(typeof data.currencyCode === 'string' && data.currencyCode ? { currencyCode: data.currencyCode } : {}),
     };
   }
-  async setup(id: string, account: string | undefined, report: (text: string) => void): Promise<void> {
+  async inspectMonitoring(id: string, signal?: AbortSignal): Promise<MonitoringCheck> {
+    const resource = `projects/${projectId(id)}`;
+    try {
+      const reply = await this.json(`${USAGE}/v1/${resource}/services/${MONITORING}`, 'GET', undefined, undefined, signal);
+      const parent = reply.parent;
+      if (typeof parent !== 'string' || (parent !== resource && !/^projects\/[0-9]{1,20}$/.test(parent))
+        || reply.name !== `${parent}/services/${MONITORING}` || (reply.state !== 'ENABLED' && reply.state !== 'DISABLED')) {
+        return { state: 'unavailable' };
+      }
+      return { state: reply.state === 'ENABLED' ? 'enabled' : 'disabled', parent };
+    } catch (error) { return { state: serviceProblem(error) }; }
+  }
+  async enableMonitoring(id: string, current: () => boolean, expectedParent?: string): Promise<MonitoringActivation> {
+    const path = `${USAGE}/v1/projects/${projectId(id)}/services/${MONITORING}`;
+    if (!current()) return 'stale';
+    const initial = await this.inspectMonitoring(id);
+    if (!current()) return 'stale';
+    if (!('parent' in initial)) return initial.state;
+    if (expectedParent && initial.parent !== expectedParent) return 'stale';
+    if (initial.state === 'enabled') return 'already';
+    // Separate optional activation from billing/model setup. A lost receipt never implies success.
+    let submitted = false;
+    try {
+      let op = await this.json(`${path}:enable`, 'POST', {}, undefined, undefined, current);
+      submitted = true;
+      const deadline = Date.now() + 60_000;
+      const name = op.name;
+      while (op.done !== true) {
+        if (!current()) return 'stale';
+        if (typeof name !== 'string' || !/^operations\/[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,511}$/.test(name)
+          || Date.now() >= deadline) return 'pending';
+        await this.pause();
+        op = await this.json(`${USAGE}/v1/${name}`, 'GET', undefined, undefined, undefined, current);
+        if (op.name && op.name !== name) return 'pending';
+      }
+      if (!current()) return 'stale';
+      if (op.error) {
+        if (op.error.code === 7) return 'permission';
+        if (op.error.code === 8) return 'throttled';
+        if (op.error.code === 16) return 'auth';
+        return 'failed';
+      }
+      const final = await this.inspectMonitoring(id);
+      if (!current()) return 'stale';
+      if (final.state === 'auth') return 'auth';
+      return final.state === 'enabled' && final.parent === initial.parent ? 'enabled' : 'pending';
+    } catch (error) {
+      if (!current()) return 'stale';
+      const problem = serviceProblem(error);
+      return submitted && problem !== 'auth' ? 'pending' : problem;
+    }
+  }
+  async setup(id: string, account: string | undefined, report: (text: string) => void, current?: () => boolean): Promise<void> {
     projectId(id);
     const billing = await this.billing(id);
     if (account && !/^billingAccounts\/[A-Z0-9-]+$/i.test(account)) throw new Error('Invalid billing account');
@@ -124,17 +216,22 @@ export class GoogleCloud {
     if (!billing.billingEnabled) {
       if (!account) throw new Error('项目尚未启用计费，请先选择可用的计费账户。');
       report('正在关联计费账户');
-      await this.json(`https://cloudbilling.googleapis.com/v1/projects/${id}/billingInfo`, 'PUT', { billingAccountName: account });
+      await this.json(`https://cloudbilling.googleapis.com/v1/projects/${id}/billingInfo`, 'PUT', { billingAccountName: account }, undefined, undefined, current);
     }
     report('正在启用 Gemini Enterprise Agent Platform API');
-    const operation = await this.json(`https://serviceusage.googleapis.com/v1/projects/${id}/services/aiplatform.googleapis.com:enable`, 'POST', {});
-    await this.waitOperation('https://serviceusage.googleapis.com', 'v1', operation);
+    const operation = await this.json(`${USAGE}/v1/projects/${id}/services/aiplatform.googleapis.com:enable`, 'POST', {}, undefined, undefined, current);
+    await this.waitOperation(USAGE, 'v1', operation, current);
     report('Gemini Enterprise Agent Platform API 已启用');
   }
-  async check(id: string): Promise<{ billingEnabled: boolean; apiEnabled: boolean }> {
-    const billing = await this.billing(id);
-    const service = await this.json(`https://serviceusage.googleapis.com/v1/projects/${projectId(id)}/services/aiplatform.googleapis.com`);
-    return { billingEnabled: billing.billingEnabled === true, apiEnabled: service.state === 'ENABLED' };
+  async check(id: string) {
+    projectId(id);
+    const [billing, service, monitoring] = await Promise.all([
+      this.billing(id).then(b => typeof b.billingEnabled === 'boolean' ? b.billingEnabled : null, () => null),
+      this.json(`${USAGE}/v1/projects/${id}/services/aiplatform.googleapis.com`).then(
+        s => s.state === 'ENABLED' ? true : s.state === 'DISABLED' ? false : null, () => null),
+      this.inspectMonitoring(id),
+    ]);
+    return { billingEnabled: billing, apiEnabled: service, monitoring: monitoring.state };
   }
   publisherModels(id: string, location: string): Promise<Shape[]> {
     return this.pages(`${platformOrigin(location)}/v1beta1/publishers/google/models?pageSize=100&listAllVersions=true`, 'publisherModels', projectId(id));

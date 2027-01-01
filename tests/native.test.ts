@@ -11,9 +11,10 @@ import type { LLMProviderEntry } from 'cortico/core/types.ts';
 import type { StreamEvent } from 'cortico/protocol/open-responses/index.ts';
 import { GeminiEnterpriseProvider, REGION_404_COOLDOWN_MS, REGION_429_COOLDOWN_MS, REGION_STICKY_MS } from '../src/native.ts';
 import { AuthSessionChangedError, computeJitteredBackoffMs, parseServerRetryDelayMs, MODEL_429_COOLDOWN_MS, PRIORITY_RESCUE_COOLDOWN_MS } from '../src/resilience.ts';
-import { DECLARATIONS, declaredMime, inputProfile } from '../src/catalog.ts';
+import { DECLARATIONS, declaredMime, inputProfile, supportedLocationsForModel } from '../src/catalog.ts';
 import { prepareAttachments } from '../src/attachments.ts';
-import { buildGeminiBody, parseGeminiResponse } from '../src/gemini-codec.ts';
+import { buildGeminiBody, GeminiAssembly, parseGeminiResponse } from '../src/gemini-codec.ts';
+import { SignatureStore } from '../src/signatures.ts';
 import { StateStore } from '../src/state.ts';
 import GEMINI_ENTERPRISE from '../src/index.ts';
 
@@ -1237,5 +1238,224 @@ describe('model declarations and history', () => {
     expect(instance.handlesRefusedAttachments).toBe(true);
     expect(GEMINI_ENTERPRISE.accepts(entry, spec, 'application/pdf')).toBe(true);
     expect(instance.control.status().signedIn).toBe(false); expect(requests).toBe(0); await instance.stop();
+  });
+
+  it('includes official single regions for 3.8 Flash and 4 Argon and accepts x-flac / x-m4a aliases', () => {
+    expect(supportedLocationsForModel('gemini-3.8-flash')).toEqual([
+      'global', 'us', 'eu', 'northamerica-northeast1', 'asia-northeast1',
+    ]);
+    expect(supportedLocationsForModel('gemini-4-argon')).toEqual([
+      'global', 'us', 'eu', 'europe-west2', 'asia-southeast1',
+    ]);
+    expect(declaredMime(MODEL, 'audio/x-flac')).toBe(true);
+    expect(declaredMime(MODEL, 'audio/x-m4a')).toBe(true);
+  });
+
+  it('handles CONTINUATION, ignores FINISH_REASON_UNSPECIFIED mid-stream, forwards responseId/modelVersion and mid-stream usage', () => {
+    const req = responseRequest(spec, [message('user', 'Long output')]);
+    const cont = parseGeminiResponse({
+      responseId: 'resp-vertex-123',
+      modelVersion: 'gemini-helium-001',
+      candidates: [{ content: { role: 'model', parts: [{ text: 'Segment 1' }] }, finishReason: 'CONTINUATION' }],
+      usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 },
+    }, req);
+    expect(cont.response.id).toBe('resp-vertex-123');
+    expect(cont.response.model).toBe('gemini-helium-001');
+    expect(cont.response.status).toBe('incomplete');
+    expect(cont.response.incomplete_details).toEqual({ reason: 'max_output_tokens' });
+
+    const assembly = new GeminiAssembly(req);
+    const events: StreamEvent[] = [];
+    assembly.feed({
+      responseId: 'resp-stream-1',
+      modelVersion: 'gemini-4-neon-001',
+      candidates: [{ content: { role: 'model', parts: [{ text: 'Hello' }] }, finishReason: 'FINISH_REASON_UNSPECIFIED' }],
+      usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 3, totalTokenCount: 15 },
+    }, e => events.push(e));
+    // Mid-stream usage is preserved even before a final finishReason arrives.
+    expect(assembly.meters()).toMatchObject({ input: 12, output: 3, total: 15 });
+    expect(() => assembly.finish(e => events.push(e))).toThrow('finishReason');
+
+    assembly.feed({
+      candidates: [{ content: { role: 'model', parts: [{ text: ' world' }] }, finishReason: 'STOP' }],
+      usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 6, totalTokenCount: 18 },
+    }, e => events.push(e));
+    const finished = assembly.finish(e => events.push(e));
+    expect(finished.id).toBe('resp-stream-1');
+    expect(finished.model).toBe('gemini-4-neon-001');
+    expect(finished.status).toBe('completed');
+  });
+
+  it('replays parallel thoughtSignature only on calls that had one, or SKIP only on the first call when none stored, and keeps v1 payloads id-free', () => {
+    const req = responseRequest(spec, [message('user', 'Run tools')]);
+    const store = new SignatureStore();
+    const parsed = parseGeminiResponse({
+      candidates: [{
+        content: {
+          role: 'model',
+          parts: [
+            { functionCall: { id: 'upstream-call-1', name: 'tool_a', args: { a: 1 } }, thoughtSignature: 'sig-first-only' },
+            { functionCall: { id: 'upstream-call-2', name: 'tool_b', args: { b: 2 } } },
+          ],
+        },
+        finishReason: 'STOP',
+      }],
+    }, req, store);
+    const calls = parsed.response.output.filter(item => item.type === 'function_call');
+    expect(calls.map(c => c.call_id)).toEqual(['upstream-call-1', 'upstream-call-2']);
+
+    const replay: ContextRecord[] = [
+      message('user', 'Run tools'),
+      ...responseRecords(parsed.response, { instance: 'fixture', module: 'gemini-enterprise', model: MODEL, compatibilityDomain: 'fixture' }),
+      functionResult('upstream-call-1', 'res-a'),
+      functionResult('upstream-call-2', 'res-b'),
+    ];
+    const bodyWithStore = buildGeminiBody(responseRequest(spec, replay), { context: replay }, undefined, store) as any;
+    const fcParts = bodyWithStore.contents.flatMap((c: any) => c.parts).filter((p: any) => p.functionCall);
+    expect(fcParts).toHaveLength(2);
+    expect(fcParts[0].thoughtSignature).toBe('sig-first-only');
+    expect(fcParts[1]).not.toHaveProperty('thoughtSignature');
+    // Vertex AI v1 rejects `id` fields on functionCall / functionResponse.
+    expect(fcParts[0].functionCall).not.toHaveProperty('id');
+    const frParts = bodyWithStore.contents.flatMap((c: any) => c.parts).filter((p: any) => p.functionResponse);
+    expect(frParts[0].functionResponse).not.toHaveProperty('id');
+
+    // Cold process restart (empty store): attach SKIP only to the first parallel functionCall of the turn.
+    const coldBody = buildGeminiBody(responseRequest(spec, replay), { context: replay }, undefined, new SignatureStore()) as any;
+    const coldFcParts = coldBody.contents.flatMap((c: any) => c.parts).filter((p: any) => p.functionCall);
+    expect(coldFcParts[0].thoughtSignature).toBe(SignatureStore.SKIP);
+    expect(coldFcParts[1]).not.toHaveProperty('thoughtSignature');
+  });
+
+  it('honors retryWaitSignal by failing with the last 429 without dispatching backup or Priority, and honors maxRetryAfterMs', async () => {
+    const { entry, host } = fixture();
+    entry.options = { ...entry.options, fallbackModelOn429: true, escalatePriorityOn429: true };
+    const retryWait = new AbortController();
+    const send = vi.fn(async () => new Response(JSON.stringify({ error: { message: 'Busy' } }), { status: 429 }));
+    vi.stubGlobal('fetch', send);
+    const client = new GeminiEnterpriseProvider(() => entry, host, { accessToken: async () => 'fixture' }, {
+      sleep: async (_ms, signal) => { retryWait.abort(); signal?.throwIfAborted(); },
+    });
+    const req = responseRequest({ ...spec, model: 'gemini-4-neon' }, [message('user', 'hi')]);
+    await expect(client.respond(req, { retryWaitSignal: retryWait.signal }))
+      .rejects.toMatchObject({ status: 429, attempts: [{ status: 429 }] });
+    expect(send).toHaveBeenCalledOnce();
+
+    // maxRetryAfterMs caps a long 55s RetryInfo delay so retry proceeds within the operator cap.
+    const sleeps: number[] = [];
+    let attemptCount = 0;
+    vi.stubGlobal('fetch', async () => {
+      if (++attemptCount === 1) {
+        return new Response(JSON.stringify({ error: { details: [{ retryDelay: '55s' }] } }), { status: 429 });
+      }
+      return new Response(JSON.stringify(payload([{ text: 'Recovered within cap.' }])));
+    });
+    const cappedEntry: LLMProviderEntry = { ...entry, options: { project: 'fixture-project', location: 'global' } };
+    const cappedClient = new GeminiEnterpriseProvider(() => cappedEntry, host, { accessToken: async () => 'fixture' }, {
+      sleep: async ms => { sleeps.push(ms); }, random: () => 0.5,
+    });
+    const ok = await cappedClient.respond(req, { maxRetryAfterMs: 2000 });
+    expect(ok.response.output.some(item => item.type === 'message')).toBe(true);
+    expect(sleeps).toEqual([2000]);
+  });
+
+  it('does not refresh OAuth or retry on HTTP 403 when the login session has not changed', async () => {
+    const { entry, host } = fixture();
+    let refreshes = 0;
+    const send = vi.fn(async () => new Response(JSON.stringify({ error: { message: 'IAM permission denied' } }), { status: 403 }));
+    vi.stubGlobal('fetch', send);
+    const client = new GeminiEnterpriseProvider(() => entry, host, {
+      status: () => ({ signedIn: true, session: 'same-session' }),
+      accessToken: async (force?: boolean) => { if (force) refreshes++; return 'fixture-token'; },
+    });
+    await expect(client.respond(responseRequest(spec, [message('user', 'hi')]))).rejects.toMatchObject({ status: 403 });
+    expect(refreshes).toBe(0);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('keeps cooling fallback regions viable when the sole fresh region returns 404, and filters Priority rescue by model locations', async () => {
+    const { entry, host } = fixture();
+    const failoverEntry: LLMProviderEntry = {
+      ...entry,
+      spec: { model: 'gemini-4-hydrogen', thinking: true, maxTokens: 512 },
+      options: { project: 'fixture-project', location: 'global', failoverOn429: true, failoverLocations: ['us-central1'] },
+    };
+    const hydrogenSpec = { model: 'gemini-4-hydrogen', thinking: true, maxTokens: 512 };
+    let now = 2_000_000;
+    let phase = 1;
+    const hitUrls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      hitUrls.push(url);
+      if (phase === 1) {
+        if (url.includes('/locations/global/')) return new Response('Busy', { status: 429 });
+        return new Response(JSON.stringify(payload([{ text: 'OK from us-central1' }])));
+      }
+      if (url.includes('/locations/us-central1/')) return new Response('Not deployed', { status: 404 });
+      return new Response(JSON.stringify(payload([{ text: 'Recovered on cooling global' }])));
+    });
+    const client = new GeminiEnterpriseProvider(() => failoverEntry, host, { accessToken: async () => 'fixture' }, {
+      cooldownMs: 30_000, stickyMs: 60_000, primaryGraceRetries: 0, now: () => now, sleep: async ms => { now += ms; },
+    });
+    const req = responseRequest(hydrogenSpec, [message('user', 'hi')]);
+    // Phase 1: global gets 429 cooldown, us-central1 succeeds and becomes sticky (sole fresh region).
+    await client.respond(req, { nativeSpec: hydrogenSpec });
+    // Phase 2: while global is still cooling and us-central1 is the ONLY fresh region, us-central1 returns 404 -> falls back to global.
+    hitUrls.length = 0;
+    now += 2_000;
+    phase = 2;
+    const res = await client.respond(req, { nativeSpec: hydrogenSpec });
+    expect(res.response.output.some(item => item.type === 'message')).toBe(true);
+    expect(hitUrls.some(url => url.includes('/locations/us-central1/'))).toBe(true);
+    expect(hitUrls.at(-1)).toContain('/locations/global/');
+
+    // Priority rescue must not target 'eu' on gemini-helium (only supports global/us).
+    const heliumCalls: Array<{ url: string; priority: string | null }> = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      heliumCalls.push({ url, priority: new Headers(init.headers).get('x-vertex-ai-llm-shared-request-type') });
+      return new Response('Busy', { status: 429 });
+    });
+    const heliumEntry: LLMProviderEntry = {
+      ...entry,
+      spec: { model: 'gemini-helium', thinking: true },
+      options: { project: 'fixture-project', location: 'eu', escalatePriorityOn429: true, failoverOn429: false },
+    };
+    const heliumClient = new GeminiEnterpriseProvider(() => heliumEntry, host, { accessToken: async () => 'fixture' }, {
+      sleep: async () => {}, max429Attempts: 2,
+    });
+    await expect(heliumClient.respond(responseRequest({ model: 'gemini-helium', thinking: true }, [message('user', 'hi')])))
+      .rejects.toMatchObject({ status: 429 });
+    expect(heliumCalls.every(c => c.priority === null)).toBe(true);
+  });
+
+  it('routes backup model to a supported region only when failoverOn429 is enabled, preserving data residency otherwise', async () => {
+    const { entry, host } = fixture();
+    const hitUrls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      hitUrls.push(url);
+      if (url.includes('/models/gemini-4-neon:')) return new Response('Busy', { status: 429 });
+      return new Response(JSON.stringify(payload([{ text: 'Backup OK' }])));
+    });
+    const neonSpec = { model: 'gemini-4-neon', thinking: true };
+    const req = responseRequest(neonSpec, [message('user', 'hi')]);
+
+    // With failoverOn429 enabled: primary on eu -> backup gemini-helium (supports global/us) switches to global.
+    const crossRegionEntry: LLMProviderEntry = {
+      ...entry,
+      spec: neonSpec,
+      options: { project: 'fixture-project', location: 'eu', failoverOn429: true, fallbackModelOn429: true, fallbackModel: 'gemini-helium' },
+    };
+    const clientA = new GeminiEnterpriseProvider(() => crossRegionEntry, host, { accessToken: async () => 'fixture' }, { sleep: async () => {} });
+    await clientA.respond(req, { nativeSpec: neonSpec });
+    expect(hitUrls.at(-1)).toContain('/locations/global/publishers/google/models/gemini-helium:');
+
+    // With failoverOn429 disabled: keep strict data residency on eu.
+    hitUrls.length = 0;
+    const strictEntry: LLMProviderEntry = {
+      ...crossRegionEntry,
+      options: { ...crossRegionEntry.options, failoverOn429: false },
+    };
+    const clientB = new GeminiEnterpriseProvider(() => strictEntry, host, { accessToken: async () => 'fixture' }, { sleep: async () => {} });
+    await clientB.respond(req, { nativeSpec: neonSpec });
+    expect(hitUrls.at(-1)).toContain('/locations/eu/publishers/google/models/gemini-helium:');
   });
 });

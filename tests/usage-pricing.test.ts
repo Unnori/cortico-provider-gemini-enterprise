@@ -5,6 +5,7 @@ import { quotePrices } from 'cortico/providers/pricebook.ts';
 import { message } from 'cortico/protocol/open-responses/context.ts';
 import { responseRequest } from 'cortico/protocol/open-responses/context-helpers.ts';
 import { parseGeminiResponse } from '../src/gemini-codec.ts';
+import { clearLivePricingCatalog, setLivePricingCatalog } from '../src/pricing.ts';
 import GEMINI_ENTERPRISE from '../src/index.ts';
 
 const spec = { model: 'gemini-4-hydrogen', thinking: true };
@@ -98,5 +99,58 @@ describe('Gemini usage to host pricing', () => {
     const standardCharges = priceUsage(downgraded.meters, quotes, downgraded.serviceTier);
     expect(standardCharges[0].missing).toEqual([]);
     expect(standardCharges[0].amount).toBeCloseTo((15 * 1.5 + 5 * 0.075 + 6 * 7.5) / 1e6, 12);
+  });
+
+  it('bills thoughts-only responses when candidatesTokenCount is omitted as proto3 zero and includes toolUsePromptTokenCount in input', () => {
+    const thoughtsOnly = priced({ promptTokenCount: 20, thoughtsTokenCount: 50, totalTokenCount: 70 });
+    expect(thoughtsOnly.meters).toMatchObject({ input: 20, output: 50, reasoning: 50, cachedInput: 0, uncachedInput: 20 });
+    expect(thoughtsOnly.charges[0].missing).toEqual([]);
+    expect(thoughtsOnly.charges[0].amount).toBeCloseTo((20 * 1.5 + 50 * 7.5) / 1e6, 12);
+
+    const withToolUse = priced({ promptTokenCount: 20, toolUsePromptTokenCount: 10, candidatesTokenCount: 4, totalTokenCount: 34 });
+    expect(withToolUse.meters).toMatchObject({ input: 30, output: 4, uncachedInput: 30, cachedInput: 0 });
+    expect(withToolUse.charges[0].amount).toBeCloseTo((30 * 1.5 + 4 * 7.5) / 1e6, 12);
+  });
+
+  it('applies > 200K inputBands above 200,000 input tokens for both Standard and Priority tiers', () => {
+    setLivePricingCatalog({
+      'gemini-3.1-pro-preview': {
+        checkedAt: '2026-12-25',
+        multimodalInput: true,
+        global: { input: 2, output: 12, cachedInput: 0.2 },
+        priorityGlobal: { input: 3.6, output: 21.6, cachedInput: 0.36 },
+        over200k: {
+          global: { input: 4, output: 18, cachedInput: 0.4 },
+          priorityGlobal: { input: 7.2, output: 32.4, cachedInput: 0.72 },
+        },
+      },
+    }, '2026-12-25', Date.now());
+    try {
+      const proSpec = { model: 'gemini-3.1-pro-preview', thinking: true };
+      const proEntry: LLMProviderEntry = { ...entry, spec: proSpec, serviceTier: 'priority' };
+      const req = responseRequest(proSpec, [message('user', 'Long prompt')]);
+      const quoteAt = { startedAt: '2026-12-25T12:00:00Z', requestedServiceTier: 'priority' };
+      const quotes = quotePrices(proEntry, req, quoteAt, GEMINI_ENTERPRISE.prices(proEntry, req, quoteAt));
+
+      // Exactly 200,000 input tokens stays in <= 200K band.
+      const at200k = parseGeminiResponse({
+        candidates: [{ content: { role: 'model', parts: [{ text: 'OK' }] }, finishReason: 'STOP' }],
+        usageMetadata: { promptTokenCount: 200_000, candidatesTokenCount: 1000, totalTokenCount: 201_000, trafficType: 'ON_DEMAND' },
+      }, req);
+      expect(priceUsage(at200k.meters, quotes, 'standard')[0].amount)
+        .toBeCloseTo((200_000 * 2 + 1000 * 12) / 1e6, 10);
+
+      // 200,001 input tokens switches to > 200K band for Standard and Priority alike.
+      const over200k = parseGeminiResponse({
+        candidates: [{ content: { role: 'model', parts: [{ text: 'OK' }] }, finishReason: 'STOP' }],
+        usageMetadata: { promptTokenCount: 200_001, cachedContentTokenCount: 50_000, candidatesTokenCount: 1000, totalTokenCount: 201_001, trafficType: 'ON_DEMAND_PRIORITY' },
+      }, req);
+      expect(priceUsage(over200k.meters, quotes, 'priority')[0].amount)
+        .toBeCloseTo((150_001 * 7.2 + 50_000 * 0.72 + 1000 * 32.4) / 1e6, 10);
+      expect(priceUsage(over200k.meters, quotes, 'standard')[0].amount)
+        .toBeCloseTo((150_001 * 4 + 50_000 * 0.4 + 1000 * 18) / 1e6, 10);
+    } finally {
+      clearLivePricingCatalog();
+    }
   });
 });

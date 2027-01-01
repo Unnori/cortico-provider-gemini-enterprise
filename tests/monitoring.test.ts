@@ -17,6 +17,62 @@ const standardLimit = { limit_type: 'TIER_1_LIMIT', limit_unit: 'TPS' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 describe('Google Cloud Monitoring', () => {
+  it.each([
+    ['projects/123', 'monitoring.googleapis.com', 'DISABLED', 'disabled'],
+    ['projects/fixture-project', 'monitoring.googleapis.com', 'DISABLED', 'disabled'],
+    ['projects/123', 'monitoring.googleapis.com', 'ENABLED', 'propagating'],
+    ['projects/456', 'monitoring.googleapis.com', 'DISABLED', 'other-project'],
+    ['projects/123', 'aiplatform.googleapis.com', 'DISABLED', 'other-service'],
+    ['projects/123?x=1', 'monitoring.googleapis.com', 'DISABLED', 'unverified'],
+    [undefined, 'monitoring.googleapis.com', 'DISABLED', 'unverified'],
+    ['projects/123', 'monitoring.googleapis.com', 'INVALID', 'unavailable'],
+  ])('cross-checks consumer %s and service %s with state %s', async (consumer, service, state, expected) => {
+    const calls: string[] = [];
+    const cloud = new GoogleCloud(auth, async (input, init) => {
+      const url = new URL(String(input));
+      calls.push(`${init?.method} ${url.hostname}${url.pathname}`);
+      if (url.hostname === 'serviceusage.googleapis.com') {
+        return json({ name: 'projects/123/services/monitoring.googleapis.com', parent: 'projects/123', state });
+      }
+      return json({ error: { message: 'private', details: [{
+        '@type': 'type.googleapis.com/google.rpc.ErrorInfo', domain: 'googleapis.com', reason: 'SERVICE_DISABLED',
+        metadata: { service, consumer, activationUrl: 'https://untrusted.invalid/' },
+      }] } }, 403);
+    });
+    const result = await new CloudMonitoring(cloud).read(project, model, 1);
+    expect(result.diagnosis?.state).toBe(expected);
+    expect(JSON.stringify(result)).not.toMatch(/private|untrusted|projects\/456/);
+    const metrics = `GET monitoring.googleapis.com/v3/projects/${project}/timeSeries`;
+    const inspect = `GET serviceusage.googleapis.com/v1/projects/${project}/services/monitoring.googleapis.com`;
+    expect(calls).toEqual([metrics, metrics, metrics, ...(['other-service', 'unverified'].includes(expected!) ? [] : [inspect])]);
+  });
+
+  it.each([['USER_PROJECT_DENIED', 'quota-project'], ['ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'auth']])(
+    'distinguishes %s from a missing metric read permission', async (reason, expected) => {
+      const cloud = new GoogleCloud(auth, async () => json({ error: { details: [{
+        '@type': 'type.googleapis.com/google.rpc.ErrorInfo', domain: 'googleapis.com', reason,
+      }] } }, 403));
+      const result = await new CloudMonitoring(cloud).read(project, model, 1);
+      expect(result.issues).toEqual({ limits: expected, throughput: expected, requests: expected });
+      expect(result.diagnosis).toBeUndefined();
+    });
+
+  it('rejects multiple ErrorInfo records and partial successes as activation evidence', async () => {
+    const detail = { '@type': 'type.googleapis.com/google.rpc.ErrorInfo', domain: 'googleapis.com', reason: 'SERVICE_DISABLED',
+      metadata: { service: 'monitoring.googleapis.com', consumer: 'projects/123' } };
+    for (const partial of [false, true]) {
+      let calls = 0;
+      const cloud = new GoogleCloud(auth, async () => {
+        calls++;
+        if (partial && calls === 1) return json({});
+        return json({ error: { details: partial ? [detail] : [detail, detail] } }, 403);
+      });
+      const result = await new CloudMonitoring(cloud).read(project, model, 1);
+      expect(result.diagnosis).toEqual({ state: 'unverified' });
+      expect(calls).toBe(3);
+    }
+  });
+
   it('queries the selected project and model with OAuth, uses the latest gauge, and combines minute deltas across pages', async () => {
     const calls: { url: URL; init?: RequestInit }[] = [];
     const cloud = new GoogleCloud(auth, async (input, init) => {
@@ -156,5 +212,46 @@ describe('Google Cloud Monitoring', () => {
     await expect(source.read(project, 'gemini-x" OR project = "other', 1)).rejects.toThrow();
     await expect(cloud.json('https://monitoring.googleapis.com.example.com/v3/')).rejects.toThrow('Untrusted');
     expect(token).not.toHaveBeenCalled();
+  });
+
+  it('accepts finite non-negative doubleValue points and avoids caching snapshots with issues', async () => {
+    let calls = 0;
+    const source = new CloudMonitoring({
+      json: async input => {
+        calls++;
+        const filter = new URL(String(input)).searchParams.get('filter')!;
+        if (calls <= 3) {
+          return { executionErrors: [{ message: 'transient backend failure' }] };
+        }
+        if (filter.includes('paygo_limit')) {
+          return {
+            timeSeries: [{
+              metric: { labels: { shared_request_type: 'standard', ...standardLimit } },
+              points: [{ interval: { endTime: new Date(end).toISOString() }, value: { doubleValue: 1234.5 } }],
+            }],
+          };
+        }
+        return {};
+      },
+    }, () => end);
+
+    const failed = await source.read(project, model, 1);
+    expect(failed.issues).toEqual({ limits: 'partial', throughput: 'partial', requests: 'partial' });
+    // Immediate retry must NOT reuse the failed snapshot from the 1-minute cache.
+    const recovered = await source.read(project, model, 1);
+    expect(recovered.issues).toEqual({});
+    expect(recovered.limits.standard?.value).toBe(1234.5);
+    expect(calls).toBe(6);
+
+    // Invalid doubleValue (negative / non-finite / string) is still rejected as partial.
+    const bad = new CloudMonitoring({
+      json: async () => ({
+        timeSeries: [{
+          metric: { labels: { shared_request_type: 'standard', ...standardLimit } },
+          points: [{ interval: { endTime: new Date(end).toISOString() }, value: { doubleValue: -0.5 } }],
+        }],
+      }),
+    }, () => end);
+    expect((await bad.read(project, model, 1)).issues.limits).toBe('partial');
   });
 });

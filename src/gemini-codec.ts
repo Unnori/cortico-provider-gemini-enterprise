@@ -102,10 +102,17 @@ export function buildGeminiBody(request: Request, options: GenerateOptions, medi
     }
     if (message.role === 'assistant') {
       const parts = partsOf(message.content);
-      for (const call of (message.tool_calls ?? []) as Shape[]) {
-        // Gemini 3+ rejects a replayed functionCall without a signature; the store replays the real one
-        // and falls back to the validator-skip value for calls it never saw (older history, a restart).
-        const signature = signatures?.replay(typeof call.id === 'string' ? call.id : undefined);
+      const toolCalls = (message.tool_calls ?? []) as Shape[];
+      // Gemini 3+ attaches thoughtSignature to the first parallel functionCall (or per-call);
+      // preserve every stored signature and only use the validator-skip fallback on the first call
+      // of a turn when no call in that turn has a stored signature.
+      const hasStoredSignature = Boolean(signatures)
+        && toolCalls.some(call => Boolean(signatures?.get(typeof call.id === 'string' ? call.id : undefined)));
+      for (let i = 0; i < toolCalls.length; i++) {
+        const call = toolCalls[i];
+        const callId = typeof call.id === 'string' ? call.id : undefined;
+        const stored = signatures?.get(callId);
+        const signature = stored ?? (!hasStoredSignature && signatures && i === 0 ? SignatureStore.SKIP : undefined);
         parts.push({
           functionCall: { name: call.function?.name, args: parseArguments(call.function?.arguments) },
           ...(signature ? { thoughtSignature: signature } : {}),
@@ -173,6 +180,7 @@ function parseArguments(raw: unknown): unknown {
 const FINISH_REASONS: Readonly<Record<string, string>> = {
   STOP: 'stop',
   MAX_TOKENS: 'length',
+  CONTINUATION: 'length',
   SAFETY: 'content_filter',
   RECITATION: 'content_filter',
   BLOCKLIST: 'content_filter',
@@ -187,16 +195,22 @@ function chatUsage(raw: Shape | null | undefined): Record<string, unknown> | und
   if (!raw) return undefined;
   const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
   const prompt = number(raw.promptTokenCount);
-  const candidates = number(raw.candidatesTokenCount);
+  const toolUsePrompt = raw.toolUsePromptTokenCount == null ? 0 : number(raw.toolUsePromptTokenCount);
+  const effectivePrompt = prompt === null || toolUsePrompt === null ? null : prompt + toolUsePrompt;
   const thoughts = number(raw.thoughtsTokenCount);
+  // Implicit-presence int32 in proto3: omitted/null candidatesTokenCount means 0 when usage has prompt or thoughts.
+  const candidates = raw.candidatesTokenCount == null
+    ? (effectivePrompt !== null || thoughts !== null ? 0 : null)
+    : number(raw.candidatesTokenCount);
   // This is an implicit-presence int32 in Google's proto: ProtoJSON omits zero and treats null as unset.
   const cached = raw.cachedContentTokenCount == null ? 0 : number(raw.cachedContentTokenCount);
+  const total = number(raw.totalTokenCount);
   return {
-    ...(prompt === null ? {} : { prompt_tokens: prompt }),
+    ...(effectivePrompt === null ? {} : { prompt_tokens: effectivePrompt }),
     ...(candidates === null ? {} : { completion_tokens: candidates + (thoughts ?? 0) }),
     ...(thoughts === null ? {} : { completion_tokens_details: { reasoning_tokens: thoughts } }),
-    ...(number(raw.totalTokenCount) !== null ? { total_tokens: raw.totalTokenCount }
-      : prompt === null || candidates === null ? {} : { total_tokens: prompt + candidates + (thoughts ?? 0) }),
+    ...(total !== null ? { total_tokens: total }
+      : effectivePrompt === null || candidates === null ? {} : { total_tokens: effectivePrompt + candidates + (thoughts ?? 0) }),
     ...(cached === null ? {} : { prompt_tokens_details: { cached_tokens: cached } }),
   };
 }
@@ -222,6 +236,7 @@ export function mapTrafficTypeToServiceTier(value: unknown): string | null {
 export class GeminiAssembly implements ResponseAssembly {
   private readonly inner: ChatResponseAssembly;
   private calls = 0;
+  private readonly seenCallIds = new Set<string>();
   private finishReason: string | null = null;
   private resolvedServiceTier: string | null = null;
 
@@ -234,15 +249,19 @@ export class GeminiAssembly implements ResponseAssembly {
     if (!chunk || typeof chunk !== 'object') throw new Error('Invalid Gemini chunk');
     if (chunk.error) throw new StreamErrorEvent(JSON.stringify(chunk.error));
     if (chunk.promptFeedback?.blockReason) throw new StreamErrorEvent(`Gemini blocked prompt: ${chunk.promptFeedback.blockReason}`);
+    const meta: { id?: string; model?: string } = {
+      ...(typeof chunk.responseId === 'string' && chunk.responseId ? { id: chunk.responseId } : {}),
+      ...(typeof chunk.modelVersion === 'string' && chunk.modelVersion ? { model: chunk.modelVersion } : {}),
+    };
     const candidate = (chunk.candidates ?? [])[0] as Shape | undefined;
     const tier = mapTrafficTypeToServiceTier(chunk.usageMetadata?.trafficType);
     if (tier) this.resolvedServiceTier = tier;
     const usage = chatUsage(chunk.usageMetadata);
     if (!candidate) {
-      if (usage) this.inner.feed({ usage, choices: [{ delta: {} }] }, emit);
+      if (usage) this.inner.feed({ ...meta, usage, choices: [{ delta: {} }] }, emit);
       return;
     }
-    if (typeof candidate.finishReason === 'string') {
+    if (typeof candidate.finishReason === 'string' && candidate.finishReason && candidate.finishReason !== 'FINISH_REASON_UNSPECIFIED') {
       const reason = FINISH_REASONS[candidate.finishReason];
       if (!reason) throw new StreamErrorEvent(`Gemini generation ended with ${candidate.finishReason}`);
       this.finishReason = reason;
@@ -251,21 +270,26 @@ export class GeminiAssembly implements ResponseAssembly {
     for (const part of parts) {
       if (part.inlineData || part.fileData) throw new StreamErrorEvent('此 Provider 当前只接收文本与工具输出，模型返回了媒体内容。');
       if (typeof part.text === 'string' && part.text) {
-        this.inner.feed({ choices: [{ delta: part.thought === true ? { reasoning_content: part.text } : { content: part.text } }] }, emit);
+        this.inner.feed({ ...meta, choices: [{ delta: part.thought === true ? { reasoning_content: part.text } : { content: part.text } }] }, emit);
       }
       if (part.functionCall) {
         const index = this.calls++;
-        const id = `call_${index}_${crypto.randomUUID().slice(0, 8)}`;
+        const upstreamId = typeof part.functionCall.id === 'string' && part.functionCall.id.trim() ? part.functionCall.id : '';
+        const id = upstreamId && !this.seenCallIds.has(upstreamId) ? upstreamId : `call_${index}_${crypto.randomUUID().slice(0, 8)}`;
+        this.seenCallIds.add(id);
         // Remember the signature under the id the framework will keep, so the next request can replay it.
         this.signatures?.set(id, part.thoughtSignature ?? part.functionCall?.thoughtSignature);
         this.inner.feed({
+          ...meta,
           choices: [{ delta: { tool_calls: [{ index, id,
             function: { name: String(part.functionCall.name ?? ''), arguments: JSON.stringify(part.functionCall.args ?? {}) } }] } }],
         }, emit);
       }
     }
     if (this.finishReason) {
-      this.inner.feed({ ...(usage ? { usage } : {}), choices: [{ delta: {}, finish_reason: this.finishReason }] }, emit);
+      this.inner.feed({ ...meta, ...(usage ? { usage } : {}), choices: [{ delta: {}, finish_reason: this.finishReason }] }, emit);
+    } else if (usage) {
+      this.inner.feed({ ...meta, usage, choices: [{ delta: {} }] }, emit);
     }
   }
 

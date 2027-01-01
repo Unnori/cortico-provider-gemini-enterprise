@@ -30,6 +30,8 @@ export interface ModelPricing {
   baseGlobalRates?: TokenRates;
   /** Account credits, negotiated discounts and taxes are deliberately excluded. */
   rates?: TokenRates;
+  /** Published > 200K input token band rates when distinct from <= 200K rates. */
+  over200kRates?: TokenRates;
   promotion?: { kind: 'credits-back'; endsAt: string; rates: TokenRates };
   reason?: 'unknown-model' | 'invalid-location' | 'invalid-date' | 'historical-date';
   /** Language-neutral facts for the panel to localize. */
@@ -42,6 +44,12 @@ export interface DeclaredPrice {
   regional?: TokenRates;
   priorityGlobal?: TokenRates;
   priorityRegional?: TokenRates;
+  over200k?: {
+    global?: TokenRates;
+    regional?: TokenRates;
+    priorityGlobal?: TokenRates;
+    priorityRegional?: TokenRates;
+  };
   checkedAt?: string;
   promotion?: {
     endsAt: string;
@@ -115,7 +123,7 @@ const PRICES: Readonly<Record<string, DeclaredPrice>> = {
     priorityRegional: { input: 11.88, output: 59.4, cachedInput: 0.594 },
   },
   'gemini-helium': {
-    checkedAt: '2026-12-21',
+    checkedAt: '2026-12-21', multimodalInput: true,
     global: { input: 1.5, output: 7.5, cachedInput: 0.075 },
     regional: { input: 1.65, output: 8.25, cachedInput: 0.0825 },
     priorityGlobal: { input: 2.7, output: 13.5, cachedInput: 0.135 },
@@ -177,6 +185,22 @@ function rateRules(rates: TokenRates): PriceDefinition['rules'] {
   ];
 }
 
+function ratesDiffer(a: TokenRates, b: TokenRates): boolean {
+  return a.input !== b.input || a.output !== b.output || a.cachedInput !== b.cachedInput;
+}
+
+function priceSchedule(
+  rates: TokenRates,
+  over200k?: TokenRates,
+): { rules: PriceDefinition['rules']; inputBands?: PriceDefinition['inputBands'] } {
+  return {
+    rules: rateRules(rates),
+    ...(over200k && ratesDiffer(rates, over200k)
+      ? { inputBands: [{ from: 200_001, rules: rateRules(over200k) }] }
+      : {}),
+  };
+}
+
 function roundFactor(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -211,6 +235,12 @@ export function modelPricing(
   if (!selectedRates) return { ...result, reason: 'unknown-model' };
   result.status = 'available';
   result.rates = { ...selectedRates };
+  const over200kSelected = tier === 'priority'
+    ? (isGlobal ? declared.over200k?.priorityGlobal : declared.over200k?.priorityRegional)
+    : (isGlobal ? declared.over200k?.global : declared.over200k?.regional);
+  if (over200kSelected && ratesDiffer(selectedRates, over200kSelected)) {
+    result.over200kRates = { ...over200kSelected };
+  }
   result.baseGlobalRates = { ...declared.global };
   const standard = isGlobal ? declared.global : declared.regional;
   if (standard && standard.input > 0 && declared.global.input > 0) {
@@ -251,10 +281,10 @@ export function providerPrices(
       currency: standard.currency,
       basis: 'marginal',
       source: `${standard.source} (checked ${standard.checkedAt}; ${location}; priority/standard on-demand; before account credits)`,
-      rules: rateRules(standard.rates),
+      ...priceSchedule(standard.rates, standard.over200kRates),
       serviceTiers: {
-        standard: { rules: rateRules(standard.rates) },
-        priority: { rules: rateRules(priority.rates) },
+        standard: priceSchedule(standard.rates, standard.over200kRates),
+        priority: priceSchedule(priority.rates, priority.over200kRates),
       },
     }];
   }
@@ -263,6 +293,6 @@ export function providerPrices(
     currency: standard.currency,
     basis: 'marginal',
     source: `${standard.source} (checked ${standard.checkedAt}; ${location}; standard on-demand; before account credits)`,
-    rules: rateRules(standard.rates),
+    ...priceSchedule(standard.rates, standard.over200kRates),
   }];
 }

@@ -1,7 +1,7 @@
 import type { WebUiPanel } from 'cortico/web/shared/client-panel.ts';
 import { onEntryChanged, onSessionCleared } from './session-bus.ts';
 import { createClientI18n } from './i18n.ts';
-import { makeExtLink, makeKvItem, makePill } from './ui-kit.ts';
+import { makeExtLink, makeInfoTip, makeKvItem, makePill } from './ui-kit.ts';
 import { monitoringCard } from './monitoring-card.ts';
 
 interface BillingStatus {
@@ -28,27 +28,29 @@ export const balancePanel: WebUiPanel = {
     const i18n = createClientI18n(ctx.language);
     root.classList.add('un-geap-root');
 
-    const card = ui.h('section', 'un-geap-card is-ticket');
+    const card = ui.h('section', 'un-geap-card');
     const head = ui.h('div', 'un-geap-card-head');
     const headMain = ui.h('div', 'un-geap-head-main');
-    const title = ui.h('div', 'un-geap-card-title', i18n.t('ui.balance.title'));
-    const desc = ui.h('p', 'un-geap-desc', i18n.t('ui.balance.desc'));
+    const title = ui.h('div', 'un-geap-card-title');
+    const titleText = document.createTextNode(i18n.t('ui.balance.title'));
+    const balanceTip = makeInfoTip(ui, i18n.t('ui.balance.tipLabel'), i18n.t('ui.balance.hint'), signal);
+    title.append(titleText, balanceTip.el);
+    const desc = ui.h('p', 'un-geap-desc', i18n.t('ui.balance.shortDesc'));
     headMain.append(title, desc);
     const headRight = ui.h('div', 'un-geap-badges');
     const refresh = ui.button(i18n.t('ui.balance.readBtn'), {
       size: 'sm',
       onClick: () => { void show(); },
     });
-    headRight.append(makePill(ui, i18n.t('ui.balance.notQueried'), 'plain'), refresh);
+    headRight.append(refresh);
     head.append(headMain, headRight);
 
-    const divider = ui.h('hr', 'un-geap-divider');
+    const statusNote = ui.h('p', 'un-geap-desc');
+    statusNote.hidden = true;
     const grid = ui.h('div', 'un-geap-kv-grid');
-    grid.append(
-      makeKvItem(ui, i18n.t('ui.balance.remainingLabel'), i18n.t('ui.balance.notExposed'), { muted: true }),
-      makeKvItem(ui, i18n.t('ui.balance.billingStatusLabel'), i18n.t('ui.balance.clickToRead'), { muted: true }),
-    );
+    grid.hidden = true;
 
+    const divider = ui.h('hr', 'un-geap-divider');
     const links = ui.rowbar();
     const creditsLink = makeExtLink(ui, i18n.t('ui.balance.creditsLink'), 'https://console.cloud.google.com/billing/credits');
     const reportsLink = makeExtLink(ui, i18n.t('ui.balance.reportsLink'), 'https://console.cloud.google.com/billing/reports');
@@ -56,10 +58,9 @@ export const balancePanel: WebUiPanel = {
     const usageTierLink = makeExtLink(ui, i18n.t('ui.balance.usageTierLink'), 'https://console.cloud.google.com/agent-platform/dashboard');
     links.append(creditsLink, reportsLink, budgetsLink, usageTierLink);
 
-    const hint = ui.h('p', 'un-geap-desc', i18n.t('ui.balance.hint'));
     const message = ui.msgline();
 
-    card.append(head, divider, grid, links, hint);
+    card.append(head, statusNote, grid, divider, links);
     root.append(monitoringCard(ctx, name), card, message);
     let billingRevision = 0;
 
@@ -80,15 +81,19 @@ export const balancePanel: WebUiPanel = {
     function resetView(signedOut: boolean) {
       billingRevision++;
       refresh.disabled = false;
-      card.classList.remove('is-ready');
+      card.classList.remove('is-ready', 'is-warn', 'is-danger');
       creditsLink.href = 'https://console.cloud.google.com/billing/credits';
       reportsLink.href = 'https://console.cloud.google.com/billing/reports';
       budgetsLink.href = 'https://console.cloud.google.com/billing/budgets';
       usageTierLink.href = 'https://console.cloud.google.com/agent-platform/dashboard';
-      headRight.replaceChildren(makePill(ui, i18n.t(signedOut ? 'ui.balance.pillSignedOut' : 'ui.balance.notQueried'), 'plain'), refresh);
-      grid.replaceChildren(
-        makeKvItem(ui, i18n.t('ui.balance.statusLabel'), i18n.t(signedOut ? 'ui.balance.signInFirst' : 'ui.balance.clickToRead'), { muted: true }),
+      headRight.replaceChildren(
+        ...(signedOut ? [makePill(ui, i18n.t('ui.balance.pillSignedOut'), 'plain')] : []),
+        refresh,
       );
+      grid.replaceChildren();
+      grid.hidden = true;
+      statusNote.textContent = signedOut ? i18n.t('ui.balance.signInFirst') : '';
+      statusNote.hidden = !signedOut;
       message.textContent = '';
       message.classList.remove('bad');
     }
@@ -111,10 +116,11 @@ export const balancePanel: WebUiPanel = {
         if (signal.aborted || current !== billingRevision) return;
         i18n.applyOverlay(state.localeOverlay);
 
-        title.textContent = i18n.t('ui.balance.title');
-        desc.textContent = i18n.t('ui.balance.desc');
+        titleText.textContent = i18n.t('ui.balance.title');
+        desc.textContent = i18n.t('ui.balance.shortDesc');
+        balanceTip.setLabel(i18n.t('ui.balance.tipLabel'));
+        balanceTip.setText(i18n.t('ui.balance.hint'));
         refresh.textContent = i18n.t('ui.balance.readBtn');
-        hint.textContent = i18n.t('ui.balance.hint');
         updateExtLinkLabel(creditsLink, i18n.t('ui.balance.creditsLink'));
         updateExtLinkLabel(reportsLink, i18n.t('ui.balance.reportsLink'));
         updateExtLinkLabel(budgetsLink, i18n.t('ui.balance.budgetsLink'));
@@ -125,26 +131,37 @@ export const balancePanel: WebUiPanel = {
         budgetsLink.href = safeConsoleHref(state.budgetsUrl, 'https://console.cloud.google.com/billing/budgets');
         usageTierLink.href = safeConsoleHref(state.usageTierUrl, 'https://console.cloud.google.com/agent-platform/dashboard');
 
-        card.classList.toggle('is-ready', state.status === 'unavailable' && state.billingEnabled === true);
-        const nextPill = state.status === 'signed-out'
-          ? makePill(ui, i18n.t('ui.balance.pillSignedOut'), 'plain')
-          : state.status === 'no-project'
-            ? makePill(ui, i18n.t('ui.balance.pillNoProject'), 'warn', { icon: 'warning' })
-            : state.billingEnabled
-              ? makePill(ui, i18n.t('ui.balance.pillEnabled'), 'ok', { icon: 'check-circle' })
-              : makePill(ui, i18n.t('ui.balance.pillDisabled'), 'danger', { icon: 'x-circle' });
-        headRight.replaceChildren(nextPill, refresh);
+        const billingOk = state.status === 'unavailable' && state.billingEnabled === true;
+        card.classList.toggle('is-ready', billingOk);
+        card.classList.toggle('is-warn', state.status === 'no-project');
+        card.classList.toggle('is-danger', state.status === 'unavailable' && !state.billingEnabled);
+        headRight.replaceChildren();
+        if (state.status === 'signed-out') {
+          headRight.append(makePill(ui, i18n.t('ui.balance.pillSignedOut'), 'plain'));
+        } else if (state.status === 'no-project') {
+          headRight.append(makePill(ui, i18n.t('ui.balance.pillNoProject'), 'warn', { icon: 'warning' }));
+        } else if (!state.billingEnabled) {
+          headRight.append(makePill(ui, i18n.t('ui.balance.pillDisabled'), 'danger', { icon: 'x-circle' }));
+        }
+        headRight.append(refresh);
 
         grid.replaceChildren();
         if (state.status === 'signed-out') {
-          grid.append(makeKvItem(ui, i18n.t('ui.balance.statusLabel'), i18n.t('ui.balance.signInFirst'), { muted: true }));
+          grid.hidden = true;
+          statusNote.textContent = i18n.t('ui.balance.signInFirst');
+          statusNote.hidden = false;
           return;
         }
         if (state.status === 'no-project') {
-          grid.append(makeKvItem(ui, i18n.t('ui.balance.statusLabel'), i18n.t('ui.balance.selectProjectFirst'), { muted: true }));
+          grid.hidden = true;
+          statusNote.textContent = i18n.t('ui.balance.selectProjectFirst');
+          statusNote.hidden = false;
           return;
         }
 
+        statusNote.textContent = '';
+        statusNote.hidden = true;
+        grid.hidden = false;
         const accountTitle = state.billingAccountDisplayName || state.billingAccount || i18n.t('ui.balance.accountNone');
         const accountSub = state.billingAccountDisplayName && state.billingAccount ? state.billingAccount : undefined;
         const openSuffix = state.billingAccountOpen === true
@@ -160,7 +177,6 @@ export const balancePanel: WebUiPanel = {
           makeKvItem(ui, i18n.t('ui.balance.projectLabel'), state.project, { mono: true }),
           makeKvItem(ui, i18n.t('ui.balance.accountLabel'), accountTitle, { mono: !state.billingAccountDisplayName, sub: accountSub }),
           makeKvItem(ui, i18n.t('ui.balance.currencyLabel'), currencyLabel),
-          makeKvItem(ui, i18n.t('ui.balance.remainingLabel'), i18n.t('ui.balance.unavailableApi'), { muted: true, sub: i18n.t('ui.balance.useLinksBelow') }),
         );
       } catch (error) {
         if (!signal.aborted && current === billingRevision) {

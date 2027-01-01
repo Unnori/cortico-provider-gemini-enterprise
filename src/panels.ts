@@ -25,7 +25,24 @@ type DiagnosisHint =
   | 'fallback-region-healthy'
   | 'all-throttled';
 
-export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContribution> {
+/** Forward-compatible ConnectionLayoutGroup shape (Cortico 0.2.22+ / 0.3.0). */
+type LayoutField =
+  | 'baseUrl' | 'key' | 'secret' | 'multimodal'
+  | 'model' | 'reasoning' | 'serviceTier'
+  | 'temperature' | 'maxTokens' | 'contextWindow'
+  | 'maxRetryAfterMs' | 'pricing';
+type LayoutItem = { field: LayoutField } | { option: string } | { panel: string } | { caption: string };
+interface LayoutGroup {
+  id: string;
+  title: string;
+  defaultOpen?: boolean;
+  items: readonly LayoutItem[];
+}
+export interface PlatformWebUiContribution extends Partial<WebUiPageContribution> {
+  layout?: readonly LayoutGroup[];
+}
+
+export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContribution {
   const blocks = connectionBlocks(host.language);
   const overlay = () => i18n.clientOverlay(host.language, 'ui.');
 
@@ -54,7 +71,9 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         if (reg.rates) strategyRates.regionalFailover = reg.rates;
       }
       const fastBackup = fallbackModelOn429 && fallbackModel !== selectedModel && MODEL_ID_PATTERN.test(fallbackModel);
-      const rescueLocation = (failoverOn429 ? failoverCandidates(location, entry.options?.failoverLocations, supportedLocationsForModel(selectedModel)) : [location]).find(isMultiRegionLocation);
+      const supported = supportedLocationsForModel(selectedModel);
+      const canUsePriorityAt = (loc: string) => isMultiRegionLocation(loc) && (!supported || supported.includes(loc));
+      const rescueLocation = (failoverOn429 ? failoverCandidates(location, entry.options?.failoverLocations, supported) : [location]).find(canUsePriorityAt);
       if (!fastBackup && rescueLocation && serviceTier !== 'priority' && escalatePriorityOn429) {
         const prio = modelPricing(selectedModel, rescueLocation, now, 'priority');
         if (prio.rates) strategyRates.priorityRescue = prio.rates;
@@ -100,7 +119,39 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         defaultOpen: true,
         getMethods: ['input-capabilities', 'model-pricing'],
       },
-      { id: 'balance', title: msg(host.language, 'panel.balance.title'), defaultOpen: true },
+      { id: 'balance', title: msg(host.language, 'panel.balance.title'), defaultOpen: false },
+    ],
+    layout: [
+      {
+        id: 'google',
+        title: msg(host.language, 'panel.google.title'),
+        defaultOpen: true,
+        items: [{ panel: 'google' }],
+      },
+      {
+        id: 'model',
+        title: blocks.model.title,
+        defaultOpen: true,
+        items: [{ field: 'model' }, { field: 'reasoning' }, { field: 'serviceTier' }],
+      },
+      {
+        id: 'model-studio',
+        title: msg(host.language, 'panel.modelStudio.title'),
+        defaultOpen: true,
+        items: [{ panel: 'model-studio' }],
+      },
+      {
+        id: 'advanced',
+        title: msg(host.language, 'panel.advanced.title'),
+        defaultOpen: false,
+        items: [{ field: 'temperature' }, { field: 'maxTokens' }, { field: 'contextWindow' }],
+      },
+      {
+        id: 'balance',
+        title: msg(host.language, 'panel.balance.title'),
+        defaultOpen: false,
+        items: [{ panel: 'balance' }],
+      },
     ],
     invoke: async (panel, method, args) => {
       if (!['google', 'model-studio', 'inputs', 'pricing-info', 'balance'].includes(panel)) {
@@ -162,6 +213,9 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
       }
 
       const control = host.instance(name).control as PlatformControl;
+      const selected = (project: string) =>
+        host.entries().find(item => item.name === name)?.entry.options?.project === project
+        && host.instance(name).control === control;
       const draft = control.draftProfile;
       if (host.editing && draft && draft !== entry.options?.oauthProfile) {
         entry = { ...entry, options: { ...entry.options, oauthProfile: draft } };
@@ -170,6 +224,11 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
       if (panel === 'balance') {
         const project = String(entry.options?.project ?? '');
         const localeOverlay = overlay();
+        if (method === 'enable-monitoring') {
+          if (raw.confirmed !== true || raw.project !== project || !project) return { monitoring: 'stale' };
+          const monitoring = await control.activateMonitoring(projectId(project), raw.activation, () => selected(project));
+          return { monitoring };
+        }
         if (method === 'monitoring-status') {
           const hours = raw.hours ?? 12;
           if (hours !== 1 && hours !== 12 && hours !== 24) throw new Error('Invalid monitoring interval');
@@ -181,6 +240,12 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
             : !control.approveMonitoring(session, raw.consent) ? { status: 'consent-required', session }
             : { status: 'ready', snapshot: await control.monitoring.read(project, model, hours) };
           if (session !== control.status().session) return { status: 'signed-out' };
+          if (result.status === 'ready' && session) {
+            if (!selected(project)) return { status: 'no-project' };
+            const check = result.snapshot.diagnosis;
+            const token = control.offerMonitoring(project, session, check?.state === 'disabled' ? check.parent : undefined);
+            if (token) result.activation = token;
+          }
           return localeOverlay ? { ...result, localeOverlay } : result;
         }
         if (method !== 'billing-status') throw new Error('Unknown billing action');
@@ -242,10 +307,12 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
       if (method === 'status') {
         const localeOverlay = overlay();
         const selectedModel = entry.spec?.model ?? '';
+        const currentProject = String(entry.options?.project ?? '');
         return {
           saved: !host.editing, draftLogin: Boolean(control.draftProfile),
           ...control.status(),
-          project: String(entry.options?.project ?? ''),
+          project: currentProject,
+          readiness: control.readinessFor?.(currentProject) ?? null,
           location: String(entry.options?.location ?? 'global'),
           serviceTier: entry.serviceTier ?? '',
           failoverOn429: entry.options?.failoverOn429 === true,
@@ -304,12 +371,19 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         const created = await control.createProject(projectId(string('project')), string('displayName', 100), typeof raw.parent === 'string' ? raw.parent : undefined);
         const latest = host.entries().find(item => item.name === name)?.entry;
         if (!latest) throw new Error(`项目 ${created.projectId} 已创建，但端点已被删除；请在新端点选择该项目。`);
+        control.invalidateMonitoring();
+        control.clearReadiness?.();
         host.save(name, { ...latest, options: { ...latest.options, project: created.projectId } });
         return created;
       }
       if (method === 'select-project') {
+        if (raw.session !== undefined && raw.session !== control.status().session) throw new Error('Google 登录已改变，请重新确认。');
         const project = projectId(string('project'));
         const location = raw.location !== undefined ? locationId(string('location')) : locationId(String(entry.options?.location ?? 'global'));
+        if (entry.options?.project !== project) {
+          control.invalidateMonitoring();
+          control.clearReadiness?.();
+        }
         host.save(name, { ...entry, options: { ...entry.options, project, location } });
         return { project, location };
       }
@@ -353,10 +427,30 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         };
       }
       if (method === 'setup') {
-        await control.setup(projectId(string('project')), typeof raw.billingAccount === 'string' ? raw.billingAccount : undefined);
-        return control.status();
+        const id = projectId(string('project'));
+        const session = string('session', 64);
+        const current = () => {
+          const status = control.status();
+          return status.signedIn && !status.pending && status.session === session && selected(id);
+        };
+        if (!current() || (raw.enableMonitoring === true && raw.confirmed !== true)) throw new Error('Google 登录或项目已改变，请重新确认。');
+        const monitoring = await control.setup(id, typeof raw.billingAccount === 'string' ? raw.billingAccount : undefined,
+          raw.enableMonitoring === true, current);
+        if (current()) {
+          control.recordCheck?.(id, {
+            billingEnabled: true,
+            apiEnabled: true,
+            monitoring: raw.enableMonitoring === true ? (monitoring ?? 'unavailable') : (control.readinessFor?.(id)?.monitoring ?? 'disabled'),
+          });
+        }
+        return { ...control.status(), monitoring };
       }
-      if (method === 'check-project') return control.cloud.check(projectId(string('project')));
+      if (method === 'check-project') {
+        const id = projectId(string('project'));
+        const checked = await control.cloud.check(id);
+        if (selected(id)) control.recordCheck?.(id, checked);
+        return checked;
+      }
       if (method === 'test-connection') {
         if (!entry.spec?.model) throw new Error('请先选择模型。');
         const spec = { ...entry.spec, thinking: thinkingOptions(entry.spec.model).levels.length === 0, reasoningEffort: undefined, maxTokens: 256 };
@@ -364,6 +458,8 @@ export function platformWebUi(host: ProviderWebUiHost): Partial<WebUiPageContrib
         const startedAt = performance.now();
         const result: GeminiGeneration = await host.instance(name).client.respond(responseRequest(spec, context), { context, nativeSpec: spec, diagnostic: true });
         const last = result.attempts.at(-1);
+        const currentProject = String(entry.options?.project ?? '');
+        if (currentProject && selected(currentProject)) control.recordTestSuccess?.(currentProject, spec.model);
         return {
           ok: true,
           model: spec.model,
