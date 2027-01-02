@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="72" alt="GCP 云桥" />
+  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="170" alt="GCP 云桥" />
 </p>
 
 <h1 align="center">GCP 云桥 · cortico-provider-gemini-enterprise</h1>
@@ -11,33 +11,20 @@
 <!-- UNNORI-BADGES:START -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=light" alt="Cortico Provider API v6" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=light&amp;v=2" alt="Cortico Provider API v6" />
   </picture>
-  <a href="https://www.npmjs.com/package/cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=dark" />
-      <img src="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=light" alt="npm version" />
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=dark" /><img src="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=light" alt="npm version" /></picture></a>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=light" alt="Code: MIT" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=light&amp;v=2" alt="Code: MIT" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=light" alt="Node >= 22" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=light&amp;v=2" alt="Node >= 22" />
   </picture>
 </p>
 <!-- UNNORI-BADGES:END -->
-
-GCP 云桥让你用自己的 Google Cloud 项目，把 Gemini 接到 Cortico / Coopanion 里。图片、音频、视频、PDF 和办公文档都能直接传给模型，429 备用模型、用量监控和公开价估算则是按需再开的选配。
-
-上手只需要支持 Provider API v6 的宿主、和宿主在同一台电脑上的浏览器，以及能操作项目和计费账户的 Google 账号。用内置客户端不需要自己申请 API Key；用量监控和几项 429 容灾策略默认都是关着的，头一次连接可以先跳过，跑通聊上再说。
-
-[安装与首次连接](#安装与首次连接) · [遇到 429 或报错](#遇到-429-或报错) · [多模态、监控与计费说明](#多模态监控与计费说明) · [账号、中转与本机凭据](#账号中转与本机凭据) · [配置与技术参考](#配置与技术参考)
-
----
 
 <!-- UNNORI-GALLERY:START -->
 <p align="center">
@@ -46,6 +33,14 @@ GCP 云桥让你用自己的 Google Cloud 项目，把 Gemini 接到 Cortico / C
 
 <p align="center"><sub>配置跑通后，「Google 账号、项目与区域」三张卡片依次变成就绪状态，下方「模型能力与计价」会列出当前型号支持哪些附件以及公开单价。</sub></p>
 <!-- UNNORI-GALLERY:END -->
+
+GCP 云桥让你用自己的 Google Cloud 项目，把 Gemini 接到 Cortico / Coopanion 里。图片、音频、视频、PDF 和办公文档都能直接传给模型，429 备用模型、用量监控和公开价估算则是按需再开的选配。
+
+上手只需要支持 Provider API v6 的宿主、和宿主在同一台电脑上的浏览器，以及能操作项目和计费账户的 Google 账号。用内置客户端不需要自己申请 API Key；用量监控和几项 429 容灾策略默认都是关着的，头一次连接可以先跳过，跑通聊上再说。
+
+[安装与首次连接](#安装与首次连接) · [遇到 429 或报错](#遇到-429-或报错) · [多模态、监控与计费说明](#多模态监控与计费说明) · [账号、中转与本机凭据](#账号中转与本机凭据) · [配置与技术参考](#配置与技术参考)
+
+---
 
 ## 安装与首次连接
 
@@ -245,12 +240,7 @@ pnpm run verify   # 依次执行 build:webui、双端 typecheck 与 vitest 全�
 
 <!-- UNNORI-SUITE:START -->
 <p align="center">
-  <a href="https://readme.sqnori.com/suite?from=cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=dark" />
-      <img src="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=light" alt="云纪的 Cortico 扩展家族（实时目录）" width="100%" />
-    </picture>
-  </a>
+  <a href="https://readme.sqnori.com/suite?from=cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=dark" /><img src="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=light" alt="云纪的 Cortico 扩展家族（实时目录）" width="100%" /></picture></a>
 </p>
 <p align="center"><sub><a href="https://readme.sqnori.com/suite?from=cortico-provider-gemini-enterprise">查看其他扩展的 GitHub 和 npm 页面</a></sub></p>
 <!-- UNNORI-SUITE:END -->
@@ -294,12 +284,7 @@ pnpm run verify   # 依次执行 build:webui、双端 typecheck 与 vitest 全�
 
 <!-- UNNORI-TIP:START -->
 <p align="center">
-  <a href="https://readme.sqnori.com/sponsor?from=cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/credits?mode=dark" />
-      <img src="https://readme.sqnori.com/svg/credits?mode=light" alt="鸣谢名单（仅展示最新几位）" />
-    </picture>
-  </a>
+  <a href="https://readme.sqnori.com/sponsor?from=cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/credits?mode=dark" /><img src="https://readme.sqnori.com/svg/credits?mode=light" alt="鸣谢名单（仅展示最新几位）" /></picture></a>
 </p>
 <!-- UNNORI-TIP:END -->
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="72" alt="Gemini Enterprise Agent Platform" />
+  <img src="https://readme.sqnori.com/hero/gemini-enterprise.webp" width="170" alt="Gemini Enterprise Agent Platform" />
 </p>
 
 <h1 align="center">Gemini Enterprise Agent Platform · cortico-provider-gemini-enterprise</h1>
@@ -11,33 +11,20 @@
 <!-- UNNORI-BADGES:START -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=light" alt="Cortico Provider API v6" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Cortico&amp;value=Provider%20API%20v6&amp;tone=lavender&amp;mode=light&amp;v=2" alt="Cortico Provider API v6" />
   </picture>
-  <a href="https://www.npmjs.com/package/cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=dark" />
-      <img src="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=light" alt="npm version" />
-    </picture>
-  </a>
+  <a href="https://www.npmjs.com/package/cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=dark" /><img src="https://readme.sqnori.com/svg/npm/cortico-provider-gemini-enterprise?mode=light" alt="npm version" /></picture></a>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=light" alt="Code: MIT" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Code&amp;value=MIT&amp;tone=sky&amp;mode=light&amp;v=2" alt="Code: MIT" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=dark" />
-    <img src="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=light" alt="Node >= 22" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=dark&amp;v=2" />
+    <img src="https://readme.sqnori.com/svg/badge?label=Node&amp;value=%3E%3D22&amp;tone=mint&amp;mode=light&amp;v=2" alt="Node >= 22" />
   </picture>
 </p>
 <!-- UNNORI-BADGES:END -->
-
-This independent provider extension connects Cortico / Coopanion to Gemini through your own Google Cloud project. Images, audio, video, PDFs and office files go straight to the model, while HTTP 429 fallback, usage monitoring and public rate estimates stay optional.
-
-You need a host supporting Provider API v6, a browser on the same computer as the host, and a Google account with access to a Cloud project and billing account. The built-in OAuth client requires no API key. Monitoring and all 429 failover toggles start off, so you can skip them on first setup and turn them on later only if you want them.
-
-[Install and connect](#install-and-connect) · [When you hit 429 or errors](#when-you-hit-429-or-errors) · [Attachments, monitoring and billing](#attachments-monitoring-and-billing) · [Account, relay and local credentials](#account-relay-and-local-credentials) · [Configuration and reference](#configuration-and-reference)
-
----
 
 <!-- UNNORI-GALLERY:START -->
 <p align="center">
@@ -46,6 +33,14 @@ You need a host supporting Provider API v6, a browser on the same computer as th
 
 <p align="center"><sub>Once setup completes, the three cards under Google account, project &amp; region show ready states in order, and Model capabilities &amp; pricing lists what attachments the selected model supports alongside its public rates.</sub></p>
 <!-- UNNORI-GALLERY:END -->
+
+This independent provider extension connects Cortico / Coopanion to Gemini through your own Google Cloud project. Images, audio, video, PDFs and office files go straight to the model, while HTTP 429 fallback, usage monitoring and public rate estimates stay optional.
+
+You need a host supporting Provider API v6, a browser on the same computer as the host, and a Google account with access to a Cloud project and billing account. The built-in OAuth client requires no API key. Monitoring and all 429 failover toggles start off, so you can skip them on first setup and turn them on later only if you want them.
+
+[Install and connect](#install-and-connect) · [When you hit 429 or errors](#when-you-hit-429-or-errors) · [Attachments, monitoring and billing](#attachments-monitoring-and-billing) · [Account, relay and local credentials](#account-relay-and-local-credentials) · [Configuration and reference](#configuration-and-reference)
+
+---
 
 ## Install and connect
 
@@ -245,12 +240,7 @@ Run `pnpm describe:extension <dir>` and `pnpm check:extension <dir>` from a Cort
 
 <!-- UNNORI-SUITE:START -->
 <p align="center">
-  <a href="https://readme.sqnori.com/suite?lang=en&amp;from=cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=dark&amp;lang=en" />
-      <img src="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=light&amp;lang=en" alt="Unnori's Cortico Extension Suite (Live Directory)" width="100%" />
-    </picture>
-  </a>
+  <a href="https://readme.sqnori.com/suite?lang=en&amp;from=cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=dark&amp;lang=en" /><img src="https://readme.sqnori.com/svg/suite?current=cortico-provider-gemini-enterprise&amp;mode=light&amp;lang=en" alt="Unnori's Cortico Extension Suite (Live Directory)" width="100%" /></picture></a>
 </p>
 <p align="center"><sub><a href="https://readme.sqnori.com/suite?lang=en&amp;from=cortico-provider-gemini-enterprise">Browse GitHub and npm links for other extensions</a></sub></p>
 <!-- UNNORI-SUITE:END -->
@@ -294,12 +284,7 @@ Run `pnpm describe:extension <dir>` and `pnpm check:extension <dir>` from a Cort
 
 <!-- UNNORI-TIP:START -->
 <p align="center">
-  <a href="https://readme.sqnori.com/sponsor?lang=en&amp;from=cortico-provider-gemini-enterprise">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/credits?mode=dark&amp;lang=en" />
-      <img src="https://readme.sqnori.com/svg/credits?mode=light&amp;lang=en" alt="Supporters &amp; Credits (Latest Only)" />
-    </picture>
-  </a>
+  <a href="https://readme.sqnori.com/sponsor?lang=en&amp;from=cortico-provider-gemini-enterprise"><picture><source media="(prefers-color-scheme: dark)" srcset="https://readme.sqnori.com/svg/credits?mode=dark&amp;lang=en" /><img src="https://readme.sqnori.com/svg/credits?mode=light&amp;lang=en" alt="Supporters &amp; Credits (Latest Only)" /></picture></a>
 </p>
 <!-- UNNORI-TIP:END -->
 
