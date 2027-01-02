@@ -8,7 +8,7 @@ export const TOKENS_FILE = 'oauth-tokens.json';
 const files = [CLIENT_FILE, TOKENS_FILE] as const;
 type FileName = typeof files[number];
 type Backend = 'system' | 'external';
-export type StorageMode = Backend | 'memory' | 'locked' | 'migration' | 'uninitialized';
+export type StorageMode = Backend | 'memory' | 'locked' | 'uninitialized';
 type Envelope = { version: 1; backend: Backend; id: string; iv: string; tag: string; data: string };
 type Entry = { getPassword(): string | null; setPassword(value: string): void; deletePassword(): boolean };
 export interface KeySource {
@@ -87,26 +87,18 @@ export class CredentialVault {
 
   restore(validate: (file: FileName, value: unknown) => void): Partial<Record<FileName, unknown>> {
     const result: Partial<Record<FileName, unknown>> = {};
-    const legacy: FileName[] = [];
     try {
       for (const file of files) {
         const raw = this.store.read<Record<string, unknown>>(file);
         if (raw === undefined) continue;
         this.present.add(file);
-        if (raw && !('version' in raw) && (file === CLIENT_FILE ? 'installed' in raw : 'refreshToken' in raw)) {
-          result[file] = raw;
-          legacy.push(file);
-        } else {
-          if (!this.key) this.unlock(envelope(raw));
-          result[file] = JSON.parse(this.open(file, raw));
-        }
+        if (!this.key) this.unlock(envelope(raw));
+        result[file] = JSON.parse(this.open(file, raw));
         validate(file, result[file]);
       }
-      // Authenticate and validate both files before replacing either one.
-      for (const file of legacy) this.save(file, result[file]);
       return result;
     } catch {
-      this.mode = legacy.length ? 'migration' : 'locked';
+      this.mode = 'locked';
       return {};
     }
   }
@@ -137,7 +129,7 @@ export class CredentialVault {
   }
 
   remove(file: FileName): void {
-    if (this.mode === 'locked' || this.mode === 'migration') throw new Error('OAuth 凭据已锁定。');
+    if (this.mode === 'locked') throw new Error('OAuth 凭据已锁定。');
     try { this.store.remove(file); }
     catch { throw new Error('无法删除本机 OAuth 凭据，请检查目录权限。'); }
     this.present.delete(file);

@@ -115,8 +115,6 @@ export function makeInfoTip(
   el: HTMLSpanElement;
   button: HTMLButtonElement;
   pop: HTMLDivElement;
-  setLabel: (next: string) => void;
-  setText: (next: string) => void;
 } {
   ensureTipDocListeners(document);
   const id = `un-geap-tip-${++nextTipSeq}`;
@@ -145,11 +143,5 @@ export function makeInfoTip(
   }
 
   el.append(button, pop);
-  return {
-    el,
-    button,
-    pop,
-    setLabel(next: string) { button.setAttribute('aria-label', next); },
-    setText(next: string) { pop.textContent = next; },
-  };
+  return { el, button, pop };
 }

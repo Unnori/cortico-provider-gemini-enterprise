@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import type { LLMProviderEntry, ModelSpec } from 'cortico/core/types.ts';
 import type { ProviderHost, ListedModel } from 'cortico/providers/base.ts';
@@ -9,7 +8,6 @@ import { ModelCatalog, declaration, inputProfile } from './catalog.ts';
 import { LivePricingCatalog } from './live-pricing.ts';
 import { CloudMonitoring } from './monitoring.ts';
 import { accepts } from './attachments.ts';
-import { parseJsonText } from './http.ts';
 
 const catalogs = new WeakMap<LLMProviderEntry, ModelCatalog>();
 export function bindCatalog(entry: LLMProviderEntry, control: PlatformControl): void {
@@ -96,14 +94,6 @@ export class PlatformControl {
   approveMonitoring(session: string, confirmation: unknown): boolean {
     if (confirmation === session) this.monitoringConsent = session;
     return this.monitoringConsent === session;
-  }
-  importFile(path: string) {
-    if (!path || path.length > 4096) throw new Error('Invalid OAuth client path');
-    const bytes = readFileSync(path);
-    if (bytes.length > 64 * 1024) throw new Error('OAuth 客户端 JSON 超过 64 KiB。');
-    const status = this.auth.importClient(parseJsonText(bytes.toString('utf8'), 'OAuth client'));
-    this.clearSession();
-    return status;
   }
   async exclusive<T>(action: () => Promise<T>): Promise<T> {
     if (this.busy) throw new Error('正在执行项目操作，请等待完成。');

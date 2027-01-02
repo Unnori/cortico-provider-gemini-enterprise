@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateLocaleParity } from '../src/locales/i18n-kit.ts';
-import { createProviderI18n, EN_LOCALE, ZH_LOCALE } from '../src/locales/index.ts';
-import { plainRemote, sanitizeUpstreamText } from '../src/http.ts';
+import { EN_LOCALE, i18n, ZH_LOCALE } from '../src/locales/index.ts';
+import { sanitizeUpstreamText } from '../src/http.ts';
 import { CATALOG_BACKOFF_MS, CATALOG_TTL_MS, DECLARATIONS, ModelCatalog } from '../src/catalog.ts';
 import { GoogleCloud } from '../src/cloud.ts';
 import { StateStore } from '../src/state.ts';
@@ -15,7 +15,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('i18n parity and external user translation guardrails', () => {
+describe('i18n parity and Cortico 11-language fallback', () => {
   it('keeps zh.json and en.json keys and {var} placeholders 100% aligned', () => {
     const parity = validateLocaleParity(ZH_LOCALE, EN_LOCALE);
     expect(parity).toEqual({
@@ -26,41 +26,11 @@ describe('i18n parity and external user translation guardrails', () => {
     });
   });
 
-  it('loads valid external overlay, falls back on empty/bad-placeholder keys, ignores unknown keys, and survives corrupt JSON', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'geap-i18n-')); dirs.push(dir);
-    const warnings: string[] = [];
-    const instance = createProviderI18n(() => dir, msg => warnings.push(msg));
-
-    // Baseline fallback before overlay: ja -> en, zh-Hant -> zh
-    expect(instance.t('ja', 'ui.auth.signIn')).toBe(EN_LOCALE['ui.auth.signIn']);
-    expect(instance.t('zh-Hant', 'ui.auth.signIn')).toBe(ZH_LOCALE['ui.auth.signIn']);
-
-    writeFileSync(join(dir, 'ja.json'), JSON.stringify({
-      _meta: { ignored: true },
-      'ui.auth.signIn': 'Googleでログイン',
-      'ui.auth.signOut': '',
-      'ui.project.selectedMsg': '選択済み: {wrongPlaceholder}',
-      'ui.routing.locationChanged': 'リージョン変更: {location}',
-      'legacy.removed.key': 'should be ignored',
-      constructor: 'polluted',
-    }), 'utf8');
-
-    expect(instance.t('ja', 'ui.auth.signIn')).toBe('Googleでログイン');
-    // Empty slot falls back to English
-    expect(instance.t('ja', 'ui.auth.signOut')).toBe(EN_LOCALE['ui.auth.signOut']);
-    // Placeholder mismatch drops ONLY that single key while valid sibling keys stay active
-    expect(instance.t('ja', 'ui.project.selectedMsg', { project: 'demo' })).toBe('Selected project: demo');
-    expect(instance.t('ja', 'ui.routing.locationChanged', { location: 'asia-northeast1' })).toBe('リージョン変更: asia-northeast1');
-    expect(instance.clientOverlay('ja', 'ui.')).toEqual({
-      'ui.auth.signIn': 'Googleでログイン',
-      'ui.routing.locationChanged': 'リージョン変更: {location}',
-    });
-    expect(warnings.some(w => w.includes('placeholder mismatch'))).toBe(true);
-
-    // Corrupt JSON degrades gracefully without throwing
-    writeFileSync(join(dir, 'ko.json'), '{not valid json', 'utf8');
-    expect(instance.t('ko', 'ui.auth.signIn')).toBe(EN_LOCALE['ui.auth.signIn']);
-    expect(warnings.some(w => w.includes('invalid locale file'))).toBe(true);
+  it('resolves zh-Hant to zh, non-zh languages to en, and interpolates {var} placeholders', () => {
+    expect(i18n.t('zh-Hant', 'ui.auth.signIn')).toBe(ZH_LOCALE['ui.auth.signIn']);
+    expect(i18n.t('ja', 'ui.auth.signIn')).toBe(EN_LOCALE['ui.auth.signIn']);
+    expect(i18n.t('fr', 'ui.project.selectedMsg', { project: 'demo' })).toBe('Selected project: demo');
+    expect(i18n.t('zh', 'ui.routing.locationChanged', { location: 'asia-northeast1' })).toBe('已切换区域：asia-northeast1');
   });
 });
 
@@ -76,15 +46,6 @@ describe('HTTP transport security helpers', () => {
     expect(scrubbed).not.toContain('customSecret1234');
     expect(scrubbed).toContain('al***@example.com');
     expect(scrubbed.length).toBeLessThanOrEqual(200);
-  });
-
-  it('rejects public plaintext HTTP while allowing loopback and RFC1918 LAN targets', () => {
-    expect(plainRemote('http://api.example.com/v1')).toBe(true);
-    expect(plainRemote('https://api.example.com/v1')).toBe(false);
-    expect(plainRemote('http://127.0.0.1:8080/oauth/callback')).toBe(false);
-    expect(plainRemote('http://localhost:3000')).toBe(false);
-    expect(plainRemote('http://192.168.1.50:8080')).toBe(false);
-    expect(plainRemote('http://10.0.0.8:8080')).toBe(false);
   });
 });
 
@@ -145,14 +106,6 @@ describe('three-layer ModelCatalog caching and fallback', () => {
     const callsAfter429 = request.mock.calls.length;
     expect(await emptyCatalog.list('fixture-project', 'global')).toEqual(baseline);
     expect(request.mock.calls.length).toBe(callsAfter429);
-  });
-
-  it('loads legacy array-shaped models.json cleanly for backward compatibility', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'geap-catalog-legacy-')); dirs.push(dir);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'models.json'), JSON.stringify([{ id: 'gemini-3.8-flash', displayName: 'Legacy' }]), 'utf8');
-    const catalog = new ModelCatalog(new GoogleCloud({ accessToken: async () => 't' }), new StateStore(dir));
-    expect(catalog.snapshot()).toEqual([{ id: 'gemini-3.8-flash', displayName: 'Legacy' }]);
   });
 });
 

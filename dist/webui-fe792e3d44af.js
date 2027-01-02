@@ -19,7 +19,7 @@ var zh_default = {
   "tier.medium.label": "\u4E2D \xB7 MEDIUM",
   "tier.high.label": "\u9AD8 \xB7 HIGH",
   "tier.xhigh.label": "\u6781\u9AD8 \xB7 XHIGH",
-  "tier.xhigh.note": "\u4EC5\u90E8\u5206\u6A21\u578B\u652F\u6301\uFF1B\u5207\u6362\u6A21\u578B\u540E\u4E0B\u62C9\u6846\u4F1A\u81EA\u52A8\u6807\u6CE8\u5E76\u9690\u85CF\u4E0D\u652F\u6301\u7684\u6863\u4F4D\u3002",
+  "tier.xhigh.note": "\u4EC5\u90E8\u5206\u6A21\u578B\u652F\u6301\uFF1B\u4E0D\u652F\u6301\u7684\u6863\u4F4D\u4F1A\u5728\u6821\u9A8C\u65F6\u62D2\u7EDD\uFF0C\u652F\u6301\u8303\u56F4\u89C1\u4E0B\u65B9\u300C\u6A21\u578B\u80FD\u529B\u4E0E\u8BA1\u4EF7\u300D\u9762\u677F\u3002",
   "serviceTier.standard.label": "\u6807\u51C6\u6309\u91CF \xB7 Standard PayGo",
   "serviceTier.standard.note": "\u9ED8\u8BA4\u5171\u4EAB\u5BB9\u91CF\u6C60\uFF1Bglobal \u7AEF\u70B9\u4EAB\u6709\u8FD1 30 \u5929\u6D88\u8D39\u5206\u6863\uFF08Usage Tiers\uFF09\u3002",
   "serviceTier.priority.label": "\u4F18\u5148\u6309\u91CF \xB7 Priority PayGo\uFF081.8x\uFF09",
@@ -47,20 +47,14 @@ var zh_default = {
   "panel.modelStudio.title": "\u6A21\u578B\u80FD\u529B\u4E0E\u8BA1\u4EF7",
   "panel.modelStudio.desc": "\u9009\u62E9\u5141\u8BB8\u53D1\u9001\u7684\u9644\u4EF6\uFF0C\u67E5\u770B\u5F53\u524D\u533A\u57DF\u548C\u670D\u52A1\u6863\u4F4D\u7684\u516C\u5F00\u5355\u4EF7\u3002",
   "panel.advanced.title": "\u9AD8\u7EA7\u751F\u6210\u53C2\u6570",
-  "panel.model.title": "\u6A21\u578B\u3001\u751F\u6210\u4E0E\u539F\u751F\u8F93\u5165",
-  "panel.model.desc": "\u5148\u8BFB\u53D6\u6216\u9009\u7528\u6A21\u578B\uFF0C\u914D\u7F6E\u63A8\u7406\u5F3A\u5EA6\u3001\u670D\u52A1\u6863\u4F4D\u4E0E\u539F\u751F\u591A\u6A21\u6001\u8F93\u5165\u3002",
-  "panel.inputs.title": "\u6A21\u578B\u539F\u751F\u8F93\u5165",
   "panel.pricing.title": "\u6210\u672C\u4E0E\u8BA1\u4EF7",
-  "panel.customPricing.title": "\u81EA\u5B9A\u4E49\u62A5\u4EF7",
   "panel.balance.title": "\u7528\u91CF\u76D1\u63A7\u3001\u4F59\u989D\u4E0E\u8D60\u91D1",
   "ui.createConnectionFirst": "\u8BF7\u5148\u65B0\u5EFA\u4E00\u6761\u300CGCP \u4E91\u6865\u300D\u8FDE\u63A5\u3002",
   "ui.auth.title": "Google \u8D26\u53F7\u6388\u6743",
   "ui.auth.desc": "\u90AE\u7BB1\u7528\u4E8E\u6807\u8BC6\u8D26\u53F7\u3002Cloud \u6743\u9650\u7528\u4E8E\u6309\u4F60\u7684\u64CD\u4F5C\u521B\u5EFA\u9879\u76EE\u3001\u5173\u8054\u8BA1\u8D39\u3001\u542F\u7528 API\u3001\u8C03\u7528\u6A21\u578B\u548C\u67E5\u8BE2\u7528\u91CF\u3002\u9ED8\u8BA4\u7531 Cortico Cloud Bridge \u4E2D\u8F6C\u6388\u6743\u7801\u548C\u5237\u65B0\u4EE4\u724C\uFF1B\u5BF9\u8BDD\u548C\u9644\u4EF6\u76F4\u53D1 Google\u3002\u51ED\u636E\u52A0\u5BC6\u4FDD\u5B58\uFF0C\u65E0\u6CD5\u5B89\u5168\u4FDD\u5B58\u65F6\u4EC5\u5728\u5185\u5B58\u4E2D\u4F7F\u7528\u3002",
-  "ui.auth.encrypted": "\u672C\u673A\u51ED\u636E\u5DF2\u52A0\u5BC6\u3002",
   "ui.auth.draft": "\u8BF7\u4FDD\u5B58\u8FDE\u63A5\u4EE5\u4FDD\u7559\u767B\u5F55\u3002\u672A\u4FDD\u5B58\u7684\u51ED\u636E\u4EC5\u5728\u5185\u5B58\u4E2D\uFF0C\u95F2\u7F6E 30 \u5206\u949F\u6216\u91CD\u542F\u540E\u5931\u6548\u3002",
   "ui.auth.memory": "\u7CFB\u7EDF\u4FDD\u9669\u5E93\u4E0D\u53EF\u7528\u3002\u672C\u6B21\u51ED\u636E\u4EC5\u5728\u5185\u5B58\u4E2D\uFF0C\u91CD\u542F\u540E\u9700\u91CD\u65B0\u767B\u5F55\u6216\u5BFC\u5165\u3002",
   "ui.auth.locked": "\u65E0\u6CD5\u89E3\u5BC6\u6216\u9A8C\u8BC1\u672C\u673A\u51ED\u636E\u3002\u539F\u6587\u4EF6\u5DF2\u4FDD\u7559\uFF0C\u8BF7\u89E3\u9501\u7CFB\u7EDF\u4FDD\u9669\u5E93\u6216\u6062\u590D\u539F\u5BC6\u94A5\u540E\u91CD\u542F\u3002",
-  "ui.auth.migration": "\u65E7\u51ED\u636E\u8FC1\u79FB\u672A\u5B8C\u6210\uFF0C\u78C1\u76D8\u4E0A\u53EF\u80FD\u4ECD\u6709\u660E\u6587\u3002\u8BF7\u89E3\u9501\u7CFB\u7EDF\u4FDD\u9669\u5E93\u6216\u914D\u7F6E\u72EC\u7ACB\u5BC6\u94A5\u540E\u91CD\u542F\u3002",
   "ui.auth.revoke": "\u64A4\u9500 Google \u6388\u6743",
   "ui.auth.revokeBody": "\u5C06\u76F4\u63A5\u5411 Google \u64A4\u9500\u5F53\u524D\u8D26\u53F7\u5BF9\u8BE5\u5E94\u7528\u7684\u6388\u6743\uFF0C\u5E76\u6E05\u9664\u672C\u673A\u767B\u5F55\u3002\u6B64\u64CD\u4F5C\u53EF\u80FD\u540C\u65F6\u65AD\u5F00\u8BE5 OAuth \u9879\u76EE\u7684\u5176\u4ED6\u5BA2\u6237\u7AEF\u548C\u8BBE\u5907\u3002\u53EA\u60F3\u5728\u6B64\u5904\u9000\u51FA\uFF0C\u8BF7\u53D6\u6D88\u540E\u9009\u300C\u672C\u673A\u9000\u51FA\u300D\u3002",
   "ui.auth.revoked": "Google \u5DF2\u786E\u8BA4\u64A4\u6743\u8BF7\u6C42\uFF0C\u672C\u673A\u5DF2\u9000\u51FA\u3002",
@@ -72,7 +66,6 @@ var zh_default = {
   "ui.auth.signOut": "\u672C\u673A\u9000\u51FA",
   "ui.auth.cancel": "\u53D6\u6D88\u7B49\u5F85",
   "ui.auth.openLink": "\u6253\u5F00 Google \u6388\u6743",
-  "ui.auth.statusSignedIn": "\u5DF2\u767B\u5F55",
   "ui.auth.statusPending": "\u7B49\u5F85\u6388\u6743\u2026",
   "ui.auth.statusSignedOut": "\u672A\u767B\u5F55",
   "ui.auth.customOAuthChip": "\u81EA\u5B9A\u4E49 OAuth",
@@ -91,55 +84,7 @@ var zh_default = {
   "ui.auth.tipLabel": "\u67E5\u770B\u6388\u6743\u8303\u56F4\u4E0E\u9690\u79C1\u8BF4\u660E",
   "ui.auth.manageBtn": "\u5207\u6362\u6216\u9000\u51FA",
   "ui.auth.collapseBtn": "\u6536\u8D77",
-  "ui.status.step1Kicker": "\u9996\u6B21\u914D\u7F6E \xB7 \u7B2C 1 \u6B65\uFF08\u5171 3 \u6B65\uFF09",
-  "ui.status.step1Title": "\u5148\u767B\u5F55\u4F60\u7684 Google \u8D26\u53F7",
-  "ui.status.step1Sub": "\u767B\u5F55\u5E76\u9009\u5B9A\u9879\u76EE\u5F00\u901A\u540E\u5373\u53EF\u5BF9\u8BDD\uFF0C\u533A\u57DF\u4E0E 429 \u7B56\u7565\u4EE5\u540E\u6309\u9700\u518D\u8C03\u3002",
-  "ui.status.pendingKicker": "\u7B49\u5F85\u6D4F\u89C8\u5668\u6388\u6743",
-  "ui.status.pendingTitle": "\u8BF7\u5728\u5DF2\u6253\u5F00\u7684\u6D4F\u89C8\u5668\u9875\u9762\u5B8C\u6210 Google \u6388\u6743",
-  "ui.status.pendingSub": "\u82E5\u9875\u9762\u672A\u81EA\u52A8\u5F39\u51FA\uFF0C\u53EF\u70B9\u53F3\u4FA7\u6309\u94AE\u91CD\u65B0\u6253\u5F00\u6388\u6743\u9875\u3002",
-  "ui.status.noProjectKicker": "\u7B2C 2 \u6B65 \xB7 \u9009\u62E9\u4E91\u9879\u76EE",
-  "ui.status.noProjectTitle": "\u8D26\u53F7\u5DF2\u8FDE\u4E0A\uFF0C\u63A5\u4E0B\u6765\u9009\u62E9\u4E00\u4E2A Google Cloud \u9879\u76EE",
-  "ui.status.noProjectSub": "\u9009\u597D\u9879\u76EE\u540E\u5373\u53EF\u5728\u539F\u4F4D\u68C0\u67E5\u8BA1\u8D39\u4E0E\u6A21\u578B\u670D\u52A1\u72B6\u6001\u3002",
-  "ui.status.draftKicker": "\u6709\u672A\u5E94\u7528\u7684\u9879\u76EE\u6539\u52A8",
-  "ui.status.draftTitle": "\u8F93\u5165\u6846\u91CC\u6539\u6210\u4E86 {draft}\uFF0C\u5F53\u524D\u751F\u6548\u7684\u4ECD\u662F {current}",
-  "ui.status.draftSub": "\u5DF2\u4FDD\u7559\u4F60\u7684\u8F93\u5165\uFF0C\u786E\u8BA4\u5207\u6362\u8BF7\u70B9\u5E94\u7528\uFF0C\u6216\u76F4\u63A5\u8FD8\u539F\u3002",
-  "ui.status.checkKicker": "\u7B2C 2 \u6B65 \xB7 \u68C0\u67E5\u5F00\u901A\u72B6\u6001",
-  "ui.status.checkTitle": "\u5DF2\u9009\u9879\u76EE {project}\uFF0C\u5C1A\u672A\u786E\u8BA4\u6A21\u578B\u670D\u52A1\u662F\u5426\u5F00\u901A",
-  "ui.status.checkSub": "\u70B9\u51FB\u68C0\u67E5\uFF0C\u7ED3\u679C\u4F1A\u76F4\u63A5\u663E\u793A\u5728\u6309\u94AE\u4E0B\u65B9\uFF0C\u65E0\u9700\u5411\u4E0B\u7FFB\u627E\u3002",
-  "ui.status.checkErrKicker": "\u68C0\u67E5\u672A\u5B8C\u6210 \xB7 \u72B6\u6001\u672A\u6838\u5B9E",
-  "ui.status.checkErrTitle": "\u672A\u80FD\u53D6\u5F97 {project} \u7684\u5F00\u901A\u72B6\u6001",
-  "ui.status.checkErrSub": "\u4E0D\u4F1A\u8BEF\u6807\u4E3A\u672A\u5F00\u901A\uFF0C\u53EF\u76F4\u63A5\u539F\u4F4D\u91CD\u65B0\u68C0\u67E5\u3002",
-  "ui.status.needEnableKicker": "\u7B2C 2 \u6B65 \xB7 \u51C6\u5907\u542F\u7528\u6A21\u578B\u670D\u52A1",
-  "ui.status.needEnableTitle": "{project} \u5C1A\u9700\u542F\u7528\u8BA1\u8D39\u6216\u6A21\u578B API \u540E\u624D\u80FD\u5BF9\u8BDD",
-  "ui.status.needEnableSub": "\u70B9\u51FB\u542F\u7528\u524D\u4F1A\u5F39\u7A97\u786E\u8BA4\u9879\u76EE\u4E0E\u6309\u91CF\u8BA1\u8D39\u8BF4\u660E\u3002",
-  "ui.status.readyKicker": "\u8FDE\u63A5\u5DF2\u5C31\u7EEA",
-  "ui.status.readyTitle": "\u9879\u76EE {project} \u5DF2\u786E\u8BA4\u5F00\u901A\uFF08{location}\uFF09",
-  "ui.status.readySub": "\u53EF\u76F4\u63A5\u6D4B\u8BD5\u6240\u9009\u6A21\u578B\uFF0C\u6216\u968F\u65F6\u5C55\u5F00\u4E0B\u65B9\u7B56\u7565\u4E0E\u76D1\u63A7\u3002",
-  "ui.status.readyNoModelSub": "\u8BF7\u5148\u5728\u4E0B\u65B9\u300C\u6A21\u578B\u4E0E\u751F\u6210\u300D\u9009\u62E9\u6A21\u578B\uFF0C\u518D\u8FDB\u884C\u8FDE\u63A5\u6D4B\u8BD5\u3002",
-  "ui.status.throttledKicker": "\u68C0\u6D4B\u5230 HTTP 429 \u9650\u6D41",
-  "ui.status.throttledTitle": "\u5F53\u524D\u6A21\u578B\u5728\u63A2\u6D4B\u533A\u57DF\u53D7\u9650\uFF0C\u5EFA\u8BAE\u8C03\u6574 429 \u5E94\u5BF9\u7B56\u7565",
-  "ui.status.throttledSub": "\u5DF2\u5C55\u5F00\u4E0B\u65B9\u533A\u57DF\u4E0E 429 \u7B56\u7565\uFF0C\u53EF\u5F00\u542F\u5907\u7528\u6A21\u578B\u5FEB\u901F\u63A5\u624B\u6216\u81EA\u52A8\u6362\u533A\u3002",
-  "ui.status.ctaLoadProjects": "\u8BFB\u53D6\u9879\u76EE",
-  "ui.status.ctaApplyProject": "\u5E94\u7528\u9879\u76EE",
-  "ui.status.ctaCheckProject": "\u68C0\u67E5\u5F00\u901A\u72B6\u6001",
-  "ui.status.ctaEnableApi": "\u786E\u8BA4\u5E76\u542F\u7528\u670D\u52A1",
-  "ui.status.ctaTestModel": "\u6D4B\u8BD5\u8FDE\u63A5",
-  "ui.status.ctaOpenRouting": "\u67E5\u770B 429 \u7B56\u7565",
-  "ui.trail.signedIn": "\u5DF2\u767B\u5F55",
-  "ui.trail.signInNow": "\u73B0\u5728\uFF1A\u767B\u5F55 Google",
-  "ui.trail.signInPending": "\u7B49\u5F85\u6D4F\u89C8\u5668\u6388\u6743",
-  "ui.trail.projectLater": "\u9009\u62E9\u9879\u76EE\u5E76\u5F00\u901A",
-  "ui.trail.projectNow": "\u73B0\u5728\uFF1A\u9009\u62E9\u9879\u76EE",
-  "ui.trail.projectDraft": "\u5F85\u5E94\u7528\u9879\u76EE\u6539\u52A8",
-  "ui.trail.projectCheck": "\u73B0\u5728\uFF1A\u68C0\u67E5\u5F00\u901A",
-  "ui.trail.projectEnable": "\u73B0\u5728\uFF1A\u542F\u7528\u670D\u52A1",
-  "ui.trail.projectDone": "\u5DF2\u5F00\u901A {project}",
-  "ui.trail.testLater": "\u6D4B\u8BD5\u6A21\u578B\u5BF9\u8BDD",
-  "ui.trail.testReady": "\u53EF\u6D4B\u8BD5 {model}",
-  "ui.trail.testPickModel": "\u5F85\u9009\u6A21\u578B",
-  "ui.trail.throttled": "429 \u9650\u6D41\u5F85\u5904\u7406",
   "ui.project.pendingCheckPill": "\u5F85\u68C0\u67E5",
-  "ui.project.verifiedPill": "\u5DF2\u6838\u5B9E\u5F00\u901A",
   "ui.project.needEnablePill": "\u672A\u5F00\u901A",
   "ui.project.draftPill": "\u672A\u5E94\u7528\u8349\u7A3F",
   "ui.project.revertBtn": "\u8FD8\u539F\u5DF2\u751F\u6548\u9879\u76EE",
@@ -188,7 +133,6 @@ var zh_default = {
   "ui.project.loadedCount": "\u5DF2\u8BFB\u53D6 {count} \u4E2A\u53EF\u7528\u9879\u76EE\u3002",
   "ui.project.loadedAutoSelected": "\u5DF2\u8BFB\u53D6 1 \u4E2A\u9879\u76EE\u5E76\u81EA\u52A8\u9009\u7528\uFF1A{project}",
   "ui.project.loadedChoose": "\u5DF2\u8BFB\u53D6 {count} \u4E2A\u53EF\u7528\u9879\u76EE\uFF0C\u8BF7\u5728\u4E0B\u62C9\u6846\u4E2D\u9009\u62E9\u3002",
-  "ui.project.checkResult": "{project}\uFF1A\u8BA1\u8D39{billing}\uFF1BAgent Platform API {api}\uFF1BCloud Monitoring API {monitoring}\u3002",
   "ui.project.unknown": "\u672A\u80FD\u6838\u5B9E",
   "ui.project.stateEnabled": "\u5DF2\u542F\u7528",
   "ui.project.stateDisabled": "\u672A\u542F\u7528",
@@ -200,12 +144,10 @@ var zh_default = {
   "ui.project.createParentPlaceholder": "\u53EF\u7559\u7A7A\uFF1B\u7EC4\u7EC7\u8981\u6C42\u65F6\u586B organizations/\u6570\u5B57 \u6216 folders/\u6570\u5B57",
   "ui.project.createBtn": "\u521B\u5EFA\u9879\u76EE",
   "ui.project.createdMsg": "\u9879\u76EE\u5DF2\u521B\u5EFA\u5E76\u9009\u7528\uFF1A{project}",
-  "ui.routing.title": "\u533A\u57DF\u8DEF\u7531\u4E0E 429 \u6545\u969C\u8F6C\u79FB",
   "ui.routing.desc": "\u6309\u9879\u76EE\u548C\u6A21\u578B\u6392\u961F\u3002\u8FDE\u7EED 429 \u540E\u51B7\u5374 30\u2013120 \u79D2\uFF0C\u4E0B\u4E00\u6B21\u8BF7\u6C42\u5148\u63A2\u6D4B\u4E00\u6B21\uFF0C\u6210\u529F\u540E\u9010\u6B65\u6062\u590D\u901F\u5EA6\u3002",
   "ui.routing.primaryField": "\u4E3B\u533A\u57DF",
   "ui.routing.primaryDesc": "\u4ECE\u5B98\u65B9\u9884\u8BBE\u533A\u57DF\u4E2D\u9009\u62E9\uFF0C\u65E0\u9700\u624B\u52A8\u586B\u5199\uFF1Bglobal \u4E3A\u5168\u7403\u6807\u51C6\u4EF7\u3002",
   "ui.routing.locationChanged": "\u5DF2\u5207\u6362\u533A\u57DF\uFF1A{location}",
-  "ui.routing.failoverOn": "429 \u81EA\u52A8\u6362\u533A\u5DF2\u5F00\u542F",
   "ui.routing.singleRegion": "\u4EC5\u5355\u533A",
   "ui.routing.failoverToggle": "429 \u9650\u6D41\u65F6\u81EA\u52A8\u6362\u533A\u91CD\u8BD5",
   "ui.routing.failoverToggleTitle": "\u6309\u533A\u57DF\u5065\u5EB7\u72B6\u6001\u9009\u62E9\u7AEF\u70B9\uFF0C\u5728\u91CD\u8BD5\u9884\u7B97\u5185\u6362\u533A",
@@ -231,8 +173,6 @@ var zh_default = {
   "ui.routing.routeCustom": "\u8DEF\u7531\u94FE\u8DEF\uFF08\u81EA\u5B9A\u4E49\uFF09\uFF1A",
   "ui.routing.routeDefault": "\u8DEF\u7531\u94FE\u8DEF\uFF08\u9ED8\u8BA4\uFF09\uFF1A",
   "ui.routing.primarySuffix": "\u4E3B\u533A\u57DF",
-  "ui.setup.title": "\u8BA1\u8D39\u3001API \u5F00\u901A\u4E0E\u6D4B\u8BD5",
-  "ui.setup.desc": "\u4E3A\u6240\u9009\u9879\u76EE\u914D\u7F6E\u8BA1\u8D39\u548C\u6A21\u578B\u670D\u52A1\u3002\u6D4B\u8BD5\u4E0E 429 \u8BCA\u65AD\u4F1A\u5355\u72EC\u53D1\u9001\u6A21\u578B\u8BF7\u6C42\u3002",
   "ui.setup.monitoring": "\u540C\u65F6\u542F\u7528 Cloud Monitoring API\uFF08\u53EF\u9009\uFF09",
   "ui.setup.monitorHint": "\u7528\u4E8E\u67E5\u770B\u9650\u989D\u3001\u541E\u5410\u548C 429 \u6BD4\u4F8B\u3002\u8DF3\u8FC7\u4E0D\u5F71\u54CD\u5BF9\u8BDD\uFF0C\u7A0D\u540E\u53EF\u5355\u72EC\u5F00\u542F\u3002",
   "ui.setup.monitorConfirm": "\u540C\u65F6\u68C0\u67E5\u5E76\u6309\u9700\u542F\u7528\u8BE5\u9879\u76EE\u7684 Cloud Monitoring API\u3002\u8BFB\u53D6\u6307\u6807\u53E6\u884C\u786E\u8BA4\uFF0C\u8D85\u51FA\u514D\u8D39\u91CF\u540E\u53EF\u80FD\u8BA1\u8D39\u3002",
@@ -291,45 +231,10 @@ var zh_default = {
   "ui.inputs.compatibleNote": "\u6682\u672A\u6536\u5F55\u8BE5\u578B\u53F7\uFF0C\u5148\u6309\u901A\u7528\u683C\u5F0F\u53D1\u9001\u3002\u5B9E\u9645\u652F\u6301\u8303\u56F4\u4EE5 Google \u54CD\u5E94\u4E3A\u51C6\u3002",
   "ui.inputs.catalog": "\u6A21\u578B\u76EE\u5F55",
   "ui.inputs.catalogNote": "\u8F93\u5165\u7C7B\u522B\u6765\u81EA Google \u6A21\u578B\u76EE\u5F55\uFF0C\u5177\u4F53\u683C\u5F0F\u6309\u517C\u5BB9\u5217\u8868\u5904\u7406\u3002",
-  "ui.inputs.formatsSummary": "\u9644\u4EF6\u683C\u5F0F \xB7 {count} \u79CD",
-  "ui.inputs.formatsNone": "\u6682\u65E0\u9644\u4EF6\u683C\u5F0F",
-  "ui.inputs.noMimes": "\u5F53\u524D\u6A21\u578B\u6682\u65E0\u5DF2\u6838\u5B9E\u7684 MIME \u5217\u8868\u3002",
   "ui.inputs.reasoningLevels": "\u652F\u6301\u63A8\u7406\u6863\u4F4D\uFF1A",
-  "ui.inputs.defaultTag": "\u9ED8\u8BA4",
-  "ui.inputs.reasoningUpstreamDefault": "{base}\uFF08\u5F53\u524D\u4E3A {level}\uFF09",
-  "ui.inputs.reasoningUnsupportedOption": "{base}\uFF08\u5F53\u524D\u6A21\u578B\u4E0D\u652F\u6301\uFF09",
-  "ui.inputs.reasoningUnverifiedOption": "{base}\uFF08\u672A\u6838\u5B9E\uFF0C\u8BF7\u9009\u4E0A\u6E38\u9ED8\u8BA4\uFF09",
   "ui.inputs.reasoningDefaultNote": "\u672A\u6307\u5B9A\u65F6\u9ED8\u8BA4\uFF1A{level}",
   "ui.inputs.noReasoningLevels": "\u63A8\u7406\u6863\u4F4D\u5C1A\u672A\u6838\u5B9E\uFF0C\u8BF7\u4F7F\u7528\u300C\u4E0A\u6E38\u9ED8\u8BA4\u300D\u3002",
-  "ui.model.fetchBtn": "\u8BFB\u53D6\u6A21\u578B\u5217\u8868",
-  "ui.model.fetching": "\u6B63\u5728\u4ECE Model Garden \u8BFB\u53D6\u53EF\u7528\u6A21\u578B\u2026",
-  "ui.model.fetchedCount": "\u5DF2\u8BFB\u53D6 {count} \u4E2A\u53EF\u7528\u6A21\u578B\u3002",
-  "ui.model.choosePlaceholder": "\u9009\u62E9\u6A21\u578B\uFF08\u6216\u70B9\u51FB\u5DE6\u4FA7\u8BFB\u53D6\u5217\u8868\uFF09",
-  "ui.model.manualSummary": "\u624B\u52A8\u586B\u5199\u5176\u4ED6\u6A21\u578B ID",
-  "ui.model.manualDesc": "Model Garden \u672A\u5217\u51FA\u7684\u65B0\u6A21\u578B\u53EF\u76F4\u63A5\u8F93\u5165\u5B98\u65B9 ID\uFF08\u5982 gemini-4-neon\uFF09\u3002",
-  "ui.model.manualPlaceholder": "gemini-...",
-  "ui.model.manualApplyBtn": "\u5E94\u7528\u6A21\u578B ID",
-  "ui.model.selectedMsg": "\u5DF2\u9009\u7528\u6A21\u578B\uFF1A{model}",
-  "ui.model.reasoningField": "\u63A8\u7406\u5F3A\u5EA6",
-  "ui.model.serviceTierField": "\u670D\u52A1\u6863\u4F4D",
-  "ui.model.serviceTierDefault": "Standard PayGo\uFF081.0x \u9ED8\u8BA4\uFF09",
-  "ui.model.serviceTierPriority": "Priority PayGo\uFF081.8x \u4F18\u5148\u901A\u9053\uFF09",
   "ui.model.inputsHeading": "\u539F\u751F\u591A\u6A21\u6001\u8F93\u5165",
-  "ui.model.advancedSummary": "\u9AD8\u7EA7\u751F\u6210\u53C2\u6570",
-  "ui.model.advancedCustomBadge": "\u5DF2\u81EA\u5B9A\u4E49",
-  "ui.model.advancedDesc": "\u4EE5\u4E0B\u53C2\u6570\u7559\u7A7A\u5373\u6CBF\u7528\u6A21\u578B\u4E0E\u4E0A\u6E38\u9ED8\u8BA4\uFF0C\u666E\u901A\u4F7F\u7528\u65E0\u9700\u586B\u5199\u3002",
-  "ui.model.temperatureField": "\u6E29\u5EA6\uFF08Temperature\uFF09",
-  "ui.model.temperaturePlaceholder": "\u7559\u7A7A\u6CBF\u7528\u4E0A\u6E38\u9ED8\u8BA4",
-  "ui.model.temperatureIgnored": "\u5F53\u524D Gemini 4 \u6A21\u578B\u56FA\u5B9A\u4E0A\u6E38\u9ED8\u8BA4\u91C7\u6837\uFF0C\u81EA\u5B9A\u4E49\u6E29\u5EA6\u4F1A\u88AB\u5FFD\u7565\u3002",
-  "ui.model.maxTokensField": "\u6700\u5927\u8F93\u51FA token",
-  "ui.model.maxTokensPlaceholder": "\u7559\u7A7A\u9ED8\u8BA4 8192\uFF08\u4E0A\u9650 {max}\uFF09",
-  "ui.model.maxTokensPlaceholderPlain": "\u7559\u7A7A\u9ED8\u8BA4 8192",
-  "ui.model.contextWindowField": "\u4E0A\u4E0B\u6587\u4E0A\u9650",
-  "ui.model.contextWindowPlaceholder": "\u81EA\u52A8\u5339\u914D {window}",
-  "ui.model.contextWindowPlaceholderPlain": "\u7559\u7A7A\u7531\u6A21\u578B\u58F0\u660E\u51B3\u5B9A",
-  "ui.model.resetAdvancedBtn": "\u6062\u590D\u9ED8\u8BA4\u53C2\u6570",
-  "ui.model.advancedSaved": "\u5DF2\u66F4\u65B0\u9AD8\u7EA7\u751F\u6210\u53C2\u6570\u3002",
-  "ui.model.advancedReset": "\u5DF2\u6E05\u7A7A\u81EA\u5B9A\u4E49\u9AD8\u7EA7\u53C2\u6570\uFF0C\u6062\u590D\u6A21\u578B\u9ED8\u8BA4\u3002",
   "ui.pricing.selectModel": "\u9009\u62E9\u6A21\u578B\u540E\u81EA\u52A8\u663E\u793A\u4EF7\u683C",
   "ui.pricing.note": "\u5B9E\u9645\u6263\u8D39\u548C\u8D60\u91D1\u62B5\u6263\u4EE5 Google \u8D26\u5355\u4E3A\u51C6\u3002",
   "ui.pricing.refreshBtn": "\u5237\u65B0\u4EF7\u683C",
@@ -340,15 +245,8 @@ var zh_default = {
   "ui.pricing.originLive": "\u5B98\u65B9\u4EF7\u76EE\u8868",
   "ui.pricing.originSnapshot": "\u5185\u7F6E\u5FEB\u7167",
   "ui.pricing.multiplierPill": "\u7EFC\u5408\u500D\u7387 \xD7{factor}",
-  "ui.pricing.globalStandard": "global \xB7 1.0x",
   "ui.pricing.regionalRate": "{location} \xB7 \xD7{factor}",
-  "ui.pricing.tierStandard": "Standard \xB7 1.0x",
   "ui.pricing.tierPriority": "Priority \xB7 \xD7{factor}",
-  "ui.pricing.strategyRegional": "429 \u8DE8\u533A\u53C2\u8003\u4EF7",
-  "ui.pricing.strategyPriority": "429 \u5355\u6B21 Priority \u6025\u6551",
-  "ui.pricing.strategyFallback": "\u89E6\u53D1 429 \u5907\u7528\u6A21\u578B\uFF08{model}\uFF09",
-  "ui.pricing.strategyOver200k": "\u8D85\u957F\u4E0A\u4E0B\u6587\uFF08> 200K \u8F93\u5165\uFF09",
-  "ui.pricing.strategyRateFmt": "\u8F93\u5165 ${input} \xB7 \u8F93\u51FA ${output} \xB7 \u7F13\u5B58 ${cachedInput}",
   "ui.pricing.scenarioLabel": "\u5207\u6362\u67E5\u770B\u8BA1\u4EF7\u573A\u666F",
   "ui.pricing.tabBase": "\u5E38\u89C4",
   "ui.pricing.tabOver200k": "> 200K \u4E0A\u4E0B\u6587",
@@ -370,8 +268,6 @@ var zh_default = {
   "ui.pricing.promo": "\u8FD4\u8D60\u4F18\u60E0\uFF08\u622A\u81F3 {endsAt}\uFF09\uFF1A\u62B5\u6263\u8FD4\u8D60\u540E\u53C2\u8003\u4EF7 \u8F93\u5165 ${input} \xB7 \u8F93\u51FA ${output} \xB7 \u7F13\u5B58\u8BFB\u53D6 ${cachedInput} / \u767E\u4E07 token\u3002\u8FD4\u8D60\u5355\u72EC\u5165\u8D26\uFF0C\u4F30\u7B97\u4ECD\u91C7\u7528\u62B5\u6263\u524D\u516C\u5F00\u4EF7\u3002",
   "ui.pricing.customOverride": "\u5F53\u524D\u8FDE\u63A5\u8BBE\u7F6E\u4E86\u81EA\u5B9A\u4E49\u62A5\u4EF7\uFF0C\u76F8\u540C\u8BA1\u4EF7\u53E3\u5F84\u7684\u7528\u91CF\u4F30\u7B97\u5C06\u4F18\u5148\u4F7F\u7528\u81EA\u5B9A\u4E49\u89C4\u5219\u3002",
   "ui.pricing.officialLink": "Google \u5B98\u65B9\u4EF7\u683C",
-  "ui.pricing.checkedAt": "\u6838\u5B9E\u4E8E {date}",
-  "ui.pricing.readError": "\u4EF7\u683C\u8BFB\u53D6\u5931\u8D25",
   "ui.monitor.title": "Google Cloud \u7528\u91CF\u76D1\u63A7",
   "ui.monitor.shortDesc": "\u8BFB\u53D6\u5F53\u524D\u9879\u76EE\u4E0E\u6A21\u578B\u7684\u9650\u989D\u3001\u541E\u5410\u548C 429 \u6BD4\u4F8B\u3002",
   "ui.monitor.tipLabel": "\u67E5\u770B\u76D1\u63A7\u7EDF\u8BA1\u53E3\u5F84\u4E0E\u7F13\u5B58\u8BF4\u660E",
@@ -427,13 +323,7 @@ var zh_default = {
   "ui.balance.title": "\u8BA1\u8D39\u8D26\u6237\u4E0E\u8D60\u91D1",
   "ui.balance.shortDesc": "\u8BFB\u53D6\u9879\u76EE\u8BA1\u8D39\u7ED1\u5B9A\u72B6\u6001\uFF0C\u6216\u76F4\u8FBE\u5B98\u65B9\u63A7\u5236\u53F0\u67E5\u770B\u8D60\u91D1\u4F59\u989D\u3002",
   "ui.balance.tipLabel": "\u67E5\u770B\u8BA1\u8D39 API \u8303\u56F4\u8BF4\u660E",
-  "ui.balance.desc": "\u6309\u9700\u8BFB\u53D6\u6240\u9009\u9879\u76EE\u7684\u8BA1\u8D39\u7ED1\u5B9A\u5143\u6570\u636E\uFF0C\u5E76\u63D0\u4F9B\u5B98\u65B9\u63A7\u5236\u53F0\u76F4\u8FBE\u5165\u53E3\u3002",
-  "ui.balance.notQueried": "\u70B9\u51FB\u8BFB\u53D6\u72B6\u6001",
   "ui.balance.readBtn": "\u8BFB\u53D6\u8BA1\u8D39\u72B6\u6001",
-  "ui.balance.remainingLabel": "\u8D60\u91D1\u5269\u4F59\u91D1\u989D",
-  "ui.balance.notExposed": "Google \u516C\u5F00 API \u672A\u63D0\u4F9B",
-  "ui.balance.billingStatusLabel": "\u8BA1\u8D39\u72B6\u6001",
-  "ui.balance.clickToRead": "\u70B9\u51FB\u53F3\u4E0A\u89D2\u6309\u94AE\u8BFB\u53D6",
   "ui.balance.creditsLink": "\u67E5\u770B\u8D60\u91D1\u5269\u4F59\u4E0E\u6709\u6548\u671F",
   "ui.balance.reportsLink": "\u67E5\u770B\u8D39\u7528\u4E0E\u8D60\u91D1\u62B5\u6263\u62A5\u8868",
   "ui.balance.budgetsLink": "\u9884\u7B97\u4E0E\u544A\u8B66",
@@ -441,9 +331,7 @@ var zh_default = {
   "ui.balance.hint": "Google Cloud Billing \u516C\u5F00 REST API v1 \u4EC5\u8FD4\u56DE\u8BA1\u8D39\u7ED1\u5B9A\u3001\u8D26\u6237\u540D\u79F0\u4E0E\u5E01\u79CD\uFF0C\u4E0D\u8FD4\u56DE\u5B9E\u65F6\u8D60\u91D1\u4F59\u989D\uFF1B\u81EA\u52A8\u5316\u5BF9\u8D26\u9700\u5728\u63A7\u5236\u53F0\u5F00\u542F BigQuery \u8D26\u5355\u5BFC\u51FA\u3002\u65E5\u5E38\u4F30\u7B97\u53EF\u5728\u5BBF\u4E3B\u300C\u7528\u91CF\u300D\u9875\u67E5\u770B\u3002",
   "ui.balance.pillSignedOut": "\u672A\u767B\u5F55",
   "ui.balance.pillNoProject": "\u672A\u9009\u9879\u76EE",
-  "ui.balance.pillEnabled": "\u8BA1\u8D39\u5DF2\u542F\u7528",
   "ui.balance.pillDisabled": "\u8BA1\u8D39\u672A\u542F\u7528",
-  "ui.balance.statusLabel": "\u72B6\u6001",
   "ui.balance.signInFirst": "\u8BF7\u5148\u5728\u4E0A\u65B9\u767B\u5F55 Google \u8D26\u53F7\u3002",
   "ui.balance.selectProjectFirst": "\u8BF7\u5148\u5728\u4E0A\u65B9\u9009\u62E9 Google Cloud \u9879\u76EE\u3002",
   "ui.balance.projectLabel": "\u5F53\u524D\u9879\u76EE",
@@ -452,22 +340,20 @@ var zh_default = {
   "ui.balance.currencyLabel": "\u5E01\u79CD / \u8D26\u6237\u72B6\u6001",
   "ui.balance.accountOpen": "\u5F00\u542F\u4E2D",
   "ui.balance.accountClosed": "\u5DF2\u5173\u95ED",
-  "ui.balance.accountUnknown": "\u672A\u77E5",
-  "ui.balance.unavailableApi": "\u6682\u4E0D\u652F\u6301 API \u76F4\u8BFB",
-  "ui.balance.useLinksBelow": "\u8BF7\u70B9\u4E0B\u65B9\u94FE\u63A5\u76F4\u8FBE\u63A7\u5236\u53F0\u67E5\u770B"
+  "ui.balance.accountUnknown": "\u672A\u77E5"
 };
 
 // src/locales/en.json
 var en_default = {
   "provider.title": "Gemini Enterprise Agent Platform",
-  "provider.description": "Google Cloud sign-in, project setup, preset regions with optional 429 failover, and native Gemini image, audio, video, and document inputs.",
+  "provider.description": "Connect Gemini from your own Google Cloud project with multimodal attachments, 429 backup model failover, usage monitoring, and cost estimates.",
   "tier.default.label": "Upstream default",
   "tier.minimal.label": "Minimal \xB7 MINIMAL",
   "tier.low.label": "Low \xB7 LOW",
   "tier.medium.label": "Medium \xB7 MEDIUM",
   "tier.high.label": "High \xB7 HIGH",
   "tier.xhigh.label": "Extra high \xB7 XHIGH",
-  "tier.xhigh.note": "Supported models only; unsupported levels are automatically disabled or hidden per model.",
+  "tier.xhigh.note": "Supported models only; unsupported levels are rejected on validation. See Model capabilities & pricing below.",
   "serviceTier.standard.label": "Standard PayGo",
   "serviceTier.standard.note": "Default shared pool; global endpoint uses 30-day spend-based Usage Tiers.",
   "serviceTier.priority.label": "Priority PayGo (1.8x)",
@@ -491,24 +377,18 @@ var en_default = {
   "validation.modelId": "Model ID must be a bare gemini-... identifier without paths.",
   "validation.reasoningUnverified": "No verified reasoning tiers for this model; select Upstream default.",
   "validation.reasoningUnsupported": "This reasoning tier is not supported by the selected model.",
-  "ui.auth.draft": "Save this connection to keep your sign-in. Unsaved credentials stay in memory and expire after 30 minutes of inactivity or a restart.",
   "panel.google.title": "Google account, project & region",
   "panel.modelStudio.title": "Model capabilities & pricing",
   "panel.modelStudio.desc": "Choose which attachments to send and see public rates for this region and service tier.",
   "panel.advanced.title": "Advanced generation parameters",
-  "panel.model.title": "Model, generation & inputs",
-  "panel.model.desc": "Load and select a model, choose reasoning depth, service tier, and native multimodal inputs.",
-  "panel.inputs.title": "Native model inputs",
   "panel.pricing.title": "Model pricing",
-  "panel.customPricing.title": "Custom pricing",
   "panel.balance.title": "Usage monitoring, billing and credits",
   "ui.createConnectionFirst": "Create a Gemini Enterprise connection first.",
   "ui.auth.title": "Google account",
   "ui.auth.desc": "Your email identifies the account. Cloud access lets you create projects, link billing, enable APIs, run models and check usage. By default, Cortico Cloud Bridge relays authorization codes and refresh tokens. Messages and attachments go directly to Google. Credentials are encrypted locally or kept in memory if secure storage is unavailable.",
-  "ui.auth.encrypted": "Local credentials are encrypted.",
+  "ui.auth.draft": "Save this connection to keep your sign-in. Unsaved credentials stay in memory and expire after 30 minutes of inactivity or a restart.",
   "ui.auth.memory": "System credential storage is unavailable. Credentials are in memory only. Sign in or import again after restarting.",
   "ui.auth.locked": "Local credentials could not be verified or decrypted. Files were preserved. Unlock the system store or restore the original key and restart.",
-  "ui.auth.migration": "Migration is incomplete. Older files may still contain plaintext. Unlock the system store or configure a separate key and restart.",
   "ui.auth.revoke": "Revoke Google access",
   "ui.auth.revokeBody": "This sends a revocation request directly to Google and signs you out here. Other devices and clients using this account and OAuth project may also be disconnected. To sign out here only, cancel and choose Sign out locally.",
   "ui.auth.revoked": "Google accepted the revocation request. Signed out locally.",
@@ -520,7 +400,6 @@ var en_default = {
   "ui.auth.signOut": "Sign out locally",
   "ui.auth.cancel": "Cancel sign-in",
   "ui.auth.openLink": "Open Google authorization",
-  "ui.auth.statusSignedIn": "Signed in",
   "ui.auth.statusPending": "Pending\u2026",
   "ui.auth.statusSignedOut": "Signed out",
   "ui.auth.customOAuthChip": "Custom OAuth",
@@ -539,55 +418,7 @@ var en_default = {
   "ui.auth.tipLabel": "View authorization and privacy details",
   "ui.auth.manageBtn": "Switch or sign out",
   "ui.auth.collapseBtn": "Collapse",
-  "ui.status.step1Kicker": "First-time setup \xB7 Step 1 of 3",
-  "ui.status.step1Title": "Sign in to your Google account first",
-  "ui.status.step1Sub": "Sign in and enable your project to start chatting. Region and 429 policies can be tuned later.",
-  "ui.status.pendingKicker": "Waiting for browser authorization",
-  "ui.status.pendingTitle": "Finish Google sign-in in your browser",
-  "ui.status.pendingSub": "If the page did not open automatically, click the button on the right.",
-  "ui.status.noProjectKicker": "Step 2 \xB7 Choose a Cloud project",
-  "ui.status.noProjectTitle": "Account connected. Pick a Google Cloud project next",
-  "ui.status.noProjectSub": "Once selected, check billing and API readiness right inside the project card.",
-  "ui.status.draftKicker": "Unapplied project edit",
-  "ui.status.draftTitle": "Input changed to {draft}, while {current} is still active",
-  "ui.status.draftSub": "Your draft is preserved. Apply the change to switch, or revert to the active project.",
-  "ui.status.checkKicker": "Step 2 \xB7 Check activation",
-  "ui.status.checkTitle": "Project {project} selected, API status not verified yet",
-  "ui.status.checkSub": "Check readiness here; results appear right beneath the button.",
-  "ui.status.checkErrKicker": "Check incomplete \xB7 Unverified",
-  "ui.status.checkErrTitle": "Could not verify status for {project}",
-  "ui.status.checkErrSub": "Not marked as disabled. Retry checking in place.",
-  "ui.status.needEnableKicker": "Step 2 \xB7 Enable model access",
-  "ui.status.needEnableTitle": "{project} still needs billing or Agent Platform API enabled",
-  "ui.status.needEnableSub": "You will review project and billing details before confirming.",
-  "ui.status.readyKicker": "Connection ready",
-  "ui.status.readyTitle": "Project {project} verified and ready ({location})",
-  "ui.status.readySub": "Run a model test anytime, or open region and 429 settings below.",
-  "ui.status.readyNoModelSub": "Choose a model under Model & generation below before testing.",
-  "ui.status.throttledKicker": "HTTP 429 throttling detected",
-  "ui.status.throttledTitle": "Selected model is throttled; adjust 429 handling below",
-  "ui.status.throttledSub": "Region & 429 settings are expanded below so you can enable fast backup or failover.",
-  "ui.status.ctaLoadProjects": "Load projects",
-  "ui.status.ctaApplyProject": "Use this project",
-  "ui.status.ctaCheckProject": "Check project",
-  "ui.status.ctaEnableApi": "Enable API",
-  "ui.status.ctaTestModel": "Test connection",
-  "ui.status.ctaOpenRouting": "Open 429 settings",
-  "ui.trail.signedIn": "Signed in",
-  "ui.trail.signInNow": "Now: Sign in",
-  "ui.trail.signInPending": "Authorizing\u2026",
-  "ui.trail.projectLater": "Pick & enable project",
-  "ui.trail.projectNow": "Now: Pick project",
-  "ui.trail.projectDraft": "Unapplied draft",
-  "ui.trail.projectCheck": "Now: Check API",
-  "ui.trail.projectEnable": "Now: Enable API",
-  "ui.trail.projectDone": "Ready: {project}",
-  "ui.trail.testLater": "Test model",
-  "ui.trail.testReady": "Test {model}",
-  "ui.trail.testPickModel": "Pick a model",
-  "ui.trail.throttled": "429 needs action",
   "ui.project.pendingCheckPill": "Unchecked",
-  "ui.project.verifiedPill": "Verified ready",
   "ui.project.needEnablePill": "Not enabled",
   "ui.project.draftPill": "Unapplied draft",
   "ui.project.revertBtn": "Revert to active",
@@ -636,7 +467,6 @@ var en_default = {
   "ui.project.loadedCount": "Loaded {count} active project(s).",
   "ui.project.loadedAutoSelected": "Loaded 1 project and selected it: {project}",
   "ui.project.loadedChoose": "Loaded {count} active project(s). Choose one from the list.",
-  "ui.project.checkResult": "{project} \u2014 Billing: {billing}; Agent Platform API: {api}; Cloud Monitoring API: {monitoring}.",
   "ui.project.unknown": "unknown",
   "ui.project.stateEnabled": "enabled",
   "ui.project.stateDisabled": "disabled",
@@ -648,12 +478,10 @@ var en_default = {
   "ui.project.createParentPlaceholder": "Optional: organizations/number or folders/number",
   "ui.project.createBtn": "Create project",
   "ui.project.createdMsg": "Created and selected project: {project}",
-  "ui.routing.title": "Region routing & 429 failover",
   "ui.routing.desc": "Requests queue by project and model. After repeated 429s, the model cools down for 30\u2013120 seconds. The next request tests recovery once before gradually restoring speed.",
   "ui.routing.primaryField": "Primary region",
   "ui.routing.primaryDesc": "Choose from preset Google Cloud regions; global uses standard global pricing.",
   "ui.routing.locationChanged": "Region set to: {location}",
-  "ui.routing.failoverOn": "429 failover on",
   "ui.routing.singleRegion": "Single region",
   "ui.routing.failoverToggle": "Auto-failover to another region on HTTP 429",
   "ui.routing.failoverToggleTitle": "Prefer healthy regions and switch within the retry budget",
@@ -679,8 +507,6 @@ var en_default = {
   "ui.routing.routeCustom": "Route (custom):",
   "ui.routing.routeDefault": "Route (default):",
   "ui.routing.primarySuffix": "primary",
-  "ui.setup.title": "Billing, API setup & test",
-  "ui.setup.desc": "Set up billing and model access. Model tests and 429 diagnostics send separate inference requests.",
   "ui.setup.monitoring": "Also enable the Cloud Monitoring API (optional)",
   "ui.setup.monitorHint": "View limits, throughput and 429 rates. You can chat without monitoring and enable it later.",
   "ui.setup.monitorConfirm": "Also check and enable the Cloud Monitoring API for this project if needed. Metric reads require separate consent and may incur charges beyond the free allowance.",
@@ -739,45 +565,10 @@ var en_default = {
   "ui.inputs.compatibleNote": "This model has no verified format list yet. Google may reject some common formats.",
   "ui.inputs.catalog": "Model catalog",
   "ui.inputs.catalogNote": "Input categories come from Google\u2019s catalog. Individual formats use the compatibility list.",
-  "ui.inputs.formatsSummary": "Attachment formats ({count})",
-  "ui.inputs.formatsNone": "No attachment formats",
-  "ui.inputs.noMimes": "No verified MIME types for this model.",
   "ui.inputs.reasoningLevels": "Reasoning levels:",
-  "ui.inputs.defaultTag": "default",
-  "ui.inputs.reasoningUpstreamDefault": "{base} (currently {level})",
-  "ui.inputs.reasoningUnsupportedOption": "{base} (unsupported by this model)",
-  "ui.inputs.reasoningUnverifiedOption": "{base} (unverified; use Upstream default)",
   "ui.inputs.reasoningDefaultNote": "Default when unspecified: {level}",
   "ui.inputs.noReasoningLevels": "No verified reasoning levels for this model. Select \u201CUpstream default\u201D.",
-  "ui.model.fetchBtn": "Load models",
-  "ui.model.fetching": "Fetching available models from Model Garden\u2026",
-  "ui.model.fetchedCount": "Loaded {count} available model(s).",
-  "ui.model.choosePlaceholder": "Select a model (or load list first)",
-  "ui.model.manualSummary": "Enter another model ID manually",
-  "ui.model.manualDesc": "Enter any official Gemini model ID not listed in Model Garden (e.g. gemini-4-neon).",
-  "ui.model.manualPlaceholder": "gemini-...",
-  "ui.model.manualApplyBtn": "Use model ID",
-  "ui.model.selectedMsg": "Selected model: {model}",
-  "ui.model.reasoningField": "Reasoning depth",
-  "ui.model.serviceTierField": "Service tier",
-  "ui.model.serviceTierDefault": "Standard PayGo (1.0x default)",
-  "ui.model.serviceTierPriority": "Priority PayGo (1.8x priority)",
   "ui.model.inputsHeading": "Native multimodal inputs",
-  "ui.model.advancedSummary": "Advanced generation parameters",
-  "ui.model.advancedCustomBadge": "Customized",
-  "ui.model.advancedDesc": "Leave empty to use model and upstream defaults; not required for normal use.",
-  "ui.model.temperatureField": "Temperature",
-  "ui.model.temperaturePlaceholder": "Upstream default",
-  "ui.model.temperatureIgnored": "This Gemini 4 model uses fixed upstream sampling; custom temperature is ignored.",
-  "ui.model.maxTokensField": "Max output tokens",
-  "ui.model.maxTokensPlaceholder": "Default 8192 (max {max})",
-  "ui.model.maxTokensPlaceholderPlain": "Default 8192",
-  "ui.model.contextWindowField": "Context window",
-  "ui.model.contextWindowPlaceholder": "Auto {window}",
-  "ui.model.contextWindowPlaceholderPlain": "Uses model declaration",
-  "ui.model.resetAdvancedBtn": "Reset defaults",
-  "ui.model.advancedSaved": "Updated advanced generation parameters.",
-  "ui.model.advancedReset": "Cleared custom advanced parameters and restored defaults.",
   "ui.pricing.selectModel": "Select a model to view pricing",
   "ui.pricing.note": "See your Google Cloud invoice for final charges and credits.",
   "ui.pricing.refreshBtn": "Refresh prices",
@@ -788,15 +579,8 @@ var en_default = {
   "ui.pricing.originLive": "Google price list",
   "ui.pricing.originSnapshot": "Built-in snapshot",
   "ui.pricing.multiplierPill": "Effective \xD7{factor}",
-  "ui.pricing.globalStandard": "global \xB7 1.0x",
   "ui.pricing.regionalRate": "{location} \xB7 \xD7{factor}",
-  "ui.pricing.tierStandard": "Standard \xB7 1.0x",
   "ui.pricing.tierPriority": "Priority \xB7 \xD7{factor}",
-  "ui.pricing.strategyRegional": "429 regional estimate",
-  "ui.pricing.strategyPriority": "429 Priority rescue",
-  "ui.pricing.strategyFallback": "On 429 backup model ({model})",
-  "ui.pricing.strategyOver200k": "Long context (> 200K input)",
-  "ui.pricing.strategyRateFmt": "Input ${input} \xB7 Output ${output} \xB7 Cache ${cachedInput}",
   "ui.pricing.scenarioLabel": "Switch pricing scenario",
   "ui.pricing.tabBase": "Standard",
   "ui.pricing.tabOver200k": "> 200K context",
@@ -818,8 +602,6 @@ var en_default = {
   "ui.pricing.promo": "Credit promotion through {endsAt}: effective input ${input}, output ${output}, cache read ${cachedInput} / 1M tokens. Usage estimates use public pre-credit rates.",
   "ui.pricing.customOverride": "Custom pricing is configured for this connection and overrides public estimates for the same cost basis.",
   "ui.pricing.officialLink": "Google public pricing",
-  "ui.pricing.checkedAt": "Checked {date}",
-  "ui.pricing.readError": "Could not read pricing",
   "ui.monitor.title": "Google Cloud usage monitoring",
   "ui.monitor.shortDesc": "Read limits, throughput, and 429 rates for this project and model.",
   "ui.monitor.tipLabel": "View monitoring metrics and cache details",
@@ -875,13 +657,7 @@ var en_default = {
   "ui.balance.title": "Billing account & credits",
   "ui.balance.shortDesc": "Read project billing status or open official Google Cloud billing pages.",
   "ui.balance.tipLabel": "View billing API scope details",
-  "ui.balance.desc": "Read project billing metadata on demand and jump directly to official billing pages.",
-  "ui.balance.notQueried": "Not queried",
   "ui.balance.readBtn": "Read billing status",
-  "ui.balance.remainingLabel": "Remaining credits",
-  "ui.balance.notExposed": "Not exposed by public API",
-  "ui.balance.billingStatusLabel": "Billing status",
-  "ui.balance.clickToRead": "Click \u201CRead billing status\u201D",
   "ui.balance.creditsLink": "View remaining credits",
   "ui.balance.reportsLink": "View cost & credit reports",
   "ui.balance.budgetsLink": "Budgets & alerts",
@@ -889,9 +665,7 @@ var en_default = {
   "ui.balance.hint": "Google Cloud Billing REST API v1 exposes account metadata and currency only\u2014not live credit balances. Open the official console links above to inspect remaining credits, or view estimated spend on the host Usage page.",
   "ui.balance.pillSignedOut": "Signed out",
   "ui.balance.pillNoProject": "No project",
-  "ui.balance.pillEnabled": "Billing enabled",
   "ui.balance.pillDisabled": "Billing disabled",
-  "ui.balance.statusLabel": "Status",
   "ui.balance.signInFirst": "Sign in to Google above first.",
   "ui.balance.selectProjectFirst": "Select a Google Cloud project above first.",
   "ui.balance.projectLabel": "Project",
@@ -900,9 +674,7 @@ var en_default = {
   "ui.balance.currencyLabel": "Currency / status",
   "ui.balance.accountOpen": "Open",
   "ui.balance.accountClosed": "Closed",
-  "ui.balance.accountUnknown": "Unknown",
-  "ui.balance.unavailableApi": "Unavailable via API",
-  "ui.balance.useLinksBelow": "Use the console links below"
+  "ui.balance.accountUnknown": "Unknown"
 };
 
 // src/webui/i18n.ts
@@ -919,19 +691,11 @@ function formatClientMessage(template, vars) {
   });
 }
 function createClientI18n(language) {
-  const base = { ...pickLang(language, { zh: zh_default, en: en_default }) };
-  let merged = base;
+  const dict = pickLang(language, { zh: zh_default, en: en_default });
   return {
     isZh: language === "zh" || language === "zh-Hant",
-    applyOverlay(overlay) {
-      if (!overlay) {
-        merged = base;
-        return;
-      }
-      merged = { ...base, ...overlay };
-    },
     t(key, vars) {
-      return formatClientMessage(merged[key] ?? base[key] ?? key, vars);
+      return formatClientMessage(dict[key] ?? key, vars);
     }
   };
 }
@@ -1088,25 +852,11 @@ function makeInfoTip(ui, label, text, signal) {
     }, signal ? { signal } : void 0);
   }
   el.append(button, pop);
-  return {
-    el,
-    button,
-    pop,
-    setLabel(next) {
-      button.setAttribute("aria-label", next);
-    },
-    setText(next) {
-      pop.textContent = next;
-    }
-  };
+  return { el, button, pop };
 }
 
 // src/webui/model-studio-panel.ts
 var LIVE_STALE_MS = 24 * 60 * 60 * 1e3;
-var REASONING_OPTION_IDS = /* @__PURE__ */ new Set(["default", "minimal", "low", "medium", "high", "xhigh"]);
-function selectOptions(select) {
-  return select.options ? Array.from(select.options) : Array.from(select.children ?? []).filter((child) => child.tagName?.toLowerCase() === "option");
-}
 var modelStudioPanel = {
   async mount(ctx) {
     const { ui, root, signal } = ctx;
@@ -1130,9 +880,8 @@ var modelStudioPanel = {
     const priceHead = ui.h("div", "un-geap-card-head");
     const priceHeadMain = ui.h("div", "un-geap-head-main");
     const priceTitle = ui.h("div", "un-geap-card-title");
-    const priceTitleText = document.createTextNode(i18n.t("panel.pricing.title"));
     const priceTip = makeInfoTip(ui, i18n.t("ui.pricing.tipLabel"), i18n.t("ui.pricing.tipBody"), signal);
-    priceTitle.append(priceTitleText, priceTip.el);
+    priceTitle.append(document.createTextNode(i18n.t("panel.pricing.title")), priceTip.el);
     const priceNote = ui.h("p", "un-geap-desc", i18n.t("ui.pricing.note"));
     priceHeadMain.append(priceTitle);
     const priceHeadRight = ui.h("div", "un-geap-badges");
@@ -1178,223 +927,6 @@ var modelStudioPanel = {
       footer
     );
     root.append(card, message);
-    let hostImageControl = null;
-    let hostModelInput = null;
-    let hostReasoningSelect = null;
-    let syncingHostImage = false;
-    let modelInputTimer;
-    const boundHostNodes = /* @__PURE__ */ new WeakSet();
-    const baseReasoningLabels = /* @__PURE__ */ new WeakMap();
-    signal.addEventListener("abort", () => {
-      if (modelInputTimer !== void 0) {
-        clearTimeout(modelInputTimer);
-        modelInputTimer = void 0;
-      }
-    }, { once: true });
-    function isHostImageSelect(el) {
-      if (el.tagName.toLowerCase() !== "select") return false;
-      const rawOptions = selectOptions(el);
-      return rawOptions.length === 2 && rawOptions[0]?.value === "true" && rawOptions[1]?.value === "false";
-    }
-    function isHostReasoningSelect(el) {
-      if (el.tagName.toLowerCase() !== "select") return false;
-      const rawOptions = selectOptions(el);
-      if (rawOptions.length < 2) return false;
-      const hasDefault = rawOptions.some((opt) => opt.value === "default");
-      return hasDefault && rawOptions.every((opt) => !opt.value || REASONING_OPTION_IDS.has(opt.value));
-    }
-    function findHostReasoningSelectIn(body) {
-      for (const sel of body.querySelectorAll("select")) {
-        if (isHostReasoningSelect(sel)) return sel;
-      }
-      return null;
-    }
-    function syncHostReasoningSelect(state) {
-      if (!hostReasoningSelect) return false;
-      const options = selectOptions(hostReasoningSelect);
-      if (!options.length) return false;
-      const levels = state.thinking?.levels ?? [];
-      const hasVerifiedLevels = levels.length > 0;
-      const defaultLevel = state.thinking?.defaultLevel;
-      const currentVal = hostReasoningSelect.value;
-      for (const opt of options) {
-        if (!baseReasoningLabels.has(opt)) {
-          baseReasoningLabels.set(opt, opt.textContent ?? "");
-        }
-        const base = baseReasoningLabels.get(opt) ?? "";
-        if (opt.value === "default") {
-          opt.disabled = false;
-          opt.hidden = false;
-          opt.textContent = hasVerifiedLevels && defaultLevel ? i18n.t("ui.inputs.reasoningUpstreamDefault", { base, level: defaultLevel.toUpperCase() }) : base;
-          continue;
-        }
-        if (!state.model) {
-          opt.disabled = false;
-          opt.hidden = false;
-          opt.textContent = base;
-          continue;
-        }
-        if (hasVerifiedLevels) {
-          const supported = levels.includes(opt.value);
-          opt.disabled = !supported;
-          opt.hidden = !supported && opt.value !== currentVal;
-          opt.textContent = supported ? base : i18n.t("ui.inputs.reasoningUnsupportedOption", { base });
-        } else {
-          opt.disabled = true;
-          opt.hidden = opt.value !== currentVal;
-          opt.textContent = i18n.t("ui.inputs.reasoningUnverifiedOption", { base });
-        }
-      }
-      return true;
-    }
-    function writeHostImageControl(ctrl, enabled) {
-      if (ctrl.tagName.toLowerCase() === "select") {
-        const next = String(enabled);
-        if (ctrl.value === next) return false;
-        ctrl.value = next;
-        return true;
-      }
-      const checkbox = ctrl;
-      if (checkbox.checked === enabled) return false;
-      checkbox.checked = enabled;
-      return true;
-    }
-    function findHostImageControlIn(body) {
-      const legacySwitch = body.querySelector('input.connection-switch[type="checkbox"]');
-      if (legacySwitch) return legacySwitch;
-      const selects = body.querySelectorAll(
-        ":scope > .fieldrow select, :scope > .connection-field select, :scope > label select"
-      );
-      for (const sel of selects) {
-        if (isHostImageSelect(sel)) return sel;
-      }
-      return null;
-    }
-    function locateHostModelBody() {
-      const flow = root.closest(".connection-flow");
-      if (!flow) return { modelBody: null, imageControl: null };
-      const stepBodies = Array.from(
-        flow.querySelectorAll(":scope > .connection-step > .connection-section > .foldbody")
-      );
-      const bodies = (stepBodies.length ? stepBodies : Array.from(flow.querySelectorAll(".foldbody"))).filter((body) => body !== root && !body.contains?.(root));
-      for (const body of bodies) {
-        const ctrl = findHostImageControlIn(body);
-        if (ctrl) return { modelBody: body, imageControl: ctrl };
-      }
-      for (const body of bodies) {
-        if (findHostReasoningSelectIn(body)) return { modelBody: body, imageControl: null };
-      }
-      for (const body of bodies) {
-        const hasModelInput = Array.from(body.children ?? []).some(
-          (el) => (el.classList?.contains("connection-field") || el.classList?.contains("fieldrow")) && Boolean(el.querySelector?.('input[type="text"]'))
-        );
-        if (hasModelInput) return { modelBody: body, imageControl: null };
-      }
-      return { modelBody: null, imageControl: null };
-    }
-    function syncHostImageToggle(enabled, notifyDraft) {
-      if (!hostImageControl || !writeHostImageControl(hostImageControl, enabled)) return;
-      syncingHostImage = true;
-      try {
-        if (notifyDraft) hostImageControl.dispatchEvent(new Event("change"));
-      } finally {
-        syncingHostImage = false;
-      }
-    }
-    function enhanceHostModelBlock() {
-      const { modelBody, imageControl } = locateHostModelBody();
-      if (!modelBody) return;
-      hostImageControl = imageControl;
-      hostReasoningSelect = findHostReasoningSelectIn(modelBody);
-      const toggleRow = imageControl?.closest(".connection-field") ?? imageControl?.closest(".fieldrow") ?? imageControl?.closest(".connection-toggle") ?? imageControl?.closest("label");
-      if (toggleRow) {
-        toggleRow.hidden = true;
-        if (toggleRow.dataset) toggleRow.dataset.geapHostImage = "1";
-      }
-      const modelFieldRow = Array.from(modelBody.children).find(
-        (el) => (el.classList.contains("connection-field") || el.classList.contains("fieldrow")) && el.querySelector('input[type="text"]')
-      );
-      const fetchRow = Array.from(modelBody.children).find(
-        (el) => el.classList.contains("rowbar") && el.classList.contains("connection-test")
-      );
-      if (modelFieldRow && fetchRow && modelBody.dataset.geapReordered !== "1") {
-        modelBody.dataset.geapReordered = "1";
-        modelFieldRow.before(fetchRow);
-      }
-      hostModelInput = modelFieldRow?.querySelector('input[type="text"]') ?? null;
-      if (!modelBody.querySelector(".un-geap-host-advanced")) {
-        const directChildren = Array.from(modelBody.children);
-        const optionalNodes = [];
-        let firstOptional = null;
-        for (let i = 0; i < directChildren.length; i++) {
-          const el = directChildren[i];
-          const isNumericField = el.classList.contains("connection-field") && Boolean(el.querySelector('input[type="number"]'));
-          if (isNumericField) {
-            firstOptional ??= el;
-            optionalNodes.push(el);
-            const nextEl = directChildren[i + 1];
-            if (nextEl && nextEl.classList.contains("msgline")) {
-              optionalNodes.push(nextEl);
-              i++;
-            }
-          }
-        }
-        if (firstOptional && optionalNodes.length > 0) {
-          const wrap = ui.h("div", "un-geap-root un-geap-host-advanced");
-          const advFold = makeFold(ui, i18n.t("ui.model.advancedSummary"));
-          const advDesc = ui.h("p", "un-geap-desc", i18n.t("ui.model.advancedDesc"));
-          advFold.el.append(advDesc);
-          firstOptional.before(wrap);
-          for (const node of optionalNodes) advFold.el.append(node);
-          wrap.append(advFold.el);
-          const numericInputs = optionalNodes.map((node) => node.querySelector('input[type="number"]')).filter((el) => Boolean(el));
-          const updateCustomBadge = () => {
-            const hasAny = numericInputs.some((input) => input.value.trim() !== "");
-            advFold.badgeWrap.replaceChildren();
-            if (hasAny) {
-              advFold.badgeWrap.append(makePill(ui, i18n.t("ui.model.advancedCustomBadge"), "accent", { noDot: true }));
-            }
-          };
-          for (const input of numericInputs) {
-            input.addEventListener("input", updateCustomBadge, { signal });
-            input.addEventListener("change", updateCustomBadge, { signal });
-          }
-          updateCustomBadge();
-        }
-      }
-      const scheduleSync = (delayMs) => {
-        if (signal.aborted) return;
-        if (modelInputTimer !== void 0) {
-          clearTimeout(modelInputTimer);
-          modelInputTimer = void 0;
-        }
-        ++reqSeq;
-        const fire = () => {
-          if (signal.aborted) return;
-          previous = "";
-          emitEntryChanged(name);
-        };
-        if (delayMs <= 0) queueMicrotask(fire);
-        else modelInputTimer = setTimeout(fire, delayMs);
-      };
-      if (hostModelInput && !boundHostNodes.has(hostModelInput)) {
-        boundHostNodes.add(hostModelInput);
-        hostModelInput.addEventListener("input", () => scheduleSync(180), { signal });
-        hostModelInput.addEventListener("change", () => scheduleSync(0), { signal });
-      }
-      if (hostImageControl && !boundHostNodes.has(hostImageControl)) {
-        boundHostNodes.add(hostImageControl);
-        hostImageControl.addEventListener("change", () => {
-          if (syncingHostImage || signal.aborted) return;
-          scheduleSync(0);
-        }, { signal });
-      }
-      for (const select of modelBody.querySelectorAll("select")) {
-        if (boundHostNodes.has(select)) continue;
-        boundHostNodes.add(select);
-        select.addEventListener("change", () => scheduleSync(0), { signal });
-      }
-    }
     let busy = false;
     let reading = false;
     let pendingRead = false;
@@ -1449,12 +981,6 @@ var modelStudioPanel = {
       priceScenarioNote.hidden = !active.note;
     }
     function paint(state) {
-      i18n.applyOverlay(state.localeOverlay);
-      enhanceHostModelBlock();
-      const imageInput = state.inputs.find((item) => item.kind === "image");
-      if (imageInput?.available) {
-        syncHostImageToggle(imageInput.enabled, false);
-      }
       modelChipWrap.replaceChildren(ui.h("span", "", state.model || i18n.t("ui.inputs.noModel")));
       specSourceWrap.replaceChildren();
       modeNote.textContent = "";
@@ -1499,16 +1025,12 @@ var modelStudioPanel = {
             previous = "";
             message.textContent = "";
             for (const field of switches.querySelectorAll("input")) field.disabled = true;
-            if (input.kind === "image") {
-              syncHostImageToggle(enabled, true);
-            }
             void ctx.invoke("set-input", [{ name, model: state.model, kind: input.kind, enabled }]).then(async () => {
               if (signal.aborted) return;
               emitEntryChanged(name);
               await ctx.refresh();
             }).catch((error) => {
               if (!signal.aborted) {
-                if (input.kind === "image") syncHostImageToggle(input.enabled, true);
                 message.textContent = String(error);
                 message.classList.add("bad");
               }
@@ -1527,16 +1049,13 @@ var modelStudioPanel = {
         }
       }
       focusKind = "";
-      const syncedReasoning = syncHostReasoningSelect(state);
       thinking.replaceChildren();
-      if (!syncedReasoning) {
-        if (state.thinking?.levels.length) {
-          const levelText = state.thinking.levels.map((level) => level.toUpperCase()).join(" / ");
-          const summary = state.thinking.defaultLevel ? `${i18n.t("ui.inputs.reasoningLevels")}${levelText} \xB7 ${i18n.t("ui.inputs.reasoningDefaultNote", { level: state.thinking.defaultLevel.toUpperCase() })}` : `${i18n.t("ui.inputs.reasoningLevels")}${levelText}`;
-          thinking.append(ui.h("span", "un-geap-desc un-geap-tabular", summary));
-        } else if (state.model) {
-          thinking.append(ui.h("span", "un-geap-desc", i18n.t("ui.inputs.noReasoningLevels")));
-        }
+      if (state.thinking?.levels.length) {
+        const levelText = state.thinking.levels.map((level) => level.toUpperCase()).join(" / ");
+        const summary = state.thinking.defaultLevel ? `${i18n.t("ui.inputs.reasoningLevels")}${levelText} \xB7 ${i18n.t("ui.inputs.reasoningDefaultNote", { level: state.thinking.defaultLevel.toUpperCase() })}` : `${i18n.t("ui.inputs.reasoningLevels")}${levelText}`;
+        thinking.append(ui.h("span", "un-geap-desc un-geap-tabular", summary));
+      } else if (state.model) {
+        thinking.append(ui.h("span", "un-geap-desc", i18n.t("ui.inputs.noReasoningLevels")));
       }
       const p = state.pricing;
       const quote = JSON.stringify([p.model, p.location, p.serviceTier]);
@@ -1546,11 +1065,6 @@ var modelStudioPanel = {
         activePriceTab = "base";
       }
       currentQuote = quote;
-      priceTitleText.textContent = i18n.t("panel.pricing.title");
-      priceTip.setLabel(i18n.t("ui.pricing.tipLabel"));
-      priceTip.setText(i18n.t("ui.pricing.tipBody"));
-      priceNote.textContent = i18n.t("ui.pricing.note");
-      refreshPriceBtn.textContent = i18n.t("ui.pricing.refreshBtn");
       priceBadges.replaceChildren();
       if (p.status === "available") priceBadges.textContent = i18n.t("ui.pricing.unitPerMillion");
       if (p.model && p.status === "available" && p.multipliers) {
@@ -1674,8 +1188,6 @@ var modelStudioPanel = {
         if (snapshot !== previous) {
           previous = snapshot;
           paint(state);
-        } else {
-          enhanceHostModelBlock();
         }
         const stale = !state.pricing.liveStatus?.active || !state.pricing.liveStatus.fetchedAt || Date.now() - state.pricing.liveStatus.fetchedAt >= LIVE_STALE_MS;
         if (!autoRefreshAttempted && stale) {
@@ -1693,7 +1205,6 @@ var modelStudioPanel = {
         if (pendingRead && !busy && !signal.aborted) void show();
       }
     }
-    enhanceHostModelBlock();
     ctx.own(onSessionCleared((instance) => {
       if (instance === name) {
         previous = "";
@@ -1710,11 +1221,9 @@ var modelStudioPanel = {
       }
     }));
     await show();
-    let idleTicks = 0;
     if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && !signal.aborted && !busy) {
-          idleTicks = 0;
           void show().catch(() => {
           });
         }
@@ -1722,7 +1231,6 @@ var modelStudioPanel = {
     }
     ctx.interval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
-      if (++idleTicks % 3 !== 0) return;
       if (!busy) void show().catch((error) => {
         if (!signal.aborted) message.textContent = String(error);
       });
@@ -1758,16 +1266,16 @@ function monitoringCard(ctx, name) {
   const header = ui.h("div", "un-geap-card-head");
   const headMain = ui.h("div", "un-geap-head-main");
   const title = ui.h("div", "un-geap-card-title");
-  const titleText = document.createTextNode("");
   const monitorTip = makeInfoTip(ui, t("ui.monitor.tipLabel"), `${t("ui.monitor.desc")} ${t("ui.monitor.limitHint")}`, signal);
-  title.append(titleText, monitorTip.el);
-  const desc = ui.h("p", "un-geap-desc");
+  title.append(document.createTextNode(t("ui.monitor.title")), monitorTip.el);
+  const desc = ui.h("p", "un-geap-desc", t("ui.monitor.shortDesc"));
   headMain.append(title, desc);
   const controls = ui.h("div", "un-geap-badges un-geap-monitor-actions");
   const hours = ui.select({
     value: "12",
     options: [1, 12, 24].map((n) => ({ value: String(n), label: t("ui.monitor.hours", { hours: n }) }))
   });
+  hours.setAttribute("aria-label", t("ui.monitor.interval"));
   const read = ui.button(t("ui.monitor.read"), { size: "sm", onClick: () => {
     void load();
   } });
@@ -1781,16 +1289,9 @@ function monitoringCard(ctx, name) {
   card.append(header, result, notice, actions);
   let revision = 0;
   function reset() {
-    titleText.textContent = t("ui.monitor.title");
-    desc.textContent = t("ui.monitor.shortDesc");
-    monitorTip.setLabel(t("ui.monitor.tipLabel"));
-    monitorTip.setText(`${t("ui.monitor.desc")} ${t("ui.monitor.limitHint")}`);
-    read.textContent = t("ui.monitor.read");
     read.disabled = false;
     hours.disabled = false;
     actions.replaceChildren();
-    hours.setAttribute("aria-label", t("ui.monitor.interval"));
-    for (const option of hours.options) option.text = t("ui.monitor.hours", { hours: option.value });
     result.replaceChildren();
     notice.textContent = "";
     notice.classList.remove("bad");
@@ -1935,7 +1436,6 @@ function monitoringCard(ctx, name) {
         reply = await ctx.invoke("monitoring-status", [{ ...query, consent: reply.session }]);
       }
       if (signal.aborted || current !== revision) return;
-      i18n.applyOverlay(reply.localeOverlay);
       reset();
       if (reply.status === "ready") render(reply.snapshot, reply.activation);
       else notice.textContent = t(reply.status === "consent-required" ? "ui.monitor.consentTitle" : reply.status === "signed-out" ? "ui.balance.signInFirst" : reply.status === "no-project" ? "ui.balance.selectProjectFirst" : "ui.monitor.noModel");
@@ -1961,9 +1461,8 @@ var balancePanel = {
     const head = ui.h("div", "un-geap-card-head");
     const headMain = ui.h("div", "un-geap-head-main");
     const title = ui.h("div", "un-geap-card-title");
-    const titleText = document.createTextNode(i18n.t("ui.balance.title"));
     const balanceTip = makeInfoTip(ui, i18n.t("ui.balance.tipLabel"), i18n.t("ui.balance.hint"), signal);
-    title.append(titleText, balanceTip.el);
+    title.append(document.createTextNode(i18n.t("ui.balance.title")), balanceTip.el);
     const desc = ui.h("p", "un-geap-desc", i18n.t("ui.balance.shortDesc"));
     headMain.append(title, desc);
     const headRight = ui.h("div", "un-geap-badges");
@@ -1999,10 +1498,6 @@ var balancePanel = {
       }
       return fallback;
     }
-    function updateExtLinkLabel(link, label) {
-      const first = link.firstChild;
-      if (first && first.nodeType === Node.TEXT_NODE) first.textContent = label;
-    }
     function resetView(signedOut) {
       billingRevision++;
       refresh.disabled = false;
@@ -2037,16 +1532,6 @@ var balancePanel = {
       try {
         const state = await ctx.invoke("billing-status", [{ name }]);
         if (signal.aborted || current !== billingRevision) return;
-        i18n.applyOverlay(state.localeOverlay);
-        titleText.textContent = i18n.t("ui.balance.title");
-        desc.textContent = i18n.t("ui.balance.shortDesc");
-        balanceTip.setLabel(i18n.t("ui.balance.tipLabel"));
-        balanceTip.setText(i18n.t("ui.balance.hint"));
-        refresh.textContent = i18n.t("ui.balance.readBtn");
-        updateExtLinkLabel(creditsLink, i18n.t("ui.balance.creditsLink"));
-        updateExtLinkLabel(reportsLink, i18n.t("ui.balance.reportsLink"));
-        updateExtLinkLabel(budgetsLink, i18n.t("ui.balance.budgetsLink"));
-        updateExtLinkLabel(usageTierLink, i18n.t("ui.balance.usageTierLink"));
         creditsLink.href = safeConsoleHref(state.creditsUrl, "https://console.cloud.google.com/billing/credits");
         reportsLink.href = safeConsoleHref(state.reportsUrl, "https://console.cloud.google.com/billing/reports");
         budgetsLink.href = safeConsoleHref(state.budgetsUrl, "https://console.cloud.google.com/billing/budgets");
@@ -3190,9 +2675,9 @@ var googlePanel = {
         reconfigFold.el.hidden = true;
       }
       for (const button of buttons) button.disabled = working || state.busy;
-      const locked = state.storage === "locked" || state.storage === "migration";
+      const locked = state.storage === "locked";
       const criticalNotice = locked || state.storage === "memory" || state.draftLogin && (state.signedIn || state.customClient);
-      const notice = locked ? i18n.t(state.storage === "migration" ? "ui.auth.migration" : "ui.auth.locked") : state.storage === "memory" ? i18n.t("ui.auth.memory") : state.draftLogin && (state.signedIn || state.customClient) ? i18n.t("ui.auth.draft") : "";
+      const notice = locked ? i18n.t("ui.auth.locked") : state.storage === "memory" ? i18n.t("ui.auth.memory") : state.draftLogin && (state.signedIn || state.customClient) ? i18n.t("ui.auth.draft") : "";
       storageNotice.hidden = !notice;
       storageNotice.classList.toggle("is-warn", Boolean(criticalNotice));
       if (storageNotice.textContent !== notice) storageNotice.textContent = notice;
@@ -3258,19 +2743,6 @@ var googlePanel = {
           lastDiagThrottled = false;
         }
         state = next;
-        i18n.applyOverlay(state.localeOverlay);
-        authTip.setLabel(i18n.t("ui.auth.tipLabel"));
-        authTip.setText(i18n.t("ui.auth.desc"));
-        projectTip.setLabel(i18n.t("ui.project.tipLabel"));
-        projectTip.setText(i18n.t("ui.project.tipBody"));
-        routingTip.setLabel(i18n.t("ui.routing.tipLabel"));
-        routingTip.setText(i18n.t("ui.routing.desc"));
-        failoverTip.setLabel(i18n.t("ui.routing.failoverTipLabel"));
-        failoverTip.setText(i18n.t("ui.routing.failoverDesc"));
-        escalateTip.setLabel(i18n.t("ui.routing.escalateTipLabel"));
-        escalateTip.setText(i18n.t("ui.routing.escalatePriorityDesc"));
-        fallbackTip.setLabel(i18n.t("ui.routing.fallbackTipLabel"));
-        fallbackTip.setText(i18n.t("ui.routing.fallbackModelDesc"));
         if (wasSignedIn && !state.signedIn) {
           resetLocalUi(false);
         }

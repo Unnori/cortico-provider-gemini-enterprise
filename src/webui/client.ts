@@ -26,7 +26,7 @@ interface Status {
   signedIn: boolean;
   draftLogin?: boolean;
   session?: string;
-  storage?: 'uninitialized' | 'system' | 'external' | 'memory' | 'locked' | 'migration';
+  storage?: 'uninitialized' | 'system' | 'external' | 'memory' | 'locked';
   managedClient?: boolean;
   email?: string;
   customClient?: boolean;
@@ -47,7 +47,6 @@ interface Status {
   modelSupportedLocations?: string[] | null;
   declaredModels?: string[];
   defaultFallbackModel?: string;
-  localeOverlay?: Record<string, string>;
 }
 
 interface ProbeRow {
@@ -1183,9 +1182,9 @@ const googlePanel: WebUiPanel = {
       }
 
       for (const button of buttons) button.disabled = working || state.busy;
-      const locked = state.storage === 'locked' || state.storage === 'migration';
+      const locked = state.storage === 'locked';
       const criticalNotice = locked || state.storage === 'memory' || (state.draftLogin && (state.signedIn || state.customClient));
-      const notice = locked ? i18n.t(state.storage === 'migration' ? 'ui.auth.migration' : 'ui.auth.locked')
+      const notice = locked ? i18n.t('ui.auth.locked')
         : state.storage === 'memory' ? i18n.t('ui.auth.memory')
         : state.draftLogin && (state.signedIn || state.customClient) ? i18n.t('ui.auth.draft') : '';
       storageNotice.hidden = !notice;
@@ -1265,19 +1264,6 @@ const googlePanel: WebUiPanel = {
           lastDiagThrottled = false;
         }
         state = next;
-        i18n.applyOverlay(state.localeOverlay);
-        authTip.setLabel(i18n.t('ui.auth.tipLabel'));
-        authTip.setText(i18n.t('ui.auth.desc'));
-        projectTip.setLabel(i18n.t('ui.project.tipLabel'));
-        projectTip.setText(i18n.t('ui.project.tipBody'));
-        routingTip.setLabel(i18n.t('ui.routing.tipLabel'));
-        routingTip.setText(i18n.t('ui.routing.desc'));
-        failoverTip.setLabel(i18n.t('ui.routing.failoverTipLabel'));
-        failoverTip.setText(i18n.t('ui.routing.failoverDesc'));
-        escalateTip.setLabel(i18n.t('ui.routing.escalateTipLabel'));
-        escalateTip.setText(i18n.t('ui.routing.escalatePriorityDesc'));
-        fallbackTip.setLabel(i18n.t('ui.routing.fallbackTipLabel'));
-        fallbackTip.setText(i18n.t('ui.routing.fallbackModelDesc'));
 
         if (wasSignedIn && !state.signedIn) {
           resetLocalUi(false);

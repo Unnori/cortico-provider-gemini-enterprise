@@ -11,6 +11,7 @@ import { message } from 'cortico/protocol/open-responses/context.ts';
 import { responseRequest } from 'cortico/protocol/open-responses/context-helpers.ts';
 import { GeminiEnterpriseProvider } from '../src/native.ts';
 import { StateStore } from '../src/state.ts';
+import { CredentialVault, TOKENS_FILE } from '../src/credential-vault.ts';
 import provider from '../src/index.ts';
 import { GoogleAuth } from '../src/oauth.ts';
 import type { PlatformControl } from '../src/control.ts';
@@ -29,10 +30,11 @@ function setup() {
   const registry = new ProviderRegistry(() => config.providers, host, [provider]);
   const settings = new ProviderSettings(config, registry, file, root, [provider]);
   const hub = new ProviderHub(config, registry, settings, file, root, [provider]);
-  const profile = randomUUID(), store = new StateStore(join(root, '.gemini-enterprise-oauth', profile));
-  store.write('oauth-tokens.json', { accessToken: 'fixture', refreshToken: 'fixture', expiresAtMs: Date.now() + 3600000 });
+  const profile = randomUUID();
   const spec = { model: 'gemini-4-argon', thinking: false };
   const original = hub.save(null, { name: 'Original', entry: { kind: provider.id, baseUrl: provider.defaultBaseUrl, spec, options: { project: 'fixture-project', oauthProfile: profile } } }, 'zh');
+  const store = new StateStore(join(root, original.name, '.gemini-enterprise-oauth', profile));
+  new CredentialVault(store).save(TOKENS_FILE, { accessToken: 'fixture', refreshToken: 'fixture', expiresAtMs: Date.now() + 3600000 });
   const call = async (d: any, action = 'status') => (await hub.preview(d.name, d.entry, 'google', action, [{ name: d.name }], 'zh')).result as any;
   return { original, store, registry, hub, call, host, root, spec };
 }
@@ -128,15 +130,28 @@ it('detaches the host draft before any login, including after a same-profile cop
   expect((await call(original)).session).toBe(status.session);
 });
 
-it('never assigns ambiguous pre-upgrade credentials to the last remaining copy', async () => {
-  const { original, hub, call, root, store } = setup();
-  new StateStore(join(root, 'Other')).write('config.json', original.entry);
-  const other = hub.detail('Other', 'zh');
-  expect((await call(other)).signedIn).toBe(false);
-  expect((await call(original)).signedIn).toBe(false);
-  hub.delete('Other', other.revision);
-  expect((await call(original)).signedIn).toBe(false);
-  expect(store.read('oauth-tokens.json')).toBeDefined();
+it('never reads credentials or sibling directories outside its own stateDir', async () => {
+  const { original, root } = setup();
+  const isolatedRoot = mkdtempSync(join(tmpdir(), 'geap-strict-boundary-'));
+  dirs.push(isolatedRoot);
+  const profile = randomUUID();
+  const entry = { ...original.entry, options: { ...original.entry.options, oauthProfile: profile } };
+  // Plant an external shared directory outside stateDir and a corrupt sibling provider config.
+  const outsideStore = new StateStore(join(isolatedRoot, '.gemini-enterprise-oauth', profile));
+  new CredentialVault(outsideStore).save(TOKENS_FILE, {
+    accessToken: 'outside', refreshToken: 'outside', expiresAtMs: Date.now() + 3600_000,
+  });
+  mkdirSync(join(isolatedRoot, 'EndpointA'), { recursive: true });
+  writeFileSync(join(isolatedRoot, 'EndpointA', 'config.json'), JSON.stringify(entry));
+  mkdirSync(join(isolatedRoot, 'CorruptSibling'), { recursive: true });
+  writeFileSync(join(isolatedRoot, 'CorruptSibling', 'config.json'), '{not valid json');
+
+  const control = endpointControl(join(isolatedRoot, 'EndpointA'), entry);
+  expect(control.status().signedIn).toBe(false);
+  expect(outsideStore.read(TOKENS_FILE)).toBeDefined();
+  expect(existsSync(join(outsideStore.dir, '.ambiguous'))).toBe(false);
+  expect(existsSync(join(root, '.gemini-enterprise-oauth'))).toBe(false);
+  await provider.onDelete('EndpointA', entry, join(isolatedRoot, 'EndpointA'));
 });
 
 it('reports locked and unready on an unreadable vault and preserves the record', async () => {
@@ -191,7 +206,7 @@ it('restores a migrated login on a cold availability check and refuses a saved d
   } finally { vi.doUnmock('cortico/paths.ts'); }
 });
 
-it('releases OAuth server and vault files in onDelete without modifying config.json or .env, and survives corrupt sibling configs during migration', async () => {
+it('releases OAuth server and vault files in onDelete without modifying config.json or .env', async () => {
   const { original, hub, registry, root, call } = setup();
   expect((await call(original)).signedIn).toBe(true);
   const stateDir = join(root, original.name);
@@ -213,20 +228,4 @@ it('releases OAuth server and vault files in onDelete without modifying config.j
   // Deleting through ProviderHub still succeeds cleanly because revision stayed intact.
   hub.delete(original.name, beforeDelete.revision);
   expect(existsSync(stateDir)).toBe(false);
-
-  // Migration scan (savedProfile across sibling directories) must survive a corrupt sibling config.json.
-  const isolatedRoot = mkdtempSync(join(tmpdir(), 'geap-corrupt-sibling-'));
-  dirs.push(isolatedRoot);
-  const profile = randomUUID();
-  const entry = { ...original.entry, options: { ...original.entry.options, oauthProfile: profile } };
-  new StateStore(join(isolatedRoot, '.gemini-enterprise-oauth', profile)).write('oauth-tokens.json', {
-    accessToken: 'fixture', refreshToken: 'fixture', expiresAtMs: Date.now() + 3600_000,
-  });
-  mkdirSync(join(isolatedRoot, 'GoodEndpoint'), { recursive: true });
-  writeFileSync(join(isolatedRoot, 'GoodEndpoint', 'config.json'), JSON.stringify(entry));
-  mkdirSync(join(isolatedRoot, 'CorruptSibling'), { recursive: true });
-  writeFileSync(join(isolatedRoot, 'CorruptSibling', 'config.json'), '{not valid json');
-  const migrated = endpointControl(join(isolatedRoot, 'GoodEndpoint'), entry);
-  expect(migrated.status().signedIn).toBe(true);
-  await provider.onDelete('GoodEndpoint', entry, join(isolatedRoot, 'GoodEndpoint'));
 });

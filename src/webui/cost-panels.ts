@@ -17,7 +17,6 @@ interface BillingStatus {
   reportsUrl?: string;
   budgetsUrl?: string;
   usageTierUrl?: string;
-  localeOverlay?: Record<string, string>;
 }
 
 export const balancePanel: WebUiPanel = {
@@ -32,9 +31,8 @@ export const balancePanel: WebUiPanel = {
     const head = ui.h('div', 'un-geap-card-head');
     const headMain = ui.h('div', 'un-geap-head-main');
     const title = ui.h('div', 'un-geap-card-title');
-    const titleText = document.createTextNode(i18n.t('ui.balance.title'));
     const balanceTip = makeInfoTip(ui, i18n.t('ui.balance.tipLabel'), i18n.t('ui.balance.hint'), signal);
-    title.append(titleText, balanceTip.el);
+    title.append(document.createTextNode(i18n.t('ui.balance.title')), balanceTip.el);
     const desc = ui.h('p', 'un-geap-desc', i18n.t('ui.balance.shortDesc'));
     headMain.append(title, desc);
     const headRight = ui.h('div', 'un-geap-badges');
@@ -73,11 +71,6 @@ export const balancePanel: WebUiPanel = {
       return fallback;
     }
 
-    function updateExtLinkLabel(link: HTMLAnchorElement, label: string) {
-      const first = link.firstChild;
-      if (first && first.nodeType === Node.TEXT_NODE) first.textContent = label;
-    }
-
     function resetView(signedOut: boolean) {
       billingRevision++;
       refresh.disabled = false;
@@ -114,17 +107,6 @@ export const balancePanel: WebUiPanel = {
       try {
         const state = await ctx.invoke<BillingStatus>('billing-status', [{ name }]);
         if (signal.aborted || current !== billingRevision) return;
-        i18n.applyOverlay(state.localeOverlay);
-
-        titleText.textContent = i18n.t('ui.balance.title');
-        desc.textContent = i18n.t('ui.balance.shortDesc');
-        balanceTip.setLabel(i18n.t('ui.balance.tipLabel'));
-        balanceTip.setText(i18n.t('ui.balance.hint'));
-        refresh.textContent = i18n.t('ui.balance.readBtn');
-        updateExtLinkLabel(creditsLink, i18n.t('ui.balance.creditsLink'));
-        updateExtLinkLabel(reportsLink, i18n.t('ui.balance.reportsLink'));
-        updateExtLinkLabel(budgetsLink, i18n.t('ui.balance.budgetsLink'));
-        updateExtLinkLabel(usageTierLink, i18n.t('ui.balance.usageTierLink'));
 
         creditsLink.href = safeConsoleHref(state.creditsUrl, 'https://console.cloud.google.com/billing/credits');
         reportsLink.href = safeConsoleHref(state.reportsUrl, 'https://console.cloud.google.com/billing/reports');

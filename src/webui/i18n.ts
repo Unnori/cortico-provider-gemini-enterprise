@@ -4,11 +4,11 @@ import enLocale from '../locales/en.json';
 export type ClientLocaleKey = keyof typeof zhLocale & string;
 const PLACEHOLDER_RE = /\{([A-Za-z0-9_.-]+)\}/g;
 
-export function pickLang<T>(language: string | undefined, table: { zh: T; en: T }): T {
+function pickLang<T>(language: string | undefined, table: { zh: T; en: T }): T {
   return language === 'zh' || language === 'zh-Hant' ? table.zh : table.en;
 }
 
-export function formatClientMessage(
+function formatClientMessage(
   template: string,
   vars?: Readonly<Record<string, string | number>>,
 ): string {
@@ -21,20 +21,12 @@ export function formatClientMessage(
 }
 
 export function createClientI18n(language: string | undefined) {
-  const base: Record<string, string> = { ...pickLang(language, { zh: zhLocale, en: enLocale }) };
-  let merged: Record<string, string> = base;
+  const dict: Record<string, string> = pickLang(language, { zh: zhLocale, en: enLocale });
 
   return {
     isZh: language === 'zh' || language === 'zh-Hant',
-    applyOverlay(overlay?: Record<string, string>): void {
-      if (!overlay) {
-        merged = base;
-        return;
-      }
-      merged = { ...base, ...overlay };
-    },
     t(key: ClientLocaleKey, vars?: Readonly<Record<string, string | number>>): string {
-      return formatClientMessage(merged[key] ?? base[key] ?? key, vars);
+      return formatClientMessage(dict[key] ?? key, vars);
     },
   };
 }

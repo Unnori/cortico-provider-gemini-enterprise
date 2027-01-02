@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe('OAuth credential storage', () => {
-  it('migrates both legacy files, reopens, rotates the nonce, and keeps the client key until reset', async () => {
+  it('encrypts credentials, reopens, rotates the nonce, and keeps the client key until reset', async () => {
     const store = fixture();
     const entries = new Map<string, string>();
     const system: KeySource = { entry: id => ({
@@ -34,8 +34,9 @@ describe('OAuth credential storage', () => {
       setPassword: value => { entries.set(id, value); },
       deletePassword: () => entries.delete(id),
     }) };
-    store.write(CLIENT_FILE, client);
-    store.write(TOKENS_FILE, tokens);
+    const seeded = new CredentialVault(store, system);
+    seeded.save(CLIENT_FILE, client);
+    seeded.save(TOKENS_FILE, tokens);
     expect(restore(store, system).status()).toMatchObject({ storage: 'system', signedIn: true, customClient: true });
     expect(entries.size).toBe(1);
     const first = store.read<{ iv: string }>(TOKENS_FILE);
@@ -59,7 +60,7 @@ describe('OAuth credential storage', () => {
 
   it('never replaces unreadable ciphertext or switches it to a different key source', async () => {
     const store = fixture(), source = external();
-    store.write(TOKENS_FILE, tokens);
+    new CredentialVault(store, source).save(TOKENS_FILE, tokens);
     expect(restore(store, source).status().storage).toBe('external');
     const original = store.read<{ tag: string }>(TOKENS_FILE)!;
     for (const key of [unavailable, external(), { ...unavailable, external: 'short' }]) {
@@ -77,24 +78,15 @@ describe('OAuth credential storage', () => {
     expect(restore(store, source).status().storage).toBe('locked');
   });
 
-  it('retains a legacy file on storage failure, then completes a partially finished migration', () => {
+  it('locks and preserves unencrypted or unrecognized credential files without overwriting them', () => {
     const store = fixture(), source = external();
     store.write(CLIENT_FILE, client);
     store.write(TOKENS_FILE, tokens);
-    expect(restore(store, unavailable).status().storage).toBe('migration');
+    const auth = restore(store, source);
+    expect(auth.status()).toMatchObject({ storage: 'locked', signedIn: false, configured: false });
     expect(store.read(CLIENT_FILE)).toEqual(client);
-    const write = store.write.bind(store);
-    const spy = vi.spyOn(store, 'write').mockImplementation((file, item, verify) => {
-      if (file === TOKENS_FILE) write(file, item, () => { throw new Error('Simulated failed readback'); });
-      else write(file, item, verify);
-    });
-    expect(restore(store, source).status().storage).toBe('migration');
-    spy.mockRestore();
     expect(store.read(TOKENS_FILE)).toEqual(tokens);
-    expect(store.read(CLIENT_FILE)).toMatchObject({ backend: 'external' });
-    expect(readdirSync(store.dir).sort()).toEqual([CLIENT_FILE, TOKENS_FILE]);
-    expect(restore(store, source).status().signedIn).toBe(true);
-    expect(store.read(TOKENS_FILE)).toMatchObject({ backend: 'external' });
+    expect(() => auth.resetClient()).toThrow();
   });
 
   it('allows a full memory-only login and refresh without leaving credentials behind', async () => {

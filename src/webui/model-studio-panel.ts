@@ -2,7 +2,7 @@ import type { WebUiPanel } from 'cortico/web/shared/client-panel.ts';
 import type { ModelPricing, TokenRates } from '../pricing.ts';
 import { createClientI18n } from './i18n.ts';
 import { emitEntryChanged, onEntryChanged, onSessionCleared } from './session-bus.ts';
-import { makeExtLink, makeFold, makeInfoTip, makePill } from './ui-kit.ts';
+import { makeExtLink, makeInfoTip, makePill } from './ui-kit.ts';
 
 interface PricingPayload extends ModelPricing {
   customPricing: boolean;
@@ -25,17 +25,9 @@ interface StudioState {
   thinking?: { levels: string[]; defaultLevel?: string };
   inputs: Array<{ kind: string; available: boolean; enabled: boolean; mimes: string[] }>;
   pricing: PricingPayload;
-  localeOverlay?: Record<string, string>;
 }
 
 const LIVE_STALE_MS = 24 * 60 * 60 * 1000;
-const REASONING_OPTION_IDS = new Set(['default', 'minimal', 'low', 'medium', 'high', 'xhigh']);
-
-function selectOptions(select: HTMLSelectElement): HTMLOptionElement[] {
-  return select.options
-    ? Array.from(select.options)
-    : Array.from(select.children ?? []).filter(child => child.tagName?.toLowerCase() === 'option') as HTMLOptionElement[];
-}
 
 export const modelStudioPanel: WebUiPanel = {
   async mount(ctx) {
@@ -66,9 +58,8 @@ export const modelStudioPanel: WebUiPanel = {
     const priceHead = ui.h('div', 'un-geap-card-head');
     const priceHeadMain = ui.h('div', 'un-geap-head-main');
     const priceTitle = ui.h('div', 'un-geap-card-title');
-    const priceTitleText = document.createTextNode(i18n.t('panel.pricing.title'));
     const priceTip = makeInfoTip(ui, i18n.t('ui.pricing.tipLabel'), i18n.t('ui.pricing.tipBody'), signal);
-    priceTitle.append(priceTitleText, priceTip.el);
+    priceTitle.append(document.createTextNode(i18n.t('panel.pricing.title')), priceTip.el);
     const priceNote = ui.h('p', 'un-geap-desc', i18n.t('ui.pricing.note'));
     priceHeadMain.append(priceTitle);
     const priceHeadRight = ui.h('div', 'un-geap-badges');
@@ -115,261 +106,6 @@ export const modelStudioPanel: WebUiPanel = {
       footer,
     );
     root.append(card, message);
-
-    // --- Defensive enhancement & 2-way sync with the adjacent host `blocks.model` section ---
-    type HostImageControl = HTMLInputElement | HTMLSelectElement;
-    let hostImageControl: HostImageControl | null = null;
-    let hostModelInput: HTMLInputElement | null = null;
-    let hostReasoningSelect: HTMLSelectElement | null = null;
-    let syncingHostImage = false;
-    let modelInputTimer: ReturnType<typeof setTimeout> | undefined;
-    const boundHostNodes = new WeakSet<EventTarget>();
-    const baseReasoningLabels = new WeakMap<HTMLOptionElement, string>();
-
-    signal.addEventListener('abort', () => {
-      if (modelInputTimer !== undefined) {
-        clearTimeout(modelInputTimer);
-        modelInputTimer = undefined;
-      }
-    }, { once: true });
-
-    function isHostImageSelect(el: Element): el is HTMLSelectElement {
-      if (el.tagName.toLowerCase() !== 'select') return false;
-      const rawOptions = selectOptions(el as HTMLSelectElement);
-      return rawOptions.length === 2 && rawOptions[0]?.value === 'true' && rawOptions[1]?.value === 'false';
-    }
-
-    function isHostReasoningSelect(el: Element): el is HTMLSelectElement {
-      if (el.tagName.toLowerCase() !== 'select') return false;
-      const rawOptions = selectOptions(el as HTMLSelectElement);
-      if (rawOptions.length < 2) return false;
-      const hasDefault = rawOptions.some(opt => opt.value === 'default');
-      return hasDefault && rawOptions.every(opt => !opt.value || REASONING_OPTION_IDS.has(opt.value));
-    }
-
-    function findHostReasoningSelectIn(body: ParentNode): HTMLSelectElement | null {
-      for (const sel of body.querySelectorAll<HTMLSelectElement>('select')) {
-        if (isHostReasoningSelect(sel)) return sel;
-      }
-      return null;
-    }
-
-    function syncHostReasoningSelect(state: StudioState): boolean {
-      if (!hostReasoningSelect) return false;
-      const options = selectOptions(hostReasoningSelect);
-      if (!options.length) return false;
-      const levels = state.thinking?.levels ?? [];
-      const hasVerifiedLevels = levels.length > 0;
-      const defaultLevel = state.thinking?.defaultLevel;
-      const currentVal = hostReasoningSelect.value;
-
-      for (const opt of options) {
-        if (!baseReasoningLabels.has(opt)) {
-          baseReasoningLabels.set(opt, opt.textContent ?? '');
-        }
-        const base = baseReasoningLabels.get(opt) ?? '';
-        if (opt.value === 'default') {
-          opt.disabled = false;
-          opt.hidden = false;
-          opt.textContent = hasVerifiedLevels && defaultLevel
-            ? i18n.t('ui.inputs.reasoningUpstreamDefault', { base, level: defaultLevel.toUpperCase() })
-            : base;
-          continue;
-        }
-        if (!state.model) {
-          opt.disabled = false;
-          opt.hidden = false;
-          opt.textContent = base;
-          continue;
-        }
-        if (hasVerifiedLevels) {
-          const supported = levels.includes(opt.value);
-          opt.disabled = !supported;
-          opt.hidden = !supported && opt.value !== currentVal;
-          opt.textContent = supported
-            ? base
-            : i18n.t('ui.inputs.reasoningUnsupportedOption', { base });
-        } else {
-          opt.disabled = true;
-          opt.hidden = opt.value !== currentVal;
-          opt.textContent = i18n.t('ui.inputs.reasoningUnverifiedOption', { base });
-        }
-      }
-      return true;
-    }
-
-    function writeHostImageControl(ctrl: HostImageControl, enabled: boolean): boolean {
-      if (ctrl.tagName.toLowerCase() === 'select') {
-        const next = String(enabled);
-        if (ctrl.value === next) return false;
-        ctrl.value = next;
-        return true;
-      }
-      const checkbox = ctrl as HTMLInputElement;
-      if (checkbox.checked === enabled) return false;
-      checkbox.checked = enabled;
-      return true;
-    }
-
-    function findHostImageControlIn(body: ParentNode): HostImageControl | null {
-      const legacySwitch = body.querySelector<HTMLInputElement>('input.connection-switch[type="checkbox"]');
-      if (legacySwitch) return legacySwitch;
-      const selects = body.querySelectorAll<HTMLSelectElement>(
-        ':scope > .fieldrow select, :scope > .connection-field select, :scope > label select',
-      );
-      for (const sel of selects) {
-        if (isHostImageSelect(sel)) return sel;
-      }
-      return null;
-    }
-
-    function locateHostModelBody(): { modelBody: HTMLElement | null; imageControl: HostImageControl | null } {
-      const flow = root.closest('.connection-flow');
-      if (!flow) return { modelBody: null, imageControl: null };
-      const stepBodies = Array.from(
-        flow.querySelectorAll<HTMLElement>(':scope > .connection-step > .connection-section > .foldbody'),
-      );
-      const bodies = (stepBodies.length ? stepBodies : Array.from(flow.querySelectorAll<HTMLElement>('.foldbody')))
-        .filter(body => body !== root && !body.contains?.(root));
-      for (const body of bodies) {
-        const ctrl = findHostImageControlIn(body);
-        if (ctrl) return { modelBody: body, imageControl: ctrl };
-      }
-      for (const body of bodies) {
-        if (findHostReasoningSelectIn(body)) return { modelBody: body, imageControl: null };
-      }
-      for (const body of bodies) {
-        const hasModelInput = Array.from(body.children ?? []).some(
-          el => (el.classList?.contains('connection-field') || el.classList?.contains('fieldrow'))
-            && Boolean(el.querySelector?.('input[type="text"]')),
-        );
-        if (hasModelInput) return { modelBody: body, imageControl: null };
-      }
-      return { modelBody: null, imageControl: null };
-    }
-
-    function syncHostImageToggle(enabled: boolean, notifyDraft: boolean) {
-      if (!hostImageControl || !writeHostImageControl(hostImageControl, enabled)) return;
-      syncingHostImage = true;
-      try {
-        if (notifyDraft) hostImageControl.dispatchEvent(new Event('change'));
-      } finally {
-        syncingHostImage = false;
-      }
-    }
-
-    function enhanceHostModelBlock() {
-      const { modelBody, imageControl } = locateHostModelBody();
-      if (!modelBody) return;
-
-      hostImageControl = imageControl;
-      hostReasoningSelect = findHostReasoningSelectIn(modelBody);
-
-      // 1. Hide the duplicate host "Accept images" control (legacy switch or v0.2.29+ Yes/No select).
-      const toggleRow = imageControl?.closest<HTMLElement>('.connection-field')
-        ?? imageControl?.closest<HTMLElement>('.fieldrow')
-        ?? imageControl?.closest<HTMLElement>('.connection-toggle')
-        ?? imageControl?.closest<HTMLElement>('label');
-      if (toggleRow) {
-        toggleRow.hidden = true;
-        if (toggleRow.dataset) toggleRow.dataset.geapHostImage = '1';
-      }
-
-      // 2. Place "Fetch models" bar ahead of the Model input so users load -> pick naturally.
-      const modelFieldRow = Array.from(modelBody.children).find(
-        el => (el.classList.contains('connection-field') || el.classList.contains('fieldrow')) && el.querySelector('input[type="text"]'),
-      ) as HTMLElement | undefined;
-      const fetchRow = Array.from(modelBody.children).find(
-        el => el.classList.contains('rowbar') && el.classList.contains('connection-test'),
-      ) as HTMLElement | undefined;
-      if (modelFieldRow && fetchRow && modelBody.dataset.geapReordered !== '1') {
-        modelBody.dataset.geapReordered = '1';
-        modelFieldRow.before(fetchRow);
-      }
-      hostModelInput = modelFieldRow?.querySelector<HTMLInputElement>('input[type="text"]') ?? null;
-
-      // 3. Fold optional numeric generation knobs (Temperature, Max output tokens, Context window) into a modern drawer.
-      if (!modelBody.querySelector('.un-geap-host-advanced')) {
-        const directChildren = Array.from(modelBody.children) as HTMLElement[];
-        const optionalNodes: HTMLElement[] = [];
-        let firstOptional: HTMLElement | null = null;
-        for (let i = 0; i < directChildren.length; i++) {
-          const el = directChildren[i];
-          const isNumericField = el.classList.contains('connection-field') && Boolean(el.querySelector('input[type="number"]'));
-          if (isNumericField) {
-            firstOptional ??= el;
-            optionalNodes.push(el);
-            const nextEl = directChildren[i + 1];
-            if (nextEl && nextEl.classList.contains('msgline')) {
-              optionalNodes.push(nextEl);
-              i++;
-            }
-          }
-        }
-        if (firstOptional && optionalNodes.length > 0) {
-          const wrap = ui.h('div', 'un-geap-root un-geap-host-advanced');
-          const advFold = makeFold(ui, i18n.t('ui.model.advancedSummary'));
-          const advDesc = ui.h('p', 'un-geap-desc', i18n.t('ui.model.advancedDesc'));
-          advFold.el.append(advDesc);
-          firstOptional.before(wrap);
-          for (const node of optionalNodes) advFold.el.append(node);
-          wrap.append(advFold.el);
-
-          const numericInputs = optionalNodes
-            .map(node => node.querySelector<HTMLInputElement>('input[type="number"]'))
-            .filter((el): el is HTMLInputElement => Boolean(el));
-          const updateCustomBadge = () => {
-            const hasAny = numericInputs.some(input => input.value.trim() !== '');
-            advFold.badgeWrap.replaceChildren();
-            if (hasAny) {
-              advFold.badgeWrap.append(makePill(ui, i18n.t('ui.model.advancedCustomBadge'), 'accent', { noDot: true }));
-            }
-          };
-          for (const input of numericInputs) {
-            input.addEventListener('input', updateCustomBadge, { signal });
-            input.addEventListener('change', updateCustomBadge, { signal });
-          }
-          updateCustomBadge();
-        }
-      }
-
-      // 4. Bind live listeners so host model / serviceTier / image changes sync immediately (0ms).
-      const scheduleSync = (delayMs: number) => {
-        if (signal.aborted) return;
-        if (modelInputTimer !== undefined) {
-          clearTimeout(modelInputTimer);
-          modelInputTimer = undefined;
-        }
-        ++reqSeq;
-        const fire = () => {
-          if (signal.aborted) return;
-          previous = '';
-          emitEntryChanged(name);
-        };
-        if (delayMs <= 0) queueMicrotask(fire);
-        else modelInputTimer = setTimeout(fire, delayMs);
-      };
-
-      if (hostModelInput && !boundHostNodes.has(hostModelInput)) {
-        boundHostNodes.add(hostModelInput);
-        hostModelInput.addEventListener('input', () => scheduleSync(180), { signal });
-        hostModelInput.addEventListener('change', () => scheduleSync(0), { signal });
-      }
-
-      if (hostImageControl && !boundHostNodes.has(hostImageControl)) {
-        boundHostNodes.add(hostImageControl);
-        hostImageControl.addEventListener('change', () => {
-          if (syncingHostImage || signal.aborted) return;
-          scheduleSync(0);
-        }, { signal });
-      }
-
-      for (const select of modelBody.querySelectorAll<HTMLSelectElement>('select')) {
-        if (boundHostNodes.has(select)) continue;
-        boundHostNodes.add(select);
-        select.addEventListener('change', () => scheduleSync(0), { signal });
-      }
-    }
 
     type PriceScenarioId = 'base' | 'over200k' | 'regional' | 'priority' | 'fallback';
     interface PriceScenario {
@@ -435,15 +171,6 @@ export const modelStudioPanel: WebUiPanel = {
     }
 
     function paint(state: StudioState) {
-      i18n.applyOverlay(state.localeOverlay);
-      enhanceHostModelBlock();
-
-      // Rendering a model without image support must not change the saved preference.
-      const imageInput = state.inputs.find(item => item.kind === 'image');
-      if (imageInput?.available) {
-        syncHostImageToggle(imageInput.enabled, false);
-      }
-
       modelChipWrap.replaceChildren(ui.h('span', '', state.model || i18n.t('ui.inputs.noModel')));
 
       specSourceWrap.replaceChildren();
@@ -494,9 +221,6 @@ export const modelStudioPanel: WebUiPanel = {
             previous = '';
             message.textContent = '';
             for (const field of switches.querySelectorAll('input')) field.disabled = true;
-            if (input.kind === 'image') {
-              syncHostImageToggle(enabled, true);
-            }
             void ctx.invoke('set-input', [{ name, model: state.model, kind: input.kind, enabled }])
               .then(async () => {
                 if (signal.aborted) return;
@@ -505,7 +229,6 @@ export const modelStudioPanel: WebUiPanel = {
               })
               .catch(error => {
                 if (!signal.aborted) {
-                  if (input.kind === 'image') syncHostImageToggle(input.enabled, true);
                   message.textContent = String(error);
                   message.classList.add('bad');
                 }
@@ -525,18 +248,15 @@ export const modelStudioPanel: WebUiPanel = {
       }
       focusKind = '';
 
-      const syncedReasoning = syncHostReasoningSelect(state);
       thinking.replaceChildren();
-      if (!syncedReasoning) {
-        if (state.thinking?.levels.length) {
-          const levelText = state.thinking.levels.map(level => level.toUpperCase()).join(' / ');
-          const summary = state.thinking.defaultLevel
-            ? `${i18n.t('ui.inputs.reasoningLevels')}${levelText} · ${i18n.t('ui.inputs.reasoningDefaultNote', { level: state.thinking.defaultLevel.toUpperCase() })}`
-            : `${i18n.t('ui.inputs.reasoningLevels')}${levelText}`;
-          thinking.append(ui.h('span', 'un-geap-desc un-geap-tabular', summary));
-        } else if (state.model) {
-          thinking.append(ui.h('span', 'un-geap-desc', i18n.t('ui.inputs.noReasoningLevels')));
-        }
+      if (state.thinking?.levels.length) {
+        const levelText = state.thinking.levels.map(level => level.toUpperCase()).join(' / ');
+        const summary = state.thinking.defaultLevel
+          ? `${i18n.t('ui.inputs.reasoningLevels')}${levelText} · ${i18n.t('ui.inputs.reasoningDefaultNote', { level: state.thinking.defaultLevel.toUpperCase() })}`
+          : `${i18n.t('ui.inputs.reasoningLevels')}${levelText}`;
+        thinking.append(ui.h('span', 'un-geap-desc un-geap-tabular', summary));
+      } else if (state.model) {
+        thinking.append(ui.h('span', 'un-geap-desc', i18n.t('ui.inputs.noReasoningLevels')));
       }
 
       // --- Pricing section ---
@@ -548,11 +268,6 @@ export const modelStudioPanel: WebUiPanel = {
         activePriceTab = 'base';
       }
       currentQuote = quote;
-      priceTitleText.textContent = i18n.t('panel.pricing.title');
-      priceTip.setLabel(i18n.t('ui.pricing.tipLabel'));
-      priceTip.setText(i18n.t('ui.pricing.tipBody'));
-      priceNote.textContent = i18n.t('ui.pricing.note');
-      refreshPriceBtn.textContent = i18n.t('ui.pricing.refreshBtn');
 
       priceBadges.replaceChildren();
       if (p.status === 'available') priceBadges.textContent = i18n.t('ui.pricing.unitPerMillion');
@@ -686,8 +401,6 @@ export const modelStudioPanel: WebUiPanel = {
         if (snapshot !== previous) {
           previous = snapshot;
           paint(state);
-        } else {
-          enhanceHostModelBlock();
         }
         const stale = !state.pricing.liveStatus?.active
           || !state.pricing.liveStatus.fetchedAt
@@ -708,7 +421,6 @@ export const modelStudioPanel: WebUiPanel = {
       }
     }
 
-    enhanceHostModelBlock();
     ctx.own(onSessionCleared(instance => {
       if (instance === name) {
         previous = '';
@@ -723,18 +435,15 @@ export const modelStudioPanel: WebUiPanel = {
       }
     }));
     await show();
-    let idleTicks = 0;
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !signal.aborted && !busy) {
-          idleTicks = 0;
           void show().catch(() => {});
         }
       }, { signal });
     }
     ctx.interval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      if (++idleTicks % 3 !== 0) return;
       if (!busy) void show().catch(error => { if (!signal.aborted) message.textContent = String(error); });
     }, 2000);
   },

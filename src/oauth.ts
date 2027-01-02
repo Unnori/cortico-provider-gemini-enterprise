@@ -73,7 +73,7 @@ export class GoogleAuth {
           || !Number.isFinite(t.expiresAtMs) || (t.email !== undefined && typeof t.email !== 'string'))
         throw new Error('Invalid OAuth credential');
     });
-    if (this.vault.mode === 'locked' || this.vault.mode === 'migration') return;
+    if (this.vault.mode === 'locked') return;
     this.loadClient(records[CLIENT_FILE]);
     const tokens = records[TOKENS_FILE] as Tokens | undefined;
     if (tokens?.client && this.client && tokens.client !== clientBinding(this.client)) {

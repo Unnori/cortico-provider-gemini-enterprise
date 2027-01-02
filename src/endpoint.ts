@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { LLMProviderEntry } from 'cortico/core/types.ts';
 import { providersRoot } from 'cortico/paths.ts';
@@ -37,22 +37,6 @@ function savedProfile(dir: string): string | undefined {
   }
 }
 
-/** Preserve the UUID basename authenticated by the vault. A shared pre-upgrade profile has no proven owner. */
-function migrate(endpoint: string, profile: string, dir: string): void {
-  const root = dirname(endpoint);
-  const parent = join(root, folder);
-  const old = join(parent, profile);
-  if (!directoryId(parent) || !directoryId(old) || existsSync(join(old, '.ambiguous'))) return;
-  const owners = readdirSync(root, { withFileTypes: true }).filter(item => item.isDirectory()
-    && !item.name.startsWith('.transaction-') && !item.name.startsWith('.deleted-') && savedProfile(join(root, item.name)) === profile);
-  if (owners.length !== 1 || owners[0].name !== basename(endpoint)) {
-    new StateStore(old).write('.ambiguous', true);
-    return;
-  }
-  mkdirSync(dirname(dir), { recursive: true, mode: 0o700 });
-  renameSync(old, dir);
-}
-
 function preview(root: string, profile: string): PlatformControl {
   const prior = profile && drafts.get(join(root, profile));
   if (prior) {
@@ -86,8 +70,7 @@ export function endpointControl(stateDir: string, entry: LLMProviderEntry): Plat
     throw new Error('请将名为 draft 的连接改名后再使用。Rename the connection named draft before use.');
   roots.set(profile || `endpoint:${basename(endpoint)}`, root);
   const key = `${root}:${identity}:${profile}`;
-  const direct = !profile && ['oauth-client.json', 'oauth-tokens.json'].some(file => existsSync(join(endpoint, file)));
-  const dir = direct ? endpoint : join(endpoint, folder, profile || 'default');
+  const dir = join(endpoint, folder, profile || 'default');
   const current = () => directoryId(endpoint) === identity && savedProfile(endpoint) === profile;
   const prior = saved.get(key);
   if (prior) {
@@ -96,10 +79,8 @@ export function endpointControl(stateDir: string, entry: LLMProviderEntry): Plat
     return prior.control;
   }
   const pending = profile ? drafts.get(join(root, profile)) : undefined;
-  if (!direct) {
-    directoryId(dirname(dir));
-    if (!directoryId(dir) && !pending && profile) migrate(endpoint, profile, dir);
-  }
+  directoryId(dirname(dir));
+  directoryId(dir);
   if (pending) {
     pending.store.commit(dir, current);
     pending.control.draftProfile = undefined;
@@ -159,8 +140,7 @@ export async function cleanupEndpoint(name: string, entry: LLMProviderEntry, sta
   }
   // Cold deletion (before endpointControl loaded): still purge keyring entry from this endpoint's own vault dir.
   if (!purgedInMemory && identity) {
-    const direct = !profile && ['oauth-client.json', 'oauth-tokens.json'].some(file => existsSync(join(endpoint, file)));
-    const vaultDir = direct ? endpoint : join(endpoint, folder, profile || 'default');
+    const vaultDir = join(endpoint, folder, profile || 'default');
     if (existsSync(vaultDir)) {
       new CredentialVault(new StateStore(vaultDir)).purge();
     }

@@ -1,55 +1,19 @@
 /**
- * Unnori 多语言运行时与安全用户覆写工具包（i18n-kit）
- *
- * 1. 简体中文（`zh`）为单一主源表，官方维护英语（`en`）；
- * 2. 代码层按 Cortico `LANGUAGES`（11 语种）预留其余 9 种可选挂点，缺失键由官方 `pick()` 自动回退；
- * 3. 用户侧 AI 翻译写入 npm 包外持久目录（Provider: `<stateRoot>/_locales/gemini-enterprise/<lang>.json`），扩展升级永不覆盖；
- * 4. 5 道运行时护栏：文件名白名单、体积与坏 JSON 容错、键白名单与防原型污染、非空字符串过滤、`{placeholder}` 占位符一致性逐键校验。
+ * Built-in zh/en i18n helper using Cortico's official 11-language fallback (`pick()`):
+ * `zh` and `zh-Hant` resolve to `zh`; all other locales fall back to `en`.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import {
-  baseLanguage,
   isLanguage,
-  LANGUAGES,
   pick,
   type Language,
   type LanguageTable,
-  type OptionalLanguage,
 } from 'cortico/core/language.ts';
 
 export type LocaleDict = Readonly<Record<string, string>>;
-export type PartialLocaleDict<T extends LocaleDict> = Partial<T>;
-export type OptionalLocaleMap<T extends LocaleDict> = Partial<Record<OptionalLanguage, Partial<T>>>;
 
-export interface CreateI18nOptions<T extends LocaleDict> {
-  extensionId: string;
-  zh: T;
-  en: T;
-  extra?: OptionalLocaleMap<T>;
-  overrideDir?: () => string | null | undefined;
-  maxFileBytes?: number;
-  onWarn?: (message: string) => void;
-}
-
-export interface LocaleTemplate {
-  _meta: {
-    schemaVersion: 1;
-    extension: string;
-    language: Language;
-    sourceLanguage: 'zh';
-    fallbackLanguage: 'zh' | 'en';
-    supportedLanguages: readonly Language[];
-    rules: string;
-  };
-  [key: string]: unknown;
-}
-
-const DEFAULT_MAX_FILE_BYTES = 256 * 1024;
 const PLACEHOLDER_RE = /\{([A-Za-z0-9_.-]+)\}/g;
-const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype', '_meta']);
 
-export function extractPlaceholders(template: string): Set<string> | null {
+function extractPlaceholders(template: string): Set<string> | null {
   const vars = new Set<string>();
   let depth = 0;
   for (let i = 0; i < template.length; i++) {
@@ -79,7 +43,7 @@ function samePlaceholderSet(a: Set<string> | null, b: Set<string> | null): boole
   return true;
 }
 
-export function formatMessage(
+function formatMessage(
   template: string,
   vars?: Readonly<Record<string, string | number>>,
 ): string {
@@ -118,134 +82,12 @@ export function validateLocaleParity<T extends LocaleDict>(
   };
 }
 
-export function buildLocaleTemplate<T extends LocaleDict>(
-  extensionId: string,
-  zh: T,
-  targetLanguage: Language,
-): LocaleTemplate {
-  const out: LocaleTemplate = {
-    _meta: {
-      schemaVersion: 1,
-      extension: extensionId,
-      language: targetLanguage,
-      sourceLanguage: 'zh',
-      fallbackLanguage: baseLanguage(targetLanguage),
-      supportedLanguages: LANGUAGES,
-      rules:
-        '仅翻译字符串值；严禁改动或删除键名；严禁增删或改写 {var} 占位符；留空字符串 "" 将自动回退官方默认语言（zh-Hant 回退 zh，其余回退 en）。',
-    },
-  };
-  for (const key of Object.keys(zh)) {
-    out[key] = '';
-  }
-  return out;
-}
-
-export function createI18n<T extends LocaleDict>(options: CreateI18nOptions<T>) {
-  const { extensionId, zh, en, extra, overrideDir, onWarn } = options;
-  const maxBytes = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
-  const allowedKeys = new Set(Object.keys(zh));
-  const expectedPlaceholders = new Map<string, Set<string> | null>();
-  for (const key of allowedKeys) {
-    expectedPlaceholders.set(key, extractPlaceholders(zh[key]));
-  }
-
-  const table = {
-    zh,
-    en,
-    ...(extra ?? {}),
-  } as unknown as LanguageTable<T>;
-
-  const fileCache = new Map<string, { sig: string; dict: PartialLocaleDict<T> }>();
-  const warnedSigs = new Set<string>();
-
-  const warnOnce = (sig: string, msg: string): void => {
-    if (!onWarn || warnedSigs.has(sig)) return;
-    warnedSigs.add(sig);
-    onWarn(msg);
-  };
-
-  function loadOverlay(language: Language): PartialLocaleDict<T> | null {
-    if (!isLanguage(language) || !overrideDir) return null;
-    const dir = overrideDir();
-    if (!dir) return null;
-
-    const filePath = join(dir, `${language}.json`);
-    if (!existsSync(filePath)) {
-      fileCache.delete(filePath);
-      return null;
-    }
-
-    let sig = '';
-    try {
-      const st = statSync(filePath);
-      if (!st.isFile() || st.size <= 0) return null;
-      if (st.size > maxBytes) {
-        warnOnce(`${filePath}:size:${st.size}`, `[i18n] Skip ${filePath}: exceeds ${maxBytes} bytes`);
-        return null;
-      }
-      sig = `${st.mtimeMs}:${st.size}`;
-      const cached = fileCache.get(filePath);
-      if (cached && cached.sig === sig) return cached.dict;
-
-      const raw: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-        warnOnce(`${filePath}:shape:${sig}`, `[i18n] Ignore ${filePath}: top-level JSON must be a plain object`);
-        return null;
-      }
-
-      const sanitized: Record<string, string> = Object.create(null) as Record<string, string>;
-      let rejectedPlaceholders = 0;
-      for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
-        if (FORBIDDEN_KEYS.has(key) || !allowedKeys.has(key)) continue;
-        if (typeof val !== 'string' || val.trim().length === 0) continue;
-        const expected = expectedPlaceholders.get(key) ?? null;
-        const actual = extractPlaceholders(val);
-        if (!samePlaceholderSet(expected, actual)) {
-          rejectedPlaceholders++;
-          continue;
-        }
-        sanitized[key] = val;
-      }
-
-      if (rejectedPlaceholders > 0) {
-        warnOnce(
-          `${filePath}:ph:${sig}`,
-          `[i18n] ${filePath}: ${rejectedPlaceholders} key(s) fell back due to placeholder mismatch`,
-        );
-      }
-
-      const dict = { ...sanitized } as PartialLocaleDict<T>;
-      fileCache.set(filePath, { sig, dict });
-      return dict;
-    } catch (err) {
-      warnOnce(
-        `${filePath}:err:${sig}`,
-        `[i18n] Ignore invalid locale file ${filePath}: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      return null;
-    }
-  }
+export function createI18n<T extends LocaleDict>(options: { zh: T; en: T }) {
+  const table = { zh: options.zh, en: options.en } as unknown as LanguageTable<T>;
 
   function resolve(language: Language): T {
     const safeLang: Language = isLanguage(language) ? language : 'zh';
-    const builtin = pick(safeLang, table);
-    const overlay = loadOverlay(safeLang);
-    if (!overlay || Object.keys(overlay).length === 0) return builtin;
-    return { ...builtin, ...overlay };
-  }
-
-  function clientOverlay(language: Language, keyPrefix?: string): Record<string, string> | undefined {
-    const safeLang: Language = isLanguage(language) ? language : 'zh';
-    const overlay = loadOverlay(safeLang);
-    if (!overlay) return undefined;
-    const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(overlay)) {
-      if (v === undefined) continue;
-      if (keyPrefix && !k.startsWith(keyPrefix)) continue;
-      out[k] = v;
-    }
-    return Object.keys(out).length > 0 ? out : undefined;
+    return pick(safeLang, table);
   }
 
   function t<K extends keyof T & string>(
@@ -256,9 +98,5 @@ export function createI18n<T extends LocaleDict>(options: CreateI18nOptions<T>) 
     return formatMessage(resolve(language)[key], vars);
   }
 
-  function template(targetLanguage: Language): LocaleTemplate {
-    return buildLocaleTemplate(extensionId, zh, targetLanguage);
-  }
-
-  return { resolve, t, format: formatMessage, loadOverlay, clientOverlay, template };
+  return { resolve, t, format: formatMessage };
 }

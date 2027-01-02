@@ -25,16 +25,16 @@ export function monitoringCard(ctx: WebUiPanelContext, name: string): HTMLElemen
   const header = ui.h('div', 'un-geap-card-head');
   const headMain = ui.h('div', 'un-geap-head-main');
   const title = ui.h('div', 'un-geap-card-title');
-  const titleText = document.createTextNode('');
   const monitorTip = makeInfoTip(ui, t('ui.monitor.tipLabel'), `${t('ui.monitor.desc')} ${t('ui.monitor.limitHint')}`, signal);
-  title.append(titleText, monitorTip.el);
-  const desc = ui.h('p', 'un-geap-desc');
+  title.append(document.createTextNode(t('ui.monitor.title')), monitorTip.el);
+  const desc = ui.h('p', 'un-geap-desc', t('ui.monitor.shortDesc'));
   headMain.append(title, desc);
   const controls = ui.h('div', 'un-geap-badges un-geap-monitor-actions');
   const hours = ui.select({
     value: '12',
     options: [1, 12, 24].map(n => ({ value: String(n), label: t('ui.monitor.hours', { hours: n }) })),
   });
+  hours.setAttribute('aria-label', t('ui.monitor.interval'));
   const read = ui.button(t('ui.monitor.read'), { size: 'sm', onClick: () => { void load(); } });
   const result = ui.h('div', 'un-geap-monitor-result');
   const notice = ui.msgline();
@@ -47,16 +47,9 @@ export function monitoringCard(ctx: WebUiPanelContext, name: string): HTMLElemen
 
   let revision = 0;
   function reset() {
-    titleText.textContent = t('ui.monitor.title');
-    desc.textContent = t('ui.monitor.shortDesc');
-    monitorTip.setLabel(t('ui.monitor.tipLabel'));
-    monitorTip.setText(`${t('ui.monitor.desc')} ${t('ui.monitor.limitHint')}`);
-    read.textContent = t('ui.monitor.read');
     read.disabled = false;
     hours.disabled = false;
     actions.replaceChildren();
-    hours.setAttribute('aria-label', t('ui.monitor.interval'));
-    for (const option of hours.options) option.text = t('ui.monitor.hours', { hours: option.value });
     result.replaceChildren();
     notice.textContent = '';
     notice.classList.remove('bad');
@@ -182,7 +175,6 @@ export function monitoringCard(ctx: WebUiPanelContext, name: string): HTMLElemen
         reply = await ctx.invoke<MonitoringResult>('monitoring-status', [{ ...query, consent: reply.session }]);
       }
       if (signal.aborted || current !== revision) return;
-      i18n.applyOverlay(reply.localeOverlay);
       reset();
       if (reply.status === 'ready') render(reply.snapshot, reply.activation);
       else notice.textContent = t(reply.status === 'consent-required' ? 'ui.monitor.consentTitle'

@@ -11,6 +11,7 @@ import GEMINI_ENTERPRISE from '../src/index.ts';
 import type { PlatformControl } from '../src/control.ts';
 import { GoogleAuth } from '../src/oauth.ts';
 import { StateStore } from '../src/state.ts';
+import { CredentialVault, TOKENS_FILE } from '../src/credential-vault.ts';
 import { DECLARATIONS } from '../src/catalog.ts';
 
 const localFetch = fetch;
@@ -47,10 +48,10 @@ describe('host connection previews', () => {
     const preview = fixture();
     const profile = crypto.randomUUID();
     const name = 'Monitoring';
-    const store = new StateStore(join(preview.root, '.gemini-enterprise-oauth', profile));
-    store.write('oauth-tokens.json', { accessToken: 'sample', refreshToken: 'renew', expiresAtMs: Date.now() + 3600_000 });
     const entry = preview.current();
     preview.load(preview.hub.save(null, { name, entry: { ...entry, options: { ...entry.options, oauthProfile: profile } } }, 'zh').entry);
+    const store = new StateStore(join(preview.root, name, '.gemini-enterprise-oauth', profile));
+    new CredentialVault(store).save(TOKENS_FILE, { accessToken: 'sample', refreshToken: 'renew', expiresAtMs: Date.now() + 3600_000 });
     const call = async (panel: string, method: string, args: Record<string, unknown> = {}) => {
       const response = await preview.hub.preview(name, preview.current(), panel, method, [{ name, ...args }], 'zh');
       preview.load(response.entry);
@@ -164,10 +165,10 @@ describe('host connection previews', () => {
     const preview = fixture();
     const profile = '22222222-1111-3333-4444-555555555555';
     preview.load({ ...preview.current(), options: { ...preview.current().options, oauthProfile: profile } });
-    const store = new StateStore(join(preview.root, '.gemini-enterprise-oauth', profile));
-    store.write('oauth-tokens.json', { accessToken: 'sample', refreshToken: 'renew', expiresAtMs: Date.now() + 3600_000 });
     const name = 'Metrics';
     preview.load(preview.hub.save(null, { name, entry: preview.current() }, 'zh').entry);
+    const store = new StateStore(join(preview.root, name, '.gemini-enterprise-oauth', profile));
+    new CredentialVault(store).save(TOKENS_FILE, { accessToken: 'sample', refreshToken: 'renew', expiresAtMs: Date.now() + 3600_000 });
     const status = await preview.invoke('status', name);
     const metrics = async (consent?: unknown) => (await preview.hub.preview(name, preview.current(), 'balance',
       'monitoring-status', [{ name, consent }], 'zh')).result;

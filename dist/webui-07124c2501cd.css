@@ -80,7 +80,7 @@
   pointer-events: none;
 }
 
-/* 宿主壳融合卡片 & 票据卡（单层壳体，内部靠细虚线分隔防盒中盒） */
+/* 宿主壳融合卡片（单层壳体，内部靠细虚线分隔防盒中盒） */
 .un-geap-card {
   display: grid;
   gap: 10px;
@@ -88,10 +88,6 @@
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--sheet-2);
-}
-
-.un-geap-card.is-ticket {
-  background: var(--sheet);
 }
 
 .un-geap-card.is-ready {
@@ -613,24 +609,6 @@
   gap: 9px;
 }
 
-.un-geap-host-advanced {
-  margin: 8px 0;
-}
-
-.un-geap-subhead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.un-geap-subhead-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
 /* 计价场景原地轻切换（常规 / 429 跨区 / Priority / 备用模型 / 超长上下文） */
 .un-geap-price-tabs {
   display: flex;
@@ -800,7 +778,6 @@
   font: 600 14px/1.4 var(--mono, monospace);
   color: var(--ink);
 }
-.un-geap-studio .un-geap-subhead-title { color: var(--ink); font-size: 13.5px; }
 .un-geap-studio .un-geap-desc.is-ok { color: var(--un-geap-ok-fg); }
 .un-geap-studio .un-geap-desc.bad { color: var(--un-geap-danger-fg); }
 
@@ -833,7 +810,7 @@
   cursor: default;
 }
 
-/* 回退推理档位纯文本（仅在无法定位宿主「推理强度」下拉框时显示） */
+/* 模型支持的推理档位说明 */
 .un-geap-tiers-row {
   display: flex;
   align-items: center;
@@ -1069,19 +1046,4 @@
   .un-geap-fold-caret {
     transition: transform 140ms ease-out, color 140ms ease-out;
   }
-}
-
-/* Model Studio owns multimodal switches. Hide the host's duplicate "Accept images"
- * control (legacy switch or v0.2.29+ Yes/No select, where `.fieldrow { display: block }`
- * otherwise overrides the DOM `hidden` attribute) inside the same connection flow. */
-.connection-flow:has(.un-geap-studio)
-  > .connection-step > .connection-section > .foldbody
-  > :is(
-    .connection-toggle,
-    [data-geap-host-image="1"],
-    .fieldrow[hidden],
-    .fieldrow:has(> select > option[value="true"]:first-child + option[value="false"]:last-child),
-    .connection-field:has(> .fieldrow > select > option[value="true"]:first-child + option[value="false"]:last-child)
-  ) {
-  display: none;
 }

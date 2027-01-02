@@ -29,11 +29,6 @@ export class SignatureStore {
    */
   static readonly SKIP = 'skip_thought_signature_validator';
 
-  /** The signature to send for a call, falling back to the value that makes Gemini skip the check. */
-  replay(callId: string | undefined): string {
-    return this.get(callId) ?? SignatureStore.SKIP;
-  }
-
   set(callId: string | undefined, signature: unknown): void {
     if (!callId || typeof signature !== 'string' || !signature) return;
     const previous = this.values.get(callId);

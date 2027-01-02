@@ -46,11 +46,10 @@ export interface MonitoringSnapshot {
   issues: Partial<Record<Metric, MonitoringIssue>>;
   diagnosis?: MonitoringDiagnosis;
 }
-export type MonitoringResult = { localeOverlay?: Record<string, string> } & (
+export type MonitoringResult =
   | { status: 'consent-required'; session: string }
   | { status: 'signed-out' | 'no-project' | 'no-model' }
-  | { status: 'ready'; snapshot: MonitoringSnapshot; activation?: string }
-);
+  | { status: 'ready'; snapshot: MonitoringSnapshot; activation?: string };
 
 interface Sample {
   at: number;

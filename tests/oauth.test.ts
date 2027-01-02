@@ -5,9 +5,15 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { GoogleAuth, OAUTH_SCOPES, desktopClient } from '../src/oauth.ts';
 import { StateStore } from '../src/state.ts';
+import { CredentialVault, TOKENS_FILE } from '../src/credential-vault.ts';
 
 const dirs: string[] = []; const auths: GoogleAuth[] = [];
 const client = { installed: { client_id: 'fixture.apps.googleusercontent.com', client_secret: 'fixture-secret' } };
+function seedTokens(store: StateStore, tokens: Record<string, unknown>) {
+  const vault = new CredentialVault(store);
+  vault.restore(() => {});
+  vault.save(TOKENS_FILE, tokens);
+}
 function fixture(request: typeof fetch) {
   const dir = mkdtempSync(join(tmpdir(), 'geap-auth-')); dirs.push(dir);
   const store = new StateStore(dir); const auth = new GoogleAuth(store, undefined, request); auths.push(auth);
@@ -46,7 +52,7 @@ describe('desktop OAuth', () => {
 
   it('requires the current session and confirmed remote revocation before deleting the local credential', async () => {
     const { store } = fixture(async () => json({}));
-    store.write('oauth-tokens.json', { accessToken: 'expired', refreshToken: 'private-value', expiresAtMs: 0 });
+    seedTokens(store, { accessToken: 'expired', refreshToken: 'private-value', expiresAtMs: 0 });
     let attempts = 0;
     const auth = new GoogleAuth(store, undefined, async (url, init) => {
       attempts++;
@@ -70,7 +76,7 @@ describe('desktop OAuth', () => {
 
   it('keeps the current credentials after transient failures and ignores late invalid_grant replies', async () => {
     const { store } = fixture(async () => json({}));
-    store.write('oauth-tokens.json', { accessToken: 'expired', refreshToken: 'original', expiresAtMs: 0 });
+    seedTokens(store, { accessToken: 'expired', refreshToken: 'original', expiresAtMs: 0 });
     let finish!: (rep: Response) => void;
     const slow = new Promise<Response>(resolve => { finish = resolve; });
     let attempt = 0;
@@ -79,10 +85,10 @@ describe('desktop OAuth', () => {
     expect(auth.status().signedIn).toBe(true);
     const pending = auth.accessToken();
     auth.logout();
-    store.write('oauth-tokens.json', { accessToken: 'new', refreshToken: 'new', expiresAtMs: 0 });
+    seedTokens(store, { accessToken: 'new', refreshToken: 'new', expiresAtMs: 0 });
     finish(json({ error: 'invalid_grant' }, 400));
     await expect(pending).rejects.toThrow();
-    expect(store.read('oauth-tokens.json')).toMatchObject({ refreshToken: 'new' });
+    expect(new GoogleAuth(store, undefined, async () => json({})).status().signedIn).toBe(true);
   });
 
   it('uses a real loopback callback, rejects incorrect state, and exchanges PKCE without exposing tokens', async () => {
@@ -142,7 +148,7 @@ describe('desktop OAuth', () => {
 
   it('clears sticky errors on cancelLogin and records an expiry hint on invalid_grant refresh', async () => {
     const { store, dir } = fixture(async () => json({}));
-    store.write('oauth-tokens.json', { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0, email: 'user@fixture.test' });
+    seedTokens(store, { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0, email: 'user@fixture.test' });
     const restored = new GoogleAuth(new StateStore(dir), undefined, async () => json({ error: 'invalid_grant', error_description: 'fixture-secret refresh' }, 400));
     auths.push(restored);
     await expect(restored.accessToken()).rejects.toThrow('invalid_grant');
@@ -157,7 +163,7 @@ describe('desktop OAuth', () => {
   it('coalesces concurrent refreshes and preserves the existing refresh token and email', async () => {
     let requests = 0;
     const { store, dir } = fixture(async () => json({}));
-    store.write('oauth-tokens.json', { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0, email: 'keep@fixture.test' });
+    seedTokens(store, { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0, email: 'keep@fixture.test' });
     const restored = new GoogleAuth(new StateStore(dir), undefined, async () => { requests++; await new Promise(resolve => setTimeout(resolve, 20)); return json({ access_token: 'renewed', expires_in: 3600 }); });
     auths.push(restored);
     expect(await Promise.all([restored.accessToken(), restored.accessToken(), restored.accessToken()])).toEqual(['renewed', 'renewed', 'renewed']);
@@ -174,7 +180,7 @@ describe('desktop OAuth', () => {
     let release!: () => void;
     const blocked = new Promise<void>(resolve => { release = resolve; });
     const { store, dir } = fixture(async () => json({}));
-    store.write('oauth-tokens.json', { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0 });
+    seedTokens(store, { accessToken: 'expired', refreshToken: 'refresh', expiresAtMs: 0 });
     const restored = new GoogleAuth(new StateStore(dir), undefined, async () => { await blocked; return json({ access_token: 'renewed', expires_in: 3600 }); });
     auths.push(restored);
     const pending = restored.accessToken(); restored.logout(); release();

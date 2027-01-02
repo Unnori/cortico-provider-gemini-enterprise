@@ -168,7 +168,7 @@ describe('provider panels', () => {
       await new ModelCatalog(cloud, store).list('fixture-project', 'global');
       const catalog = new ModelCatalog(cloud, store);
       Object.assign(panel.control, { catalog });
-      const query = () => panel.invoke('inputs', 'input-capabilities', { mimes: ['image/png', 'audio/wav', 'application/pdf'] });
+      const query = () => panel.invoke('model-studio', 'input-capabilities', { mimes: ['image/png', 'audio/wav', 'application/pdf'] });
       expect(await query()).toMatchObject({ inputMode: 'catalog', accepts: { 'image/png': true, 'audio/wav': false, 'application/pdf': false } });
       await expect(panel.invoke('model-studio', 'set-input', { kind: 'audio', enabled: true })).rejects.toThrow();
       expect(catalog.modalitiesFor('gemini-5-pro', 'fixture-project', 'global')).toEqual(['text']);
@@ -205,8 +205,8 @@ describe('provider panels', () => {
     expect(panel.current().options?.project).toBeUndefined();
     expect(panel.current().spec).toBeUndefined();
     expect(await panel.invoke('google', 'status')).toMatchObject({ project: '', model: '' });
-    expect(await panel.invoke('pricing-info', 'model-pricing')).toMatchObject({ status: 'unavailable', model: '' });
-    expect(await panel.invoke('inputs', 'input-capabilities')).toMatchObject({ model: '', declaration: null });
+    expect(await panel.invoke('model-studio', 'model-pricing')).toMatchObject({ status: 'unavailable', model: '' });
+    expect(await panel.invoke('model-studio', 'input-capabilities')).toMatchObject({ model: '', declaration: null });
 
     // Re-populate project/model and ensure reset-client also wipes them cleanly.
     panel.host.save('fixture', {
@@ -379,7 +379,7 @@ describe('provider panels', () => {
     }
   });
 
-  it('merges multimodal capabilities and live strategy-multiplied pricing inside model-studio while keeping legacy panel aliases', async () => {
+  it('merges multimodal capabilities and live strategy-multiplied pricing inside model-studio and rejects removed legacy RPCs', async () => {
     const panel = fixture(true);
     panel.host.save('fixture', {
       ...panel.current(),
@@ -413,6 +413,11 @@ describe('provider panels', () => {
     expect(panel.respond).not.toHaveBeenCalled();
     expect(await panel.invoke('google', 'test-connection')).toMatchObject({ ok: true, model: 'gemini-4-neon', status: 200 });
     expect(panel.respond).toHaveBeenCalledOnce();
+
+    // Removed legacy panel aliases and arbitrary-path file import RPC are rejected
+    await expect(panel.invoke('inputs', 'input-capabilities')).rejects.toThrow('Unknown Gemini Enterprise panel');
+    await expect(panel.invoke('pricing-info', 'model-pricing')).rejects.toThrow('Unknown Gemini Enterprise panel');
+    await expect(panel.invoke('google', 'import-client', { path: 'package.json' })).rejects.toThrow('Unknown Gemini Enterprise action');
   });
 
   it('exposes preset location enum, 429 failover, fallback model, and service tiers', () => {
@@ -430,7 +435,7 @@ describe('provider panels', () => {
 
   it('matches public pricing when the model or location changes without making a Google call', async () => {
     const panel = fixture();
-    expect(await panel.invoke('pricing-info', 'model-pricing')).toMatchObject({
+    expect(await panel.invoke('model-studio', 'model-pricing')).toMatchObject({
       status: 'available',
       model: DECLARATIONS[0].id,
       rates: { input: 1.5, output: 7.5 },
@@ -441,13 +446,13 @@ describe('provider panels', () => {
       spec: { model: 'gemini-4-hydrogen', thinking: true },
       options: { ...panel.current().options, location: 'europe-west10' },
     });
-    expect(await panel.invoke('pricing-info', 'model-pricing')).toMatchObject({
+    expect(await panel.invoke('model-studio', 'model-pricing')).toMatchObject({
       status: 'available',
       location: 'europe-west10',
       rates: { input: 1.65 },
     });
     panel.host.save('fixture', { ...panel.current(), spec: { model: 'gemini-unknown', thinking: true } });
-    const missing = await panel.invoke('pricing-info', 'model-pricing');
+    const missing = await panel.invoke('model-studio', 'model-pricing');
     expect(missing).toMatchObject({ status: 'unavailable' });
     expect(missing).not.toHaveProperty('rates');
     expect(panel.control.cloud.billing).not.toHaveBeenCalled();
@@ -490,16 +495,16 @@ describe('provider panels', () => {
     expect(() => validateEntry(GEMINI_ENTERPRISE, { ...panel.current(), spec: { model: 'gemini-unknown', thinking: true, reasoningEffort: 'high' } })).toThrow('上游默认');
     expect(() => validateEntry(GEMINI_ENTERPRISE, { ...panel.current(), options: { ...panel.current().options, failoverOn429: 'nope' as unknown as boolean } })).toThrow('failoverOn429');
     expect(() => validateEntry(GEMINI_ENTERPRISE, { ...panel.current(), options: { ...panel.current().options, failoverLocations: ['bad/loc'] } })).toThrow();
-    expect(await panel.invoke('inputs', 'input-capabilities')).toMatchObject({ thinking: { levels: ['low', 'medium', 'high'], defaultLevel: 'medium' } });
+    expect(await panel.invoke('model-studio', 'input-capabilities')).toMatchObject({ thinking: { levels: ['low', 'medium', 'high'], defaultLevel: 'medium' } });
   });
 
   it('answers runtime MIME queries and saves independent audio/file switches', async () => {
     const panel = fixture();
-    expect(await panel.invoke('inputs', 'input-capabilities', { mimes: ['audio/mp3', 'video/mp4'] })).toMatchObject({ accepts: { 'audio/mp3': true, 'video/mp4': true } });
-    await panel.invoke('inputs', 'set-input', { kind: 'audio', enabled: false });
-    expect(await panel.invoke('inputs', 'input-capabilities', { mimes: ['audio/wav', 'application/pdf'] })).toMatchObject({ accepts: { 'audio/wav': false, 'application/pdf': true } });
+    expect(await panel.invoke('model-studio', 'input-capabilities', { mimes: ['audio/mp3', 'video/mp4'] })).toMatchObject({ accepts: { 'audio/mp3': true, 'video/mp4': true } });
+    await panel.invoke('model-studio', 'set-input', { kind: 'audio', enabled: false });
+    expect(await panel.invoke('model-studio', 'input-capabilities', { mimes: ['audio/wav', 'application/pdf'] })).toMatchObject({ accepts: { 'audio/wav': false, 'application/pdf': true } });
     expect(panel.current().options?.inputFiles).toBeUndefined();
-    await expect(panel.invoke('inputs', 'input-capabilities', { mimes: new Array(129).fill('audio/wav') })).rejects.toThrow('MIME');
+    await expect(panel.invoke('model-studio', 'input-capabilities', { mimes: new Array(129).fill('audio/wav') })).rejects.toThrow('MIME');
   });
 
   it('does not overwrite model changes made while project creation is pending', async () => {
@@ -560,11 +565,11 @@ describe('provider panels', () => {
     }
   });
 
-  it('hides and 2-way syncs the v0.2.29+ host Yes/No <select> image dropdown while preserving advanced parameter folding', async () => {
+  it('keeps model-studio styles and DOM strictly scoped to its own root without touching sibling host panels', async () => {
     const css = readFileSync(new URL('../src/webui/style.css', import.meta.url), 'utf8');
-    expect(css).toContain('.connection-flow:has(.un-geap-studio)');
-    expect(css).toContain('[data-geap-host-image="1"]');
-    expect(css).toContain('option[value="true"]:first-child + option[value="false"]:last-child');
+    expect(css).not.toContain('.connection-flow');
+    expect(css).not.toContain('geapHostImage');
+    expect(css).not.toContain('.un-geap-host-advanced');
 
     class FakeDomNode {
       readonly tagName: string;
@@ -601,33 +606,17 @@ describe('provider panels', () => {
         if (text) this.textContent = text;
       }
 
-      get childElementCount(): number {
-        return this.children.length;
-      }
-
+      get childElementCount(): number { return this.children.length; }
       setAttribute(k: string, v: string): void {
-        if (k === 'class') {
-          this.classes.clear();
-          this.classList.add(v);
-        } else {
-          this.attributes.set(k, String(v));
-        }
+        if (k === 'class') { this.classes.clear(); this.classList.add(v); }
+        else this.attributes.set(k, String(v));
       }
-
-      getAttribute(k: string): string | null {
-        return this.attributes.get(k) ?? null;
-      }
-
-      appendChild(node: FakeDomNode): FakeDomNode {
-        this.append(node);
-        return node;
-      }
-
+      getAttribute(k: string): string | null { return this.attributes.get(k) ?? null; }
+      appendChild(node: FakeDomNode): FakeDomNode { this.append(node); return node; }
       append(...nodes: Array<FakeDomNode | string>): void {
         for (const node of nodes) {
-          if (typeof node === 'string') {
-            this.textContent += node;
-          } else {
+          if (typeof node === 'string') { this.textContent += node; }
+          else {
             if (node.parent) {
               const idx = node.parent.children.indexOf(node);
               if (idx >= 0) node.parent.children.splice(idx, 1);
@@ -637,146 +626,58 @@ describe('provider panels', () => {
           }
         }
       }
-
-      prepend(node: FakeDomNode): void {
-        if (node.parent) {
-          const idx = node.parent.children.indexOf(node);
-          if (idx >= 0) node.parent.children.splice(idx, 1);
-        }
-        node.parent = this;
-        this.children.unshift(node);
-      }
-
-      before(...nodes: FakeDomNode[]): void {
-        if (!this.parent) return;
-        for (const node of nodes) {
-          if (node.parent) {
-            const old = node.parent.children.indexOf(node);
-            if (old >= 0) node.parent.children.splice(old, 1);
-          }
-          const idx = this.parent.children.indexOf(this);
-          node.parent = this.parent;
-          this.parent.children.splice(idx, 0, node);
-        }
-      }
-
       replaceChildren(...nodes: Array<FakeDomNode | string>): void {
         for (const c of this.children) c.parent = null;
         this.children.length = 0;
         this.textContent = '';
         this.append(...nodes);
       }
-
-      contains(other: FakeDomNode | null): boolean {
-        let cur: FakeDomNode | null = other;
-        while (cur) {
-          if (cur === this) return true;
-          cur = cur.parent;
-        }
-        return false;
-      }
-
       focus(): void {}
-
       addEventListener(type: string, fn: (ev: Event) => void, opts?: { signal?: AbortSignal }): void {
         if (opts?.signal?.aborted) return;
         const list = this.listeners.get(type) ?? [];
         list.push(fn);
         this.listeners.set(type, list);
       }
-
       dispatchEvent(ev: Event): boolean {
         for (const fn of [...(this.listeners.get(ev.type) ?? [])]) fn(ev);
         return true;
       }
-
-      private matchesSimple(sel: string): boolean {
-        if (sel === ':focus') return false;
-        let rest = sel.trim();
-        if (!rest) return false;
-        const attrs: Array<[string, string]> = [];
-        rest = rest.replace(/\[([^=\]]+)="([^"]*)"\]/g, (_m, k: string, v: string) => {
-          attrs.push([k.trim(), v]);
-          return '';
-        });
-        const parts = rest.split('.');
-        const tag = parts[0]?.trim().toLowerCase();
-        if (tag && this.tagName !== tag) return false;
-        for (let i = 1; i < parts.length; i++) {
-          const c = parts[i]?.trim();
-          if (c && !this.classList.contains(c)) return false;
-        }
-        for (const [k, v] of attrs) {
-          const actual = k === 'type' ? (this.type || this.getAttribute('type') || '') : (this.getAttribute(k) ?? '');
-          if (actual !== v) return false;
-        }
-        return true;
+      closest(): never {
+        throw new Error('modelStudioPanel must not traverse above root via closest()');
       }
-
-      closest(sel: string): FakeDomNode | null {
-        let cur: FakeDomNode | null = this;
-        while (cur) {
-          if (cur.matchesSimple(sel)) return cur;
-          cur = cur.parent;
-        }
-        return null;
-      }
-
       private descendants(acc: FakeDomNode[] = []): FakeDomNode[] {
-        for (const c of this.children) {
-          acc.push(c);
-          c.descendants(acc);
-        }
+        for (const c of this.children) { acc.push(c); c.descendants(acc); }
         return acc;
       }
-
       querySelectorAll(selector: string): FakeDomNode[] {
-        const out: FakeDomNode[] = [];
-        for (const branch of selector.split(',').map(s => s.trim()).filter(Boolean)) {
-          const raw = branch.split(/\s+/);
-          const steps: Array<{ comb: '>' | ' '; simple: string }> = [];
-          let i = 0;
-          let comb: '>' | ' ' = ' ';
-          if (raw[0] === ':scope') {
-            i = 1;
-            if (raw[1] === '>') {
-              comb = '>';
-              i = 2;
-            }
-          }
-          for (; i < raw.length; i++) {
-            if (raw[i] === '>') {
-              comb = '>';
-              continue;
-            }
-            steps.push({ comb, simple: raw[i] });
-            comb = ' ';
-          }
-          let cur: FakeDomNode[] = [this];
-          for (const step of steps) {
-            const next: FakeDomNode[] = [];
-            for (const p of cur) {
-              const pool = step.comb === '>' ? p.children : p.descendants();
-              for (const cand of pool) {
-                if (cand.matchesSimple(step.simple) && !next.includes(cand)) next.push(cand);
-              }
-            }
-            cur = next;
-          }
-          for (const hit of cur) if (!out.includes(hit)) out.push(hit);
-        }
-        return out;
+        return this.descendants().filter(node => {
+          if (selector === ':focus') return false;
+          if (selector.startsWith('.')) return node.classList.contains(selector.slice(1));
+          if (selector === 'input[type="checkbox"]') return node.tagName === 'input' && node.type === 'checkbox';
+          return node.tagName === selector;
+        });
       }
-
       querySelector(selector: string): FakeDomNode | null {
         return this.querySelectorAll(selector)[0] ?? null;
       }
+      allText(): string {
+        return this.textContent + this.children.map(c => c.allText()).join('');
+      }
     }
 
+    let hidden = false;
+    const docListeners = new Map<string, Array<() => void>>();
     const docBody = new FakeDomNode('body');
     vi.stubGlobal('document', {
       body: docBody,
       activeElement: docBody,
+      get hidden() { return hidden; },
+      addEventListener: (ev: string, fn: () => void) => {
+        const list = docListeners.get(ev) ?? [];
+        list.push(fn);
+        docListeners.set(ev, list);
+      },
       createElementNS: (_ns: string, tag: string) => new FakeDomNode(tag),
       createTextNode: (text: string) => new FakeDomNode('#text', '', text),
     });
@@ -784,72 +685,15 @@ describe('provider panels', () => {
     const controller = new AbortController();
     try {
       const studioUrl = new URL('../src/webui/model-studio-panel.ts', import.meta.url).href;
+      const busUrl = new URL('../src/webui/session-bus.ts', import.meta.url).href;
       const { modelStudioPanel } = await import(studioUrl) as {
         modelStudioPanel: { mount: (ctx: unknown) => Promise<void> };
       };
-
-      const flow = new FakeDomNode('div', 'connection-flow');
-      const stepModel = new FakeDomNode('div', 'connection-step');
-      const secModel = new FakeDomNode('details', 'connection-section');
-      const bodyModel = new FakeDomNode('div', 'foldbody');
-
-      const modelField = new FakeDomNode('div', 'connection-field connection-model-row');
-      const hostModelInput = new FakeDomNode('input', 'field');
-      hostModelInput.type = 'text';
-      hostModelInput.value = 'gemini-4-neon';
-      modelField.append(hostModelInput);
-
-      const makeSelectRow = (label: string, opts: Array<[string, string]>, initial: string) => {
-        const row = new FakeDomNode('label', 'fieldrow');
-        const sel = new FakeDomNode('select', 'field');
-        for (const [val, txt] of opts) {
-          const opt = new FakeDomNode('option', '', txt);
-          opt.value = val;
-          sel.append(opt);
-        }
-        sel.value = initial;
-        row.append(new FakeDomNode('span', 'fieldlabel', label), sel);
-        return { row, sel };
+      const { emitEntryChanged } = await import(busUrl) as {
+        emitEntryChanged: (instanceName: string) => void;
       };
 
-      const reasoning = makeSelectRow('推理强度', [
-        ['default', '上游默认'],
-        ['minimal', '极低 · MINIMAL'],
-        ['low', '低 · LOW'],
-        ['medium', '中 · MEDIUM'],
-        ['high', '高 · HIGH'],
-        ['xhigh', '极高 · XHIGH'],
-      ], 'medium');
-      const tier = makeSelectRow('服务档位', [['', '—'], ['standard', 'Standard'], ['priority', 'Priority']], 'standard');
-      const hostImage = makeSelectRow('接受图片', [['true', '是'], ['false', '否']], 'true');
-      const imageEvents: string[] = [];
-      hostImage.sel.addEventListener('change', () => imageEvents.push(hostImage.sel.value));
-
-      const makeNumeric = (val: string) => {
-        const wrap = new FakeDomNode('div', 'connection-field');
-        const inp = new FakeDomNode('input', 'field');
-        inp.type = 'number';
-        inp.value = val;
-        wrap.append(inp);
-        return wrap;
-      };
-      const tempField = makeNumeric('');
-      const maxTokensField = makeNumeric('8192');
-      const contextField = makeNumeric('');
-
-      bodyModel.append(modelField, reasoning.row, tier.row, hostImage.row, tempField, maxTokensField, contextField);
-      secModel.append(bodyModel);
-      stepModel.append(secModel);
-
-      const stepStudio = new FakeDomNode('div', 'connection-step');
-      const secStudio = new FakeDomNode('details', 'connection-section');
-      const bodyStudio = new FakeDomNode('div', 'foldbody');
       const root = new FakeDomNode('div');
-      bodyStudio.append(root);
-      secStudio.append(bodyStudio);
-      stepStudio.append(secStudio);
-      flow.append(stepModel, stepStudio);
-
       const panel = fixture(true);
       panel.host.save('fixture', {
         ...panel.current(),
@@ -877,6 +721,8 @@ describe('provider panels', () => {
         },
       };
 
+      let studioPoll: (() => void) | undefined;
+      const owned: Array<{ dispose(): void }> = [];
       const invokeSpy = vi.fn((method: string, args?: unknown[]) =>
         panel.contribution.invoke!('model-studio', method, args ?? [{ name: 'fixture' }]),
       );
@@ -889,187 +735,44 @@ describe('provider panels', () => {
         signal: controller.signal,
         invoke: invokeSpy,
         refresh: async () => {},
-        own: () => {},
-        interval: () => ({ dispose: () => {} }),
+        own: (item: { dispose(): void }) => { owned.push(item); },
+        interval: (fn: () => void) => { studioPoll = fn; return { dispose: () => {} }; },
       });
 
-      // 1. Only the host Yes/No image row is hidden & tagged; reasoning and serviceTier stay visible.
-      expect(hostImage.row.hidden).toBe(true);
-      expect(hostImage.row.dataset.geapHostImage).toBe('1');
-      expect(reasoning.row.hidden).toBe(false);
-      expect(tier.row.hidden).toBe(false);
-
-      // 1b. Host reasoning <select> is annotated with current model's default & unsupported levels; card 3 omits redundant tier row.
-      const rOpt = (val: string) => reasoning.sel.children.find(o => o.value === val)!;
-      expect(rOpt('default').textContent).toBe('上游默认（当前为 HIGH）');
-      expect(rOpt('minimal').disabled).toBe(true);
-      expect(rOpt('minimal').hidden).toBe(true);
-      expect(rOpt('xhigh').disabled).toBe(false);
-      expect(rOpt('xhigh').hidden).toBe(false);
-      expect(root.querySelector('.un-geap-tiers-row')?.textContent).toBe('');
-      // No technical MIME fold inside studio; neon supports Office docs while argon switches to PDF / TXT
-      const checkLabels = () => root.querySelectorAll('.un-geap-check-option').map(el => el.children.map(c => c.textContent).join(''));
-      expect(root.querySelector('.un-geap-fold')).toBeNull();
+      // 1. Always displays supported reasoning tiers & model default inside its own root.
+      expect(root.querySelector('.un-geap-tiers-row')?.allText()).toBe('支持推理档位：LOW / MEDIUM / HIGH / XHIGH · 未指定时默认：HIGH');
+      const checkLabels = () => root.querySelectorAll('.un-geap-check-option').map(el => el.allText());
       expect(checkLabels()).toContain('文档（PDF / TXT / Office）');
 
-      // 1c. Switching to gemini-4-argon while xhigh is selected keeps xhigh visible (disabled + labeled) and re-labels default cleanly without double suffix.
-      reasoning.sel.value = 'xhigh';
+      // 2. Model change updates reasoning summary & Office document label via entry-change notification.
       panel.host.save('fixture', {
         ...panel.current(),
-        spec: { model: 'gemini-4-argon', thinking: true, reasoningEffort: 'xhigh' },
+        spec: { model: 'gemini-4-argon', thinking: true, reasoningEffort: 'medium' },
       });
-      hostModelInput.value = 'gemini-4-argon';
-      hostModelInput.dispatchEvent(new Event('change'));
+      emitEntryChanged('fixture');
       await new Promise(resolve => setTimeout(resolve, 15));
-      expect(rOpt('default').textContent).toBe('上游默认（当前为 MEDIUM）');
-      expect(rOpt('xhigh').disabled).toBe(true);
-      expect(rOpt('xhigh').hidden).toBe(false);
-      expect(rOpt('xhigh').textContent).toBe('极高 · XHIGH（当前模型不支持）');
-      expect(rOpt('minimal').hidden).toBe(true);
+      expect(root.querySelector('.un-geap-tiers-row')?.allText()).toBe('支持推理档位：LOW / MEDIUM / HIGH · 未指定时默认：MEDIUM');
       expect(checkLabels()).toContain('文档（PDF / TXT）');
       expect(checkLabels().join(' ')).not.toContain('Office');
 
-      // Restore gemini-4-neon for subsequent assertions
-      reasoning.sel.value = 'medium';
-      panel.host.save('fixture', {
-        ...panel.current(),
-        spec: { model: 'gemini-4-neon', thinking: true, reasoningEffort: 'medium' },
-      });
-      hostModelInput.value = 'gemini-4-neon';
-      hostModelInput.dispatchEvent(new Event('change'));
-      await new Promise(resolve => setTimeout(resolve, 15));
-
-      // 2. Numeric overrides folded into .un-geap-host-advanced drawer even without legacy checkbox switch.
-      const adv = bodyModel.querySelector('.un-geap-host-advanced');
-      expect(adv).toBeTruthy();
-      expect(adv!.querySelectorAll('input[type="number"]')).toHaveLength(3);
-
-      // 3. Toggling Image OFF in Model Studio updates host <select> to "false" & persists to draft, using native checkboxes (no role="switch").
+      // 3. Toggling Image OFF persists directly to entry.multimodal through set-input RPC.
       const imageCheckbox = root.querySelectorAll('input[type="checkbox"]').find(el => el.dataset.kind === 'image')!;
-      expect(imageCheckbox).toBeTruthy();
-      expect(imageCheckbox.getAttribute('role')).toBeNull();
       expect(imageCheckbox.checked).toBe(true);
       imageCheckbox.checked = false;
       imageCheckbox.dispatchEvent(new Event('change'));
       await new Promise(resolve => setTimeout(resolve, 15));
-
-      expect(hostImage.sel.value).toBe('false');
-      expect(imageEvents).toEqual(['false']);
       expect(panel.current().multimodal).toBe(false);
 
-      // 4. Legacy <= v0.2.28 host DOM (checkbox .connection-switch + .rowbar.connection-test) remains fully supported.
-      const legacyFlow = new FakeDomNode('div', 'connection-flow');
-      const legacyStepModel = new FakeDomNode('div', 'connection-step');
-      const legacySecModel = new FakeDomNode('details', 'connection-section');
-      const legacyBodyModel = new FakeDomNode('div', 'foldbody');
-      const legacyModelField = new FakeDomNode('div', 'connection-field');
-      const legacyModelInput = new FakeDomNode('input', 'field');
-      legacyModelInput.type = 'text';
-      legacyModelInput.value = 'gemini-4-neon';
-      legacyModelField.append(legacyModelInput);
-      const legacyFetchRow = new FakeDomNode('div', 'rowbar connection-test');
-      const legacyToggleRow = new FakeDomNode('label', 'fieldrow connection-toggle');
-      const legacySwitch = new FakeDomNode('input', 'connection-switch');
-      legacySwitch.type = 'checkbox';
-      legacySwitch.checked = false;
-      legacyToggleRow.append(new FakeDomNode('span', 'fieldlabel', '接受图片'), legacySwitch);
-      legacyBodyModel.append(legacyModelField, legacyFetchRow, legacyToggleRow);
-      legacySecModel.append(legacyBodyModel);
-      legacyStepModel.append(legacySecModel);
-      const legacyStepStudio = new FakeDomNode('div', 'connection-step');
-      const legacySecStudio = new FakeDomNode('details', 'connection-section');
-      const legacyRoot = new FakeDomNode('div', 'foldbody');
-      legacySecStudio.append(legacyRoot);
-      legacyStepStudio.append(legacySecStudio);
-      legacyFlow.append(legacyStepModel, legacyStepStudio);
-
-      panel.host.save('fixture', { ...panel.current(), multimodal: true });
-      await modelStudioPanel.mount({
-        root: legacyRoot,
-        ui,
-        language: 'zh',
-        scope: { instance: 'fixture' },
-        signal: controller.signal,
-        invoke: invokeSpy,
-        refresh: async () => {},
-        own: () => {},
-        interval: () => ({ dispose: () => {} }),
-      });
-      expect(legacyToggleRow.hidden).toBe(true);
-      expect(legacyToggleRow.dataset.geapHostImage).toBe('1');
-      expect(legacyBodyModel.children[0]).toBe(legacyFetchRow);
-      expect(legacySwitch.checked).toBe(true);
-
-      // 5. Cortico 0.2.22+ / 0.3.0 native layout mode: model step has no multimodal control or numeric fields ->
-      //    zero DOM mutation on host section while still binding 0ms listeners and pausing polling when document.hidden.
-      const layoutFlow = new FakeDomNode('div', 'connection-flow');
-      const layoutStepModel = new FakeDomNode('div', 'connection-step');
-      const layoutSecModel = new FakeDomNode('details', 'connection-section');
-      const layoutBodyModel = new FakeDomNode('div', 'foldbody');
-      const layoutModelField = new FakeDomNode('div', 'connection-field connection-model-row');
-      const layoutModelInput = new FakeDomNode('input', 'field');
-      layoutModelInput.type = 'text';
-      layoutModelInput.value = 'gemini-4-neon';
-      layoutModelField.append(layoutModelInput);
-      const layoutReasoning = makeSelectRow('推理强度', [
-        ['default', '上游默认'],
-        ['minimal', '极低 · MINIMAL'],
-        ['medium', '中 · MEDIUM'],
-        ['high', '高 · HIGH'],
-      ], 'medium');
-      layoutBodyModel.append(layoutModelField, layoutReasoning.row);
-      layoutSecModel.append(layoutBodyModel);
-      layoutStepModel.append(layoutSecModel);
-      const layoutStepStudio = new FakeDomNode('div', 'connection-step');
-      const layoutSecStudio = new FakeDomNode('details', 'connection-section');
-      const layoutRoot = new FakeDomNode('div', 'foldbody');
-      layoutSecStudio.append(layoutRoot);
-      layoutStepStudio.append(layoutSecStudio);
-      layoutFlow.append(layoutStepModel, layoutStepStudio);
-
-      let studioPoll: (() => void) | undefined;
-      const layoutInvoke = vi.fn((method: string, args?: unknown[]) =>
-        panel.contribution.invoke!('model-studio', method, args ?? [{ name: 'fixture' }]),
-      );
-      let hidden = true;
-      const docListeners = new Map<string, Array<() => void>>();
-      vi.stubGlobal('document', {
-        body: null,
-        activeElement: null,
-        get hidden() { return hidden; },
-        addEventListener: (ev: string, fn: () => void) => {
-          const list = docListeners.get(ev) ?? [];
-          list.push(fn);
-          docListeners.set(ev, list);
-        },
-        createElementNS: (_ns: string, tag: string) => new FakeDomNode(tag),
-        createTextNode: (text: string) => new FakeDomNode('#text', '', text),
-      });
-
-      await modelStudioPanel.mount({
-        root: layoutRoot,
-        ui,
-        language: 'zh',
-        scope: { instance: 'fixture' },
-        signal: controller.signal,
-        invoke: layoutInvoke,
-        refresh: async () => {},
-        own: () => {},
-        interval: (fn: () => void) => { studioPoll = fn; return { dispose: () => {} }; },
-      });
-      // No .un-geap-host-advanced wrapper or host-image hiding applied in layout mode, while reasoning options still sync cleanly.
-      expect(layoutBodyModel.querySelector('.un-geap-host-advanced')).toBeNull();
-      expect(layoutReasoning.row.hidden).toBe(false);
-      expect(layoutReasoning.sel.children.find(o => o.value === 'default')?.textContent).toBe('上游默认（当前为 HIGH）');
-      expect(layoutReasoning.sel.children.find(o => o.value === 'minimal')?.disabled).toBe(true);
-      // Hidden document skips interval polls completely; returning visible triggers immediate refresh.
-      const callsBeforeHidden = layoutInvoke.mock.calls.length;
-      for (let i = 0; i < 6; i++) studioPoll?.();
-      expect(layoutInvoke.mock.calls.length).toBe(callsBeforeHidden);
+      // 4. Hidden document skips interval polls; returning visible triggers immediate refresh.
+      hidden = true;
+      const callsBeforeHidden = invokeSpy.mock.calls.length;
+      for (let i = 0; i < 4; i++) studioPoll?.();
+      expect(invokeSpy.mock.calls.length).toBe(callsBeforeHidden);
       hidden = false;
       for (const fn of docListeners.get('visibilitychange') ?? []) fn();
       await new Promise(resolve => setTimeout(resolve, 15));
-      expect(layoutInvoke.mock.calls.length).toBeGreaterThan(callsBeforeHidden);
+      expect(invokeSpy.mock.calls.length).toBeGreaterThan(callsBeforeHidden);
+      for (const item of owned) item.dispose();
     } finally {
       controller.abort();
       vi.unstubAllGlobals();

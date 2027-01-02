@@ -11,7 +11,7 @@ import { DECLARATIONS } from './catalog.ts';
 import { accepts } from './attachments.ts';
 import { platformWebUi } from './panels.ts';
 import { providerPrices } from './pricing.ts';
-import { msg, registerLocaleStateRoot, ZH_LOCALE } from './locales/index.ts';
+import { msg, ZH_LOCALE } from './locales/index.ts';
 
 /** Forward-compatible ProviderModule hooks added in Cortico 0.2.22+. */
 type CompatibleProviderModule = ProviderModule & {
@@ -96,8 +96,7 @@ export const GEMINI_ENTERPRISE = {
     if (name.toLowerCase() === 'draft') return { ready: false, reason: msg(language, 'availability.renameDraft') };
     try {
       const status = localStatus(name, entry);
-      if (status?.storage === 'locked' || status?.storage === 'migration')
-        return { ready: false, reason: msg(language, status.storage === 'locked' ? 'ui.auth.locked' : 'ui.auth.migration') };
+      if (status?.storage === 'locked') return { ready: false, reason: msg(language, 'ui.auth.locked') };
       if (!status?.signedIn) return { ready: false, reason: msg(language, 'ui.balance.signInFirst') };
     } catch {
       return { ready: false, reason: msg(language, 'ui.auth.locked') };
@@ -157,7 +156,6 @@ export const GEMINI_ENTERPRISE = {
   webUi: platformWebUi,
   onDelete: cleanupEndpoint,
   create(_name: string, entry: LLMProviderEntry, host: ProviderHost) {
-    registerLocaleStateRoot(host.stateDir);
     const control = endpointControl(host.stateDir, entry);
     bindCatalog(entry, control);
     const current = () => normalizeEntry(host.currentEntry?.() ?? entry);

@@ -87,7 +87,7 @@ export function inputProfile(model: string, modalities?: readonly string[]): { m
 }
 export function supportedLocationsForModel(model: string): readonly string[] | undefined { return declaration(model)?.supportedLocations; }
 export function isGemini4Model(model: string): boolean { return /^gemini-4(?:-|$)/.test(modelId(model)); }
-export function listed(id: string, title?: string): ListedModel {
+function listed(id: string, title?: string): ListedModel {
   const facts = declaration(id);
   return { id, displayName: title ?? facts?.title ?? id, ...(facts ? {
     contextWindow: facts.contextWindow, maxOutputTokens: facts.maxOutputTokens,
@@ -126,10 +126,8 @@ export class ModelCatalog {
     private readonly store: StateStore,
     private readonly now: () => number = Date.now,
   ) {
-    const stored = store.read<ListedModel[] | StoredCatalog>('models.json');
-    if (Array.isArray(stored)) {
-      this.cached = stored;
-    } else if (stored && typeof stored === 'object' && Array.isArray(stored.models)) {
+    const stored = store.read<StoredCatalog>('models.json');
+    if (stored && typeof stored === 'object' && Array.isArray(stored.models)) {
       this.cached = stored.models;
       this.fetchedAt = Number.isFinite(stored.fetchedAt) ? stored.fetchedAt : 0;
       this.cachedScope = stored.project && stored.location ? `${stored.project}:${stored.location}` : '';

@@ -1,10 +1,10 @@
 {
   "name": "cortico-provider-gemini-enterprise",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "GCP 云桥 · 用自己的 Google Cloud 项目在 Cortico 或 Coopanion 中调用 Gemini，支持多模态附件、429 备用模型、用量监控和费用估算。",
   "license": "MIT",
-  "author": "云纪 & 云洄",
+  "author": "云纪",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Unnori/cortico-provider-gemini-enterprise.git"
@@ -43,20 +43,18 @@
       },
       "en": {
         "displayName": "Gemini Enterprise Agent Platform",
-        "description": "Native Gemini provider for Google Cloud Gemini Enterprise Agent Platform with desktop OAuth, project setup, preset region selector, optional HTTP 429 cross-region failover, and native multimodal inputs."
+        "description": "Connect Gemini from your own Google Cloud project with multimodal attachments, 429 backup model failover, usage monitoring, and cost estimates."
       }
     },
-    "tags": [
-      "experimental"
-    ],
+    "tags": [],
     "describe": "describe.json",
-    "webUiClient": "dist/webui-2018cff86a80.js",
-    "webUiStyle": "dist/webui-ab28cd355c21.css"
+    "webUiClient": "dist/webui-fe792e3d44af.js",
+    "webUiStyle": "dist/webui-07124c2501cd.css"
   },
   "files": [
     "assets/icon.png",
-    "dist/webui-2018cff86a80.js",
-    "dist/webui-ab28cd355c21.css",
+    "dist/webui-fe792e3d44af.js",
+    "dist/webui-07124c2501cd.css",
     "assets/icons/phosphor",
     "src",
     "describe.json",

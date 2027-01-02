@@ -16,6 +16,7 @@ import { prepareAttachments } from '../src/attachments.ts';
 import { buildGeminiBody, GeminiAssembly, parseGeminiResponse } from '../src/gemini-codec.ts';
 import { SignatureStore } from '../src/signatures.ts';
 import { StateStore } from '../src/state.ts';
+import { CredentialVault, TOKENS_FILE } from '../src/credential-vault.ts';
 import GEMINI_ENTERPRISE from '../src/index.ts';
 
 const MODEL = DECLARATIONS[0].id;
@@ -209,9 +210,6 @@ describe('native Gemini transport', () => {
     const stateRoot = join(root, 'providers'); mkdirSync(stateRoot);
     const pdf = Buffer.from('%PDF-1.7\nfixture');
     const profile = '11111111-2222-3333-4444-555555555555';
-    new StateStore(join(stateRoot, '.gemini-enterprise-oauth', profile)).write('oauth-tokens.json', {
-      accessToken: 'fixture-token', refreshToken: 'fixture-refresh', expiresAtMs: Date.now() + 3600_000,
-    });
     const entry: LLMProviderEntry = {
       kind: 'gemini-enterprise',
       baseUrl: 'https://aiplatform.googleapis.com',
@@ -220,6 +218,9 @@ describe('native Gemini transport', () => {
       options: { project: 'fixture-project', location: 'global', oauthProfile: profile },
     };
     new StateStore(join(stateRoot, 'main')).write('config.json', entry);
+    new CredentialVault(new StateStore(join(stateRoot, 'main', '.gemini-enterprise-oauth', profile))).save(TOKENS_FILE, {
+      accessToken: 'fixture-token', refreshToken: 'fixture-refresh', expiresAtMs: Date.now() + 3600_000,
+    });
     const registry = new ProviderRegistry(
       () => ({ main: entry }),
       { stateRoot, readBlob: ref => (ref === 'p' ? pdf : null), keepThinking: () => true, log: nullLogger() },

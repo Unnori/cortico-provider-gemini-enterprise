@@ -15,7 +15,7 @@ import { DECLARATIONS, DEFAULT_FALLBACK_MODEL, isGemini4Model, supportedLocation
 import type { GeminiEnterpriseProvider, GeminiGeneration, RegionProbeResult } from './native.ts';
 import type { ConnectionTestResult } from './connection-test.ts';
 import { parseJsonText, sanitizeUpstreamText } from './http.ts';
-import { i18n, msg } from './locales/index.ts';
+import { msg } from './locales/index.ts';
 
 type DiagnosisHint =
   | 'control-model-healthy'
@@ -38,13 +38,12 @@ interface LayoutGroup {
   defaultOpen?: boolean;
   items: readonly LayoutItem[];
 }
-export interface PlatformWebUiContribution extends Partial<WebUiPageContribution> {
+interface PlatformWebUiContribution extends Partial<WebUiPageContribution> {
   layout?: readonly LayoutGroup[];
 }
 
 export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContribution {
   const blocks = connectionBlocks(host.language);
-  const overlay = () => i18n.clientOverlay(host.language, 'ui.');
 
   const buildPricingPayload = (entry: LLMProviderEntry) => {
     const selectedModel = entry.spec?.model ?? '';
@@ -84,7 +83,6 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
       }
     }
 
-    const localeOverlay = overlay();
     return {
       ...base,
       customPricing: entry.pricing?.some(price => price.models.includes('*') || price.models.includes(selectedModel)) ?? false,
@@ -94,19 +92,14 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
       fallbackModelOn429,
       fallbackModel,
       strategyRates,
-      ...(localeOverlay ? { localeOverlay } : {}),
     };
   };
 
-  const buildStudioState = (entry: LLMProviderEntry, catalog?: ModelCatalog) => {
-    const localeOverlay = overlay();
-    return {
-      ...capabilities(entry, entry.spec, [], catalog),
-      thinking: thinkingOptions(entry.spec?.model ?? ''),
-      pricing: buildPricingPayload(entry),
-      ...(localeOverlay ? { localeOverlay } : {}),
-    };
-  };
+  const buildStudioState = (entry: LLMProviderEntry, catalog?: ModelCatalog) => ({
+    ...capabilities(entry, entry.spec, [], catalog),
+    thinking: thinkingOptions(entry.spec?.model ?? ''),
+    pricing: buildPricingPayload(entry),
+  });
 
   return {
     panels: [
@@ -154,7 +147,7 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
       },
     ],
     invoke: async (panel, method, args) => {
-      if (!['google', 'model-studio', 'inputs', 'pricing-info', 'balance'].includes(panel)) {
+      if (!['google', 'model-studio', 'balance'].includes(panel)) {
         throw new Error('Unknown Gemini Enterprise panel');
       }
       const raw = args[0] as Record<string, unknown> | undefined;
@@ -167,7 +160,7 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
         return raw[key] as string;
       };
 
-      if (panel === 'model-studio' || panel === 'inputs' || panel === 'pricing-info') {
+      if (panel === 'model-studio') {
         if (method === 'model-pricing') {
           return buildPricingPayload(entry);
         }
@@ -187,11 +180,9 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
           if (!Array.isArray(mimes) || mimes.length > 128 || mimes.some(mime => typeof mime !== 'string' || mime.length > 256 || !mime.includes('/'))) {
             throw new Error('Invalid MIME query');
           }
-          const localeOverlay = overlay();
           return {
             ...capabilities(entry, entry.spec, mimes, catalog),
             thinking: thinkingOptions(entry.spec?.model ?? ''),
-            ...(localeOverlay ? { localeOverlay } : {}),
           };
         }
         if (method === 'set-input') {
@@ -223,7 +214,6 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
       }
       if (panel === 'balance') {
         const project = String(entry.options?.project ?? '');
-        const localeOverlay = overlay();
         if (method === 'enable-monitoring') {
           if (raw.confirmed !== true || raw.project !== project || !project) return { monitoring: 'stale' };
           const monitoring = await control.activateMonitoring(projectId(project), raw.activation, () => selected(project));
@@ -246,7 +236,7 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
             const token = control.offerMonitoring(project, session, check?.state === 'disabled' ? check.parent : undefined);
             if (token) result.activation = token;
           }
-          return localeOverlay ? { ...result, localeOverlay } : result;
+          return result;
         }
         if (method !== 'billing-status') throw new Error('Unknown billing action');
         const projectQuery = project ? `?project=${encodeURIComponent(project)}` : '';
@@ -258,7 +248,6 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
           reportsUrl: 'https://console.cloud.google.com/billing/reports',
           budgetsUrl: 'https://console.cloud.google.com/billing/budgets',
           usageTierUrl: `https://console.cloud.google.com/agent-platform/dashboard${projectQuery}`,
-          ...(localeOverlay ? { localeOverlay } : {}),
         };
         const { signedIn, session } = control.status();
         const stale = () => {
@@ -301,11 +290,10 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
           budgetsUrl: `https://console.cloud.google.com/billing/budgets${query}`,
         };
       }
-      if (control.status().busy && ['import-client', 'import-json', 'reset-client', 'login', 'cancel-login', 'logout', 'revoke', 'select-project', 'set-routing', 'diagnose-429'].includes(method)) {
+      if (control.status().busy && ['import-json', 'reset-client', 'login', 'cancel-login', 'logout', 'revoke', 'select-project', 'set-routing', 'diagnose-429'].includes(method)) {
         throw new Error('请等待项目操作完成。');
       }
       if (method === 'status') {
-        const localeOverlay = overlay();
         const selectedModel = entry.spec?.model ?? '';
         const currentProject = String(entry.options?.project ?? '');
         return {
@@ -324,7 +312,6 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
           modelSupportedLocations: supportedLocationsForModel(selectedModel) ?? null,
           declaredModels: DECLARATIONS.map(row => row.id),
           defaultFallbackModel: DEFAULT_FALLBACK_MODEL,
-          ...(localeOverlay ? { localeOverlay } : {}),
         };
       }
       const clearAccountSelection = () => {
@@ -336,11 +323,6 @@ export function platformWebUi(host: ProviderWebUiHost): PlatformWebUiContributio
         const { spec: _spec, ...rest } = latest;
         host.save(name, { ...rest, options });
       };
-      if (method === 'import-client') {
-        const res = control.importFile(string('path'));
-        clearAccountSelection();
-        return res;
-      }
       if (method === 'import-json') {
         const json = string('json', 64 * 1024);
         const res = control.auth.importClient(parseJsonText(json, 'OAuth client'));

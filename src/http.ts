@@ -1,5 +1,3 @@
-import { isIP } from 'node:net';
-
 /** Bounds the small auxiliary reads that do not use the framework's generation transport. */
 export const AUXILIARY_TIMEOUT_MS = 20_000;
 
@@ -50,36 +48,6 @@ export async function readLimitedText(response: Response, maxBytes: number, labe
   } finally {
     reader.releaseLock();
   }
-}
-
-function isLocalOrPrivateHost(hostname: string): boolean {
-  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
-  const ipVer = isIP(host);
-  if (ipVer === 4) {
-    const [a, b] = host.split('.').map(Number);
-    if (a === 127 || a === 10 || a === 0) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-    return false;
-  }
-  if (ipVer === 6) {
-    return host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:');
-  }
-  return false;
-}
-
-/** Rejects plaintext http:// to public remote hosts while allowing loopback and RFC1918 LAN targets. */
-export function plainRemote(rawUrl: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    return false;
-  }
-  return url.protocol === 'http:' && !isLocalOrPrivateHost(url.hostname);
 }
 
 const SECRET_PATTERNS: ReadonlyArray<RegExp> = [

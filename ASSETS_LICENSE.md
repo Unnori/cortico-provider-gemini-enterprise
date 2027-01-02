@@ -50,8 +50,8 @@
 
 除上述标识、画师约稿表情包以及第三方开源矢量图标外，本仓库、文档页面与配套图床（如 `img.sqnori.com`、`counter.sqnori.com`、`readme.sqnori.com` 及 OAuth 合规中转主页）中出现的其余配图均作如下如实声明：
 
-1. **生成方式**：扩展应用图标（`assets/icon.png`）、仓库配套 OAuth 同意屏图标与站点图标（`assets/google-oauth-logo-120x120.png`、`assets/favicon-32.png`）、云端透明立绘（Hero）、云端 README 宣传首图（`01-cover*.webp`）、随机小纸条头像、联名署名章头像及举牌计数器立绘等其余配图均为 **AI 辅助生成**。
-2. **角色来源（并非全部为原创 OC）**：上述配图中的角色并不全是作者原创自设。例如 **「Gemini 猫猫」** 系基于社区广为人知的二创形象进行二次改造而来，其涉及的原生品牌元素或原始二创设定均归属各自原权利人与创作者所有。
+1. **生成方式**：扩展应用图标（`assets/icon.png`）、仓库配套 OAuth 同意屏图标与站点图标（`assets/google-oauth-logo-120x120.png`、`assets/favicon-32.png`）、云端透明立绘（Hero）、云端 README 宣传首图（`01-cover*.webp`）、小纸条与作坊成员头像及举牌计数器立绘等其余配图均为 **AI 辅助生成**。
+2. **角色来源（并非全部为原创 OC）**：上述配图中的角色并不全是作者原创自设。例如 **「猫猫 Gemini」** 系基于社区广为人知的二创形象进行二次改造而来，其涉及的原生品牌元素或原始二创设定均归属各自原权利人与创作者所有。
 3. **使用边界**：此类 AI 生成与二创改造配图仅用于个人非商业开源项目文档装饰与兴趣致敬；**作者不对 AI 生成图像或公共二创元素主张独占版权**，同时请勿将其用于商业盈利、冒充官方背书或不当用途。
 
 ---
@@ -84,7 +84,7 @@ Source code in this repository is licensed under the MIT License (`package.json`
 2. **Bundled Open-Source UI Icons (Phosphor Icons, MIT)**:
    - 5 duotone SVG icons (`arrow-up-right`, `caret-right`, `check-circle`, `warning`, `x-circle`) sourced from `@phosphor-icons/core@2.1.1` under the MIT License; full license text at [assets/icons/phosphor/LICENSE.txt](./assets/icons/phosphor/LICENSE.txt).
 3. **Other Decorative Images (AI-Generated & Fan-Art Adaptations)**:
-   - Unless explicitly credited to a human artist or open-source icon pack, other decorative visuals (extension icon `assets/icon.png`, OAuth consent logos, cloud Hero illustrations, cloud README promo covers, note/crest avatars, and counter sprites) are **AI-generated**.
+   - Unless explicitly credited to a human artist or open-source icon pack, other decorative visuals (extension icon `assets/icon.png`, OAuth consent logos, cloud Hero illustrations, cloud README promo covers, note and member avatars, and counter sprites) are **AI-generated**.
    - Not all depicted characters are original OCs — for example, **Gemini Cat** is adapted from a widely known community fan-art design, and all underlying brand or fan-art elements remain with their respective original creators/owners. These images are used strictly for non-commercial open-source decoration without claiming exclusive copyright.
 4. **WeChat Tip QR Code (`d2f19471e015c047bdeaf020ac6a3ea8.jpg`) & Afdian (`https://ifdian.net/a/nori-studio`)**:
    - Strictly for voluntary tipping to `@云纪` (WeChat Pay has 0% fee; Afdian charges ~6% platform fee). Leave your preferred display name in the message to be credited—otherwise kept anonymous for privacy. Tampering or misuse is strictly prohibited, and forks must remove personal tip codes and links.

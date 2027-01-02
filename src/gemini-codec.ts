@@ -165,7 +165,7 @@ export function buildGeminiBody(request: Request, options: GenerateOptions, medi
 
 /** Use the documented JSON Schema field instead of the restricted OpenAPI Schema.
  * Preserve numeric enums, refs, unions and const without changing tool argument types. */
-export function geminiSchema(schema: unknown): Record<string, unknown> {
+function geminiSchema(schema: unknown): Record<string, unknown> {
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)) return { type: 'object', properties: {} };
   const out = structuredClone(schema) as Record<string, unknown>;
   if (out.type === 'object' && out.properties === undefined) out.properties = {};
@@ -216,7 +216,7 @@ function chatUsage(raw: Shape | null | undefined): Record<string, unknown> | und
 }
 
 /** Maps Gemini usageMetadata.trafficType to Cortico serviceTier IDs. */
-export function mapTrafficTypeToServiceTier(value: unknown): string | null {
+function mapTrafficTypeToServiceTier(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   switch (value) {
     case 'ON_DEMAND_PRIORITY':
